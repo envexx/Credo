@@ -13,7 +13,7 @@ import {
 } from "./utils/ProofHelpers.sol";
 
 contract ProofPaySettlementFuzzTest is Test {
-    uint64 internal constant SOURCE_CHAIN_KEY = 11_155_111;
+    uint64 internal constant SOURCE_CHAIN_KEY = 1;
     bytes32 internal constant PAY_RUN_ID = keccak256("fuzz-pay-run-1");
     bytes32 internal constant SECOND_PAY_RUN_ID = keccak256("fuzz-pay-run-2");
 

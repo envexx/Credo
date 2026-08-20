@@ -13,11 +13,12 @@ import {
 } from "./utils/ProofHelpers.sol";
 
 contract ProofPaySettlementInvoiceTest is Test {
-    uint64 internal constant SOURCE_CHAIN_KEY = 11_155_111;
+    uint64 internal constant SOURCE_CHAIN_KEY = 1;
     uint64 internal constant HEIGHT = 1_234;
     uint64 internal constant TX_INDEX = 5;
     bytes32 internal constant INVOICE_ID = keccak256("invoice-1");
     bytes32 internal constant SECOND_INVOICE_ID = keccak256("invoice-2");
+    bytes32 internal constant PAY_RUN_ID = keccak256("cross-type-pay-run");
     uint256 internal constant AMOUNT = 500e6;
 
     address internal owner = makeAddr("owner");
@@ -209,6 +210,54 @@ contract ProofPaySettlementInvoiceTest is Test {
         assertEq(uint256(status), uint256(ProofPaySettlement.Status.Settled));
     }
 
+    function testSettlementPrefersExactPaymentOverLaterOverpayment() public {
+        _registerInvoice();
+        ProofReceiptLog[] memory logs = new ProofReceiptLog[](2);
+        logs[0] = _transferLog(token, receiver, AMOUNT);
+        logs[1] = _transferLog(token, receiver, AMOUNT + 25e6);
+        bytes32 replayKey = _replayKey(SOURCE_CHAIN_KEY, HEIGHT, TX_INDEX);
+
+        vm.expectEmit(true, true, true, true, address(settlement));
+        emit SettlementFinalized(INVOICE_ID, replayKey, token, receiver, AMOUNT, 0);
+        settlement.settleInvoice(INVOICE_ID, _proofWithLogs(SOURCE_CHAIN_KEY, 1, token, logs));
+    }
+
+    function testSettlementPrefersExactPaymentAfterOverpayment() public {
+        _registerInvoice();
+        ProofReceiptLog[] memory logs = new ProofReceiptLog[](2);
+        logs[0] = _transferLog(token, receiver, AMOUNT + 25e6);
+        logs[1] = _transferLog(token, receiver, AMOUNT);
+        bytes32 replayKey = _replayKey(SOURCE_CHAIN_KEY, HEIGHT, TX_INDEX);
+
+        vm.expectEmit(true, true, true, true, address(settlement));
+        emit SettlementFinalized(INVOICE_ID, replayKey, token, receiver, AMOUNT, 0);
+        settlement.settleInvoice(INVOICE_ID, _proofWithLogs(SOURCE_CHAIN_KEY, 1, token, logs));
+    }
+
+    function testSettlementDerivesUnderpaymentFromAllTransfers() public {
+        _registerInvoice();
+        ProofReceiptLog[] memory logs = new ProofReceiptLog[](2);
+        logs[0] = _transferLog(makeAddr("unrelated-token"), receiver, AMOUNT);
+        logs[1] = _transferLog(token, receiver, AMOUNT - 1);
+
+        vm.expectRevert(ProofPaySettlement.Underpaid.selector);
+        settlement.settleInvoice(INVOICE_ID, _proofWithLogs(SOURCE_CHAIN_KEY, 1, token, logs));
+
+        (,,,, ProofPaySettlement.Status status) = settlement.invoices(INVOICE_ID);
+        assertEq(uint256(status), uint256(ProofPaySettlement.Status.Open));
+        assertFalse(settlement.replayUsed(_replayKey(SOURCE_CHAIN_KEY, HEIGHT, TX_INDEX)));
+    }
+
+    function testSettlementDerivesWrongReceiverFromAllTransfers() public {
+        _registerInvoice();
+        ProofReceiptLog[] memory logs = new ProofReceiptLog[](2);
+        logs[0] = _transferLog(makeAddr("unrelated-token"), receiver, AMOUNT);
+        logs[1] = _transferLog(token, makeAddr("wrong-receiver"), AMOUNT);
+
+        vm.expectRevert(ProofPaySettlement.WrongReceiver.selector);
+        settlement.settleInvoice(INVOICE_ID, _proofWithLogs(SOURCE_CHAIN_KEY, 1, token, logs));
+    }
+
     function testSettlementRejectsWrongSourceChain() public {
         _registerInvoice();
 
@@ -271,6 +320,25 @@ contract ProofPaySettlementInvoiceTest is Test {
         settlement.registerInvoice(SECOND_INVOICE_ID, token, receiver, AMOUNT, uint64(block.timestamp + 1 days));
         vm.expectRevert(ProofPaySettlement.DuplicateTransaction.selector);
         settlement.settleInvoice(SECOND_INVOICE_ID, proof);
+    }
+
+    function testInvoiceReplayCannotSettlePayRun() public {
+        ProofPaySettlement.Proof memory proof = _proof(SOURCE_CHAIN_KEY, token, receiver, AMOUNT, 1);
+        _registerInvoice();
+        settlement.settleInvoice(INVOICE_ID, proof);
+
+        address[] memory recipients = new address[](1);
+        recipients[0] = receiver;
+        uint256[] memory amounts = new uint256[](1);
+        amounts[0] = AMOUNT;
+        vm.prank(registrar);
+        settlement.registerPayRun(PAY_RUN_ID, token, recipients, amounts, uint64(block.timestamp + 1 days));
+
+        vm.expectRevert(ProofPaySettlement.DuplicateTransaction.selector);
+        settlement.settlePayRun(PAY_RUN_ID, proof);
+
+        (,,, ProofPaySettlement.Status status,,) = settlement.payRuns(PAY_RUN_ID);
+        assertEq(uint256(status), uint256(ProofPaySettlement.Status.Open));
     }
 
     function testSettlementRejectsWrongToken() public {

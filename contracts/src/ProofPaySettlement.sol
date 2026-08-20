@@ -177,20 +177,31 @@ contract ProofPaySettlement {
         if (invoice.status != Status.Open) revert InvalidState();
         if (block.timestamp >= invoice.expiresAt) revert Expired();
         (bytes32 replayKey, EvmReceiptDecoder.Transfer[] memory transfers) = _verifyProof(proof);
-        EvmReceiptDecoder.Transfer memory transfer = transfers[0];
-        for (uint256 i = 1; i < transfers.length; ++i) {
+        EvmReceiptDecoder.Transfer memory transfer;
+        bool sufficient;
+        bool tokenMatch;
+        bool receiverMatch;
+        for (uint256 i; i < transfers.length; ++i) {
             EvmReceiptDecoder.Transfer memory candidate = transfers[i];
-            if (
-                candidate.token == invoice.token && candidate.to == invoice.receiver
-                    && candidate.amount >= invoice.amount
-            ) {
+            if (candidate.token != invoice.token) continue;
+            tokenMatch = true;
+            if (candidate.to != invoice.receiver) continue;
+            receiverMatch = true;
+            if (candidate.amount == invoice.amount) {
                 transfer = candidate;
+                sufficient = true;
                 break;
             }
+            if (candidate.amount > invoice.amount && !sufficient) {
+                transfer = candidate;
+                sufficient = true;
+            }
         }
-        if (transfer.token != invoice.token) revert WrongToken();
-        if (transfer.to != invoice.receiver) revert WrongReceiver();
-        if (transfer.amount < invoice.amount) revert Underpaid();
+        if (!sufficient) {
+            if (receiverMatch) revert Underpaid();
+            if (tokenMatch) revert WrongReceiver();
+            revert WrongToken();
+        }
 
         replayUsed[replayKey] = true;
         invoice.status = Status.Settled;

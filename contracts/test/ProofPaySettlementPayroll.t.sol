@@ -14,7 +14,7 @@ import {
 } from "./utils/ProofHelpers.sol";
 
 contract ProofPaySettlementPayrollTest is Test {
-    uint64 internal constant SOURCE_CHAIN_KEY = 11_155_111;
+    uint64 internal constant SOURCE_CHAIN_KEY = 1;
     uint64 internal constant HEIGHT = 1_234;
     uint64 internal constant TX_INDEX = 5;
     bytes32 internal constant PAY_RUN_ID = keccak256("pay-run-1");
@@ -153,6 +153,31 @@ contract ProofPaySettlementPayrollTest is Test {
         (,, uint8 itemCount,,, uint256 total) = settlement.payRuns(PAY_RUN_ID);
         assertEq(itemCount, 50);
         assertEq(total, 50);
+    }
+
+    function testSettlementFinalizesFiftyItemPayRun() public {
+        address[] memory recipients = new address[](50);
+        uint256[] memory amounts = new uint256[](50);
+        uint256 total;
+        for (uint256 i; i < recipients.length; ++i) {
+            recipients[i] = alice;
+            amounts[i] = i + 1;
+            total += i + 1;
+        }
+        vm.prank(registrar);
+        settlement.registerPayRun(PAY_RUN_ID, token, recipients, amounts, uint64(block.timestamp + 1 days));
+        ProofPaySettlement.Proof memory proof = _proof(SOURCE_CHAIN_KEY, 1, token, recipients, amounts);
+
+        vm.expectEmit(true, true, true, true, address(settlement));
+        emit SettlementFinalized(
+            PAY_RUN_ID, _replayKey(SOURCE_CHAIN_KEY, HEIGHT, TX_INDEX), token, address(0), total, 0
+        );
+        settlement.settlePayRun(PAY_RUN_ID, proof);
+
+        (,,, ProofPaySettlement.Status status,, uint256 settledTotal) = settlement.payRuns(PAY_RUN_ID);
+        assertEq(uint256(status), uint256(ProofPaySettlement.Status.Settled));
+        assertEq(settledTotal, total);
+        emit log_named_uint("50-item encoded receipt bytes", proof.encodedTransaction.length);
     }
 
     function testPermissionlessSettlerFinalizesExactPayRunAndEmitsBatchSentinel() public {

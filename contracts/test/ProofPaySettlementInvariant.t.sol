@@ -13,7 +13,7 @@ import {
 } from "./utils/ProofHelpers.sol";
 
 contract PayrollSettlementHandler is Test {
-    uint64 internal constant SOURCE_CHAIN_KEY = 11_155_111;
+    uint64 internal constant SOURCE_CHAIN_KEY = 1;
 
     ProofPaySettlement internal immutable settlement;
     FakeNativeVerifier internal immutable verifier;
@@ -152,7 +152,7 @@ contract PayrollSettlementHandler is Test {
 }
 
 contract ProofPaySettlementInvariantTest is StdInvariant, Test {
-    uint64 internal constant SOURCE_CHAIN_KEY = 11_155_111;
+    uint64 internal constant SOURCE_CHAIN_KEY = 1;
 
     ProofPaySettlement internal settlement;
     FakeNativeVerifier internal verifier;
