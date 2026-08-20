@@ -1,0 +1,55 @@
+const NO_STORE = { "cache-control": "no-store", "content-type": "application/json; charset=utf-8" };
+
+export class HttpError extends Error {
+  constructor(
+    readonly status: 400 | 401 | 403 | 409,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+export function json(data: unknown, status = 200, headers?: HeadersInit) {
+  return new Response(JSON.stringify(data), { status, headers: { ...NO_STORE, ...headers } });
+}
+
+export async function readJsonObject(request: Request) {
+  let value: unknown;
+  try {
+    value = await request.json();
+  } catch {
+    throw new HttpError(400, "Invalid JSON");
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new HttpError(400, "Invalid request");
+  return value as Record<string, unknown>;
+}
+
+export function requiredString(body: Record<string, unknown>, key: string) {
+  const value = body[key];
+  if (typeof value !== "string" || !value) throw new HttpError(400, "Invalid request");
+  return value;
+}
+
+export function errorResponse(error: unknown) {
+  if (error instanceof HttpError) return json({ error: error.message }, error.status);
+  const message = error instanceof Error ? error.message : "";
+  if (message === "Forbidden") return json({ error: "Forbidden" }, 403);
+  if (message === "Challenge already used" || message === "Receiver wallet unchanged" || message === "Receiver wallet changed concurrently") {
+    return json({ error: message }, 409);
+  }
+  if (
+    message === "Unauthorized" ||
+    message === "Invalid session token" ||
+    message === "Session expired" ||
+    message === "Invalid challenge" ||
+    message === "Invalid wallet signature" ||
+    message === "Challenge expired" ||
+    message === "Challenge address mismatch" ||
+    message === "Challenge purpose mismatch" ||
+    message === "Challenge context mismatch" ||
+    message === "Invalid challenge metadata"
+  ) {
+    return json({ error: "Unauthorized" }, 401);
+  }
+  return json({ error: "Internal server error" }, 500);
+}

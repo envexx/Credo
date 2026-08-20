@@ -3,6 +3,8 @@ import type { PrismaClient } from "@prisma/client";
 import { getAddress, verifyMessage, type Hex } from "viem";
 import { createSiweMessage } from "viem/siwe";
 
+type ChallengeDatabase = Pick<PrismaClient, "authChallenge">;
+
 export const AUTH_CHALLENGE_PURPOSES = ["SIGN_IN", "CHANGE_RECEIVER_WALLET"] as const;
 export type AuthChallengePurpose = (typeof AUTH_CHALLENGE_PURPOSES)[number];
 
@@ -59,7 +61,7 @@ function buildChallengeMessage(fields: {
 }
 
 export async function issueChallenge(
-  db: PrismaClient,
+  db: ChallengeDatabase,
   context: ChallengeContext,
   input: ChallengeInput,
   now = new Date(),
@@ -101,7 +103,7 @@ export async function issueChallenge(
 }
 
 export async function verifyChallenge(
-  db: PrismaClient,
+  db: ChallengeDatabase,
   context: ChallengeContext,
   input: ChallengeVerification,
   now = new Date(),

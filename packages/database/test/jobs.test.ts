@@ -21,7 +21,9 @@ describe("leaseNextJob", () => {
 
   it("allows only one of two concurrent workers to lease one queued job", async () => {
     const callerTime = new Date("1900-01-01T00:00:00.000Z");
-    const organization = await db.organization.create({ data: { name: "Lease test" } });
+    const organization = await db.organization.create({
+      data: { name: "Lease test", receiverAddress: "0x0000000000000000000000000000000000000001" },
+    });
     const invoice = await db.invoice.create({
       data: {
         organizationId: organization.id,
@@ -55,7 +57,9 @@ describe("leaseNextJob", () => {
   });
 
   it("uses PostgreSQL time for active and expired lease safety despite caller clock skew", async () => {
-    const organization = await db.organization.create({ data: { name: "Reclaim test" } });
+    const organization = await db.organization.create({
+      data: { name: "Reclaim test", receiverAddress: "0x0000000000000000000000000000000000000001" },
+    });
     const invoice = await db.invoice.create({
       data: {
         organizationId: organization.id,

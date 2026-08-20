@@ -17,8 +17,12 @@ describe("auth persistence constraints", () => {
 
   it("allows only one Alpha membership in a concurrent checksum/lowercase wallet race", async () => {
     const [first, second] = await Promise.all([
-      db.organization.create({ data: { name: "First" } }),
-      db.organization.create({ data: { name: "Second" } }),
+      db.organization.create({
+        data: { name: "First", receiverAddress: "0x0000000000000000000000000000000000000001" },
+      }),
+      db.organization.create({
+        data: { name: "Second", receiverAddress: "0x0000000000000000000000000000000000000002" },
+      }),
     ]);
     const walletAddress = "0x0A649632dDE6FC83db25e62De98f65A2B7c48752";
     const walletAddressKey = walletAddress.toLowerCase();
@@ -35,7 +39,9 @@ describe("auth persistence constraints", () => {
   });
 
   it("requires the wallet key to equal the lowercase wallet address", async () => {
-    const organization = await db.organization.create({ data: { name: "First" } });
+    const organization = await db.organization.create({
+      data: { name: "First", receiverAddress: "0x0000000000000000000000000000000000000001" },
+    });
     await expect(
       db.member.create({
         data: {
@@ -51,8 +57,12 @@ describe("auth persistence constraints", () => {
 
   it("rejects a cross-tenant audit actor", async () => {
     const [first, second] = await Promise.all([
-      db.organization.create({ data: { name: "First" } }),
-      db.organization.create({ data: { name: "Second" } }),
+      db.organization.create({
+        data: { name: "First", receiverAddress: "0x0000000000000000000000000000000000000001" },
+      }),
+      db.organization.create({
+        data: { name: "Second", receiverAddress: "0x0000000000000000000000000000000000000002" },
+      }),
     ]);
     const member = await db.member.create({
       data: {
@@ -68,5 +78,12 @@ describe("auth persistence constraints", () => {
         data: { organizationId: second.id, actorMemberId: member.id, action: "ORGANIZATION_CREATED" },
       }),
     ).rejects.toMatchObject({ code: "P2003" });
+  });
+
+  it("requires every organization receiver to be an EVM address", async () => {
+    await expect(
+      db.organization.create({ data: { name: "Invalid receiver", receiverAddress: "0x1234" } }),
+    ).rejects.toThrow();
+    expect(await db.organization.count()).toBe(0);
   });
 });

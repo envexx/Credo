@@ -5,6 +5,7 @@ import { applySettlementEvent, type FinalizedSettlementEvent } from "../src/sett
 const TEST_DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? "postgresql://postgres@127.0.0.1:5433/proofpay_test?schema=public";
 const db = new PrismaClient({ datasourceUrl: TEST_DATABASE_URL });
+const RECEIVER = "0x0000000000000000000000000000000000000001";
 
 async function cleanDatabase() {
   const [database] = await db.$queryRaw<Array<{ name: string }>>`SELECT current_database() AS name`;
@@ -73,7 +74,9 @@ describe("deferred ledger constraints", () => {
   afterAll(() => db.$disconnect());
 
   it("rejects a newly inserted journal with zero lines at the PostgreSQL constraint boundary", async () => {
-    const organization = await db.organization.create({ data: { name: "Empty journal" } });
+    const organization = await db.organization.create({
+      data: { name: "Empty journal", receiverAddress: RECEIVER },
+    });
     const invoice = await createInvoice(organization.id);
 
     await expect(
@@ -93,7 +96,7 @@ describe("deferred ledger constraints", () => {
   });
 
   it("rejects moving every line off the old journal at the PostgreSQL constraint boundary", async () => {
-    const organization = await db.organization.create({ data: { name: "Line move" } });
+    const organization = await db.organization.create({ data: { name: "Line move", receiverAddress: RECEIVER } });
     const first = await applySettlementEvent(db, event((await createInvoice(organization.id)).id, "2"));
     const second = await applySettlementEvent(db, event((await createInvoice(organization.id)).id, "3"));
     const oldJournal = await db.journalEntry.findUniqueOrThrow({ where: { settlementId: first.id } });
@@ -111,7 +114,7 @@ describe("deferred ledger constraints", () => {
   });
 
   it("rejects moving a primary journal off its old settlement at the PostgreSQL constraint boundary", async () => {
-    const organization = await db.organization.create({ data: { name: "Journal move" } });
+    const organization = await db.organization.create({ data: { name: "Journal move", receiverAddress: RECEIVER } });
     const first = await applySettlementEvent(db, event((await createInvoice(organization.id)).id, "4"));
     const oldJournal = await db.journalEntry.findUniqueOrThrow({ where: { settlementId: first.id } });
     const targetInvoice = await createInvoice(organization.id);
@@ -133,8 +136,8 @@ describe("organization-scoped relations", () => {
 
   it("rejects cross-tenant wallet and invoice counterparties", async () => {
     const [first, second] = await Promise.all([
-      db.organization.create({ data: { name: "First" } }),
-      db.organization.create({ data: { name: "Second" } }),
+      db.organization.create({ data: { name: "First", receiverAddress: RECEIVER } }),
+      db.organization.create({ data: { name: "Second", receiverAddress: RECEIVER } }),
     ]);
     const counterparty = await db.counterparty.create({ data: { organizationId: second.id, name: "Second vendor" } });
 
@@ -159,8 +162,8 @@ describe("organization-scoped relations", () => {
 
   it("rejects a cross-tenant verification job obligation", async () => {
     const [first, second] = await Promise.all([
-      db.organization.create({ data: { name: "First" } }),
-      db.organization.create({ data: { name: "Second" } }),
+      db.organization.create({ data: { name: "First", receiverAddress: RECEIVER } }),
+      db.organization.create({ data: { name: "Second", receiverAddress: RECEIVER } }),
     ]);
     const invoice = await createInvoice(first.id);
 
@@ -179,8 +182,8 @@ describe("organization-scoped relations", () => {
 
   it("rejects a cross-tenant settlement obligation", async () => {
     const [first, second] = await Promise.all([
-      db.organization.create({ data: { name: "First" } }),
-      db.organization.create({ data: { name: "Second" } }),
+      db.organization.create({ data: { name: "First", receiverAddress: RECEIVER } }),
+      db.organization.create({ data: { name: "Second", receiverAddress: RECEIVER } }),
     ]);
     const invoice = await createInvoice(first.id);
 
@@ -191,8 +194,8 @@ describe("organization-scoped relations", () => {
 
   it("rejects cross-tenant settlement journals and ledger accounts", async () => {
     const [first, second] = await Promise.all([
-      db.organization.create({ data: { name: "First" } }),
-      db.organization.create({ data: { name: "Second" } }),
+      db.organization.create({ data: { name: "First", receiverAddress: RECEIVER } }),
+      db.organization.create({ data: { name: "Second", receiverAddress: RECEIVER } }),
     ]);
     const settlement = await applySettlementEvent(db, event((await createInvoice(first.id)).id, "7"));
     const journal = await db.journalEntry.findUniqueOrThrow({ where: { settlementId: settlement.id } });
@@ -214,7 +217,9 @@ describe("pay-run item membership", () => {
   beforeEach(cleanDatabase);
 
   async function createPayRun(status: "DRAFT" | "APPROVED" | "PROOF_PENDING" | "SETTLED") {
-    const organization = await db.organization.create({ data: { name: `Pay items ${status}` } });
+    const organization = await db.organization.create({
+      data: { name: `Pay items ${status}`, receiverAddress: RECEIVER },
+    });
     const payRun = await db.payRun.create({
       data: {
         organizationId: organization.id,
@@ -250,7 +255,9 @@ describe("pay-run item membership", () => {
 
   it("rejects id and createdAt rewrites during settlement-only PayItem transition", async () => {
     const { item } = await db.$transaction(async (tx) => {
-      const organization = await tx.organization.create({ data: { name: "Settlement identity" } });
+      const organization = await tx.organization.create({
+        data: { name: "Settlement identity", receiverAddress: RECEIVER },
+      });
       const payRun = await tx.payRun.create({
         data: {
           organizationId: organization.id,

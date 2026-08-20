@@ -5,6 +5,7 @@ import { applySettlementEvent, type FinalizedSettlementEvent } from "../src/sett
 const TEST_DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? "postgresql://postgres@127.0.0.1:5433/proofpay_test?schema=public";
 const db = new PrismaClient({ datasourceUrl: TEST_DATABASE_URL });
+const RECEIVER = "0x0000000000000000000000000000000000000001";
 
 async function cleanDatabase() {
   const [database] = await db.$queryRaw<Array<{ name: string }>>`SELECT current_database() AS name`;
@@ -38,7 +39,9 @@ const invoiceEvent = (
 });
 
 async function createInvoice(status: "OPEN" | "PROOF_PENDING" = "PROOF_PENDING") {
-  const organization = await db.organization.create({ data: { name: "Invoice settlement" } });
+  const organization = await db.organization.create({
+    data: { name: "Invoice settlement", receiverAddress: RECEIVER },
+  });
   const invoice = await db.invoice.create({
     data: {
       organizationId: organization.id,
@@ -53,7 +56,9 @@ async function createInvoice(status: "OPEN" | "PROOF_PENDING" = "PROOF_PENDING")
 }
 
 async function createPayRun(status: "APPROVED" | "PROOF_PENDING" = "PROOF_PENDING") {
-  const organization = await db.organization.create({ data: { name: "Payroll settlement" } });
+  const organization = await db.organization.create({
+    data: { name: "Payroll settlement", receiverAddress: RECEIVER },
+  });
   const payRun = await db.payRun.create({
     data: {
       organizationId: organization.id,

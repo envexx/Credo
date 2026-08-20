@@ -87,10 +87,11 @@ enum AuditAction {
 }
 
 model Organization {
-  id        String   @id @default(cuid())
-  name      String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id              String   @id @default(cuid())
+  name            String
+  receiverAddress String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   counterparties   Counterparty[]
   wallets          Wallet[]
