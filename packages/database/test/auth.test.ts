@@ -86,4 +86,44 @@ describe("auth persistence constraints", () => {
     ).rejects.toThrow();
     expect(await db.organization.count()).toBe(0);
   });
+
+  it("requires organization receivers to use canonical lowercase storage", async () => {
+    await expect(
+      db.organization.create({
+        data: { name: "Mixed-case receiver", receiverAddress: "0x0A649632dDE6FC83db25e62De98f65A2B7c48752" },
+      }),
+    ).rejects.toThrow();
+    await expect(
+      db.organization.create({
+        data: { name: "Lowercase receiver", receiverAddress: "0x0a649632dde6fc83db25e62de98f65a2b7c48752" },
+      }),
+    ).resolves.toMatchObject({ receiverAddress: "0x0a649632dde6fc83db25e62de98f65a2b7c48752" });
+  });
+
+  it("requires receiver-change challenges to have one lowercase target and sign-ins to have none", async () => {
+    const base = {
+      address: "0x0000000000000000000000000000000000000001",
+      chainId: 11155111n,
+      domain: "proofpay.test",
+      expiresAt: new Date("2026-08-21T10:05:00Z"),
+      issuedAt: new Date("2026-08-21T10:00:00Z"),
+      message: "message-1",
+      nonce: "nonce-1",
+      origin: "https://proofpay.test",
+    };
+    await expect(
+      db.authChallenge.create({ data: { ...base, purpose: "CHANGE_RECEIVER_WALLET" } }),
+    ).rejects.toThrow();
+    await expect(
+      db.authChallenge.create({
+        data: {
+          ...base,
+          message: "message-2",
+          nonce: "nonce-2",
+          purpose: "SIGN_IN",
+          nextReceiver: "0x0000000000000000000000000000000000000002",
+        },
+      }),
+    ).rejects.toThrow();
+  });
 });

@@ -129,10 +129,16 @@ describe("auth and private routes", () => {
   it("binds receiver challenges to the current membership wallet and applies an owner change", async () => {
     const { cookie } = await signIn();
     const attacker = privateKeyToAccount(keccak256(stringToHex("ProofPay route attacker")));
+    const receiver = privateKeyToAccount(keccak256(stringToHex("ProofPay route receiver"))).address;
     const challengeResponse = await challengeRoute(
       jsonRequest(
         "https://attacker.test/api/auth/challenge",
-        { purpose: "CHANGE_RECEIVER_WALLET", address: attacker.address, domain: "attacker.test" },
+        {
+          purpose: "CHANGE_RECEIVER_WALLET",
+          nextReceiver: receiver,
+          address: attacker.address,
+          domain: "attacker.test",
+        },
         cookie,
       ),
     );
@@ -141,9 +147,21 @@ describe("auth and private routes", () => {
     expect(challengeResponse.status).toBe(200);
     expect(stored.address).toBe(owner.address);
     expect(stored.domain).toBe("proofpay.test");
+    expect(stored.nextReceiver).toBe(receiver.toLowerCase());
 
     const signature = await owner.signMessage({ message: challenge.message });
-    const receiver = privateKeyToAccount(keccak256(stringToHex("ProofPay route receiver"))).address;
+    const receiverB = privateKeyToAccount(keccak256(stringToHex("ProofPay route receiver B"))).address;
+    const mismatched = await receiverWalletRoute(
+      jsonRequest(
+        "https://proofpay.test/api/organizations/current/wallet",
+        { receiverAddress: receiverB, message: challenge.message, signature },
+        cookie,
+      ),
+    );
+    expect(mismatched.status).toBe(401);
+    expect((await db.authChallenge.findUniqueOrThrow({ where: { id: stored.id } })).consumedAt).toBeNull();
+    expect(await db.auditLog.count({ where: { action: "RECEIVER_WALLET_CHANGED" } })).toBe(0);
+
     const changed = await receiverWalletRoute(
       jsonRequest(
         "https://proofpay.test/api/organizations/current/wallet",
@@ -153,10 +171,10 @@ describe("auth and private routes", () => {
     );
     expect(changed.status).toBe(200);
     expect(changed.headers.get("cache-control")).toBe("no-store");
-    expect(await changed.json()).toMatchObject({ organization: { receiverAddress: receiver } });
+    expect(await changed.json()).toMatchObject({ organization: { receiverAddress: receiver.toLowerCase() } });
     await expect(db.auditLog.findFirstOrThrow({ where: { action: "RECEIVER_WALLET_CHANGED" } })).resolves.toMatchObject({
-      previousValue: owner.address,
-      nextValue: receiver,
+      previousValue: owner.address.toLowerCase(),
+      nextValue: receiver.toLowerCase(),
     });
   });
 
@@ -172,7 +190,11 @@ describe("auth and private routes", () => {
     expect(await current.json()).toMatchObject({ member: { role: "OPERATOR" } });
 
     const challengeResponse = await challengeRoute(
-      jsonRequest("https://proofpay.test/api/auth/challenge", { purpose: "CHANGE_RECEIVER_WALLET" }, cookie),
+      jsonRequest(
+        "https://proofpay.test/api/auth/challenge",
+        { purpose: "CHANGE_RECEIVER_WALLET", nextReceiver: "0x0000000000000000000000000000000000000001" },
+        cookie,
+      ),
     );
     const challenge = (await challengeResponse.json()) as { message: string };
     const signature = await owner.signMessage({ message: challenge.message });
@@ -256,6 +278,24 @@ describe("auth and private routes", () => {
     expect(badConfig.headers.get("cache-control")).toBe("no-store");
     expect(await badConfig.json()).toEqual({ error: "Internal server error" });
     expect(await db.authChallenge.count()).toBe(0);
+  });
+
+  it("returns deterministic 429 for a recent active challenge on the same normalized wallet", async () => {
+    const first = await challengeRoute(
+      jsonRequest("https://proofpay.test/api/auth/challenge", { address: owner.address, purpose: "SIGN_IN" }),
+    );
+    const limited = await challengeRoute(
+      jsonRequest("https://proofpay.test/api/auth/challenge", {
+        address: owner.address.toLowerCase(),
+        purpose: "SIGN_IN",
+      }),
+    );
+
+    expect(first.status).toBe(200);
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get("cache-control")).toBe("no-store");
+    expect(await limited.json()).toEqual({ error: "Challenge issuance limited" });
+    expect(await db.authChallenge.count()).toBe(1);
   });
 
   it("validates receiver challenge/session and wallet request fields as 400/401", async () => {

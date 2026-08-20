@@ -10,6 +10,7 @@ export async function POST(request: Request) {
     const purpose = requiredString(body, "purpose");
     if (purpose !== "SIGN_IN" && purpose !== "CHANGE_RECEIVER_WALLET") throw new HttpError(400, "Invalid request");
     let address: string;
+    let nextReceiver: string | undefined;
     if (purpose === "SIGN_IN") {
       try {
         address = canonicalizeAddress(requiredString(body, "address"));
@@ -19,11 +20,17 @@ export async function POST(request: Request) {
       }
     } else {
       address = (await requireRequestMembership(request)).membership.walletAddress;
+      try {
+        nextReceiver = canonicalizeAddress(requiredString(body, "nextReceiver")).toLowerCase();
+      } catch (error) {
+        if (error instanceof HttpError) throw error;
+        throw new HttpError(400, "Invalid request");
+      }
     }
     const challenge = await issueChallenge(
       db,
       readAuthConfig().context,
-      { address, purpose },
+      { address, purpose, nextReceiver },
     );
     return json({ message: challenge.message, expiresAt: challenge.expiresAt.toISOString() });
   } catch (error) {

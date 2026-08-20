@@ -17,7 +17,7 @@ export async function ensureOrganizationForWallet(db: PrismaClient, address: str
   try {
     return await db.$transaction(async (tx) => {
       const organization = await tx.organization.create({
-        data: { name: "My Organization", receiverAddress: wallet.walletAddress },
+        data: { name: "My Organization", receiverAddress: wallet.walletAddressKey },
       });
       const member = await tx.member.create({
         data: { organizationId: organization.id, ...wallet, role: "OWNER" },
@@ -27,7 +27,7 @@ export async function ensureOrganizationForWallet(db: PrismaClient, address: str
           organizationId: organization.id,
           actorMemberId: member.id,
           action: "ORGANIZATION_CREATED",
-          nextValue: wallet.walletAddress,
+          nextValue: wallet.walletAddressKey,
         },
       });
       return { ...member, organization };
@@ -72,7 +72,7 @@ export async function changeReceiverWallet(
   input: ReceiverWalletChange,
   now = new Date(),
 ) {
-  const receiverAddress = canonicalizeAddress(input.receiverAddress);
+  const receiverAddress = canonicalizeAddress(input.receiverAddress).toLowerCase();
 
   return db.$transaction(async (tx) => {
     const actor = requireRole(await requireCurrentMembership(tx, session), "OWNER");
@@ -85,6 +85,7 @@ export async function changeReceiverWallet(
       {
         address: actor.walletAddress,
         message: input.message,
+        nextReceiver: receiverAddress,
         purpose: "CHANGE_RECEIVER_WALLET",
         signature: input.signature,
       },

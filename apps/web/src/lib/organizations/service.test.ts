@@ -41,7 +41,7 @@ describe("organization bootstrap", () => {
     expect(membership).toMatchObject({
       role: "OWNER",
       walletAddress: owner.address,
-      organization: { receiverAddress: owner.address },
+      organization: { receiverAddress: owner.address.toLowerCase() },
     });
     await expect(db.auditLog.findMany()).resolves.toEqual([
       expect.objectContaining({
@@ -49,7 +49,7 @@ describe("organization bootstrap", () => {
         actorMemberId: membership.id,
         action: "ORGANIZATION_CREATED",
         previousValue: null,
-        nextValue: owner.address,
+        nextValue: owner.address.toLowerCase(),
       }),
     ]);
   });
@@ -91,7 +91,7 @@ describe("receiver wallet control", () => {
     const challenge = await issueChallenge(
       db,
       context,
-      { address: owner.address, purpose: "CHANGE_RECEIVER_WALLET" },
+      { address: owner.address, purpose: "CHANGE_RECEIVER_WALLET", nextReceiver },
       now,
     );
     const signature = await owner.signMessage({ message: challenge.message });
@@ -104,21 +104,48 @@ describe("receiver wallet control", () => {
       new Date(now.getTime() + 1_000),
     );
 
-    expect(changed.receiverAddress).toBe(nextReceiver);
+    expect(changed.receiverAddress).toBe(nextReceiver.toLowerCase());
     await expect(db.organization.findUniqueOrThrow({ where: { id: membership.organizationId } })).resolves.toMatchObject({
-      receiverAddress: nextReceiver,
+      receiverAddress: nextReceiver.toLowerCase(),
     });
     await expect(
       db.auditLog.findFirstOrThrow({ where: { action: "RECEIVER_WALLET_CHANGED" } }),
     ).resolves.toMatchObject({
       organizationId: membership.organizationId,
       actorMemberId: membership.id,
-      previousValue: owner.address,
-      nextValue: nextReceiver,
+      previousValue: owner.address.toLowerCase(),
+      nextValue: nextReceiver.toLowerCase(),
     });
     expect((await db.authChallenge.findUniqueOrThrow({ where: { id: challenge.id } })).consumedAt).toEqual(
       new Date(now.getTime() + 1_000),
     );
+  });
+
+  it("rejects using a signature bound to receiver A for receiver B without side effects", async () => {
+    const membership = await ensureOrganizationForWallet(db, owner.address);
+    const receiverB = privateKeyToAccount(keccak256(stringToHex("ProofPay receiver B"))).address;
+    const challenge = await issueChallenge(
+      db,
+      context,
+      { address: owner.address, purpose: "CHANGE_RECEIVER_WALLET", nextReceiver },
+      now,
+    );
+    const signature = await owner.signMessage({ message: challenge.message });
+
+    await expect(
+      changeReceiverWallet(
+        db,
+        context,
+        sessionFor(membership),
+        { receiverAddress: receiverB, message: challenge.message, signature },
+        now,
+      ),
+    ).rejects.toThrow("Challenge target mismatch");
+    expect((await db.authChallenge.findUniqueOrThrow({ where: { id: challenge.id } })).consumedAt).toBeNull();
+    expect((await db.organization.findUniqueOrThrow({ where: { id: membership.organizationId } })).receiverAddress).toBe(
+      owner.address.toLowerCase(),
+    );
+    expect(await db.auditLog.count({ where: { action: "RECEIVER_WALLET_CHANGED" } })).toBe(0);
   });
 
   it("rechecks the current database role and denies an operator despite an OWNER cookie claim", async () => {
@@ -128,7 +155,7 @@ describe("receiver wallet control", () => {
     const challenge = await issueChallenge(
       db,
       context,
-      { address: owner.address, purpose: "CHANGE_RECEIVER_WALLET" },
+      { address: owner.address, purpose: "CHANGE_RECEIVER_WALLET", nextReceiver },
       now,
     );
     const signature = await owner.signMessage({ message: challenge.message });
@@ -144,7 +171,7 @@ describe("receiver wallet control", () => {
     ).rejects.toThrow("Forbidden");
     expect((await db.authChallenge.findUniqueOrThrow({ where: { id: challenge.id } })).consumedAt).toBeNull();
     expect((await db.organization.findUniqueOrThrow({ where: { id: membership.organizationId } })).receiverAddress).toBe(
-      owner.address,
+      owner.address.toLowerCase(),
     );
     expect(await db.auditLog.count({ where: { action: "RECEIVER_WALLET_CHANGED" } })).toBe(0);
   });
@@ -156,7 +183,7 @@ describe("receiver wallet control", () => {
     const challenge = await issueChallenge(
       db,
       context,
-      { address: owner.address, purpose: "CHANGE_RECEIVER_WALLET" },
+      { address: owner.address, purpose: "CHANGE_RECEIVER_WALLET", nextReceiver },
       now,
     );
     const signature = await owner.signMessage({ message: challenge.message });
@@ -174,11 +201,11 @@ describe("receiver wallet control", () => {
     expect((await db.authChallenge.findUniqueOrThrow({ where: { id: challenge.id } })).consumedAt).toBeNull();
     expect(await db.auditLog.count({ where: { action: "RECEIVER_WALLET_CHANGED" } })).toBe(0);
     expect((await db.organization.findUniqueOrThrow({ where: { id: membership.organizationId } })).receiverAddress).toBe(
-      owner.address,
+      owner.address.toLowerCase(),
     );
     expect(
       (await db.organization.findUniqueOrThrow({ where: { id: otherMembership.organizationId } })).receiverAddress,
-    ).toBe(otherOwner.address);
+    ).toBe(otherOwner.address.toLowerCase());
   });
 
   it.each([
@@ -186,7 +213,12 @@ describe("receiver wallet control", () => {
     ["wrong-purpose", "SIGN_IN" as const, now, "Challenge purpose mismatch"],
   ])("rejects a %s receiver authorization without consuming it", async (_case, purpose, attemptAt, error) => {
     const membership = await ensureOrganizationForWallet(db, owner.address);
-    const challenge = await issueChallenge(db, context, { address: owner.address, purpose }, now);
+    const challenge = await issueChallenge(
+      db,
+      context,
+      { address: owner.address, purpose, ...(purpose === "CHANGE_RECEIVER_WALLET" ? { nextReceiver } : {}) },
+      now,
+    );
     const signature = await owner.signMessage({ message: challenge.message });
 
     await expect(
@@ -207,7 +239,7 @@ describe("receiver wallet control", () => {
     const challenge = await issueChallenge(
       db,
       context,
-      { address: owner.address, purpose: "CHANGE_RECEIVER_WALLET" },
+      { address: owner.address, purpose: "CHANGE_RECEIVER_WALLET", nextReceiver },
       now,
     );
     const signature = await owner.signMessage({ message: challenge.message });
@@ -224,7 +256,7 @@ describe("receiver wallet control", () => {
       ),
     ).rejects.toThrow("Challenge already used");
     expect((await db.organization.findUniqueOrThrow({ where: { id: membership.organizationId } })).receiverAddress).toBe(
-      nextReceiver,
+      nextReceiver.toLowerCase(),
     );
     expect(await db.auditLog.count({ where: { action: "RECEIVER_WALLET_CHANGED" } })).toBe(1);
   });
@@ -234,7 +266,7 @@ describe("receiver wallet control", () => {
     const challenge = await issueChallenge(
       db,
       context,
-      { address: owner.address, purpose: "CHANGE_RECEIVER_WALLET" },
+      { address: owner.address, purpose: "CHANGE_RECEIVER_WALLET", nextReceiver: owner.address },
       now,
     );
     const signature = await owner.signMessage({ message: challenge.message });
@@ -257,7 +289,7 @@ describe("receiver wallet control", () => {
     const challenge = await issueChallenge(
       db,
       context,
-      { address: owner.address, purpose: "CHANGE_RECEIVER_WALLET" },
+      { address: owner.address, purpose: "CHANGE_RECEIVER_WALLET", nextReceiver },
       now,
     );
     const signature = await owner.signMessage({ message: challenge.message });
@@ -291,7 +323,7 @@ describe("receiver wallet control", () => {
     }
 
     expect((await db.organization.findUniqueOrThrow({ where: { id: membership.organizationId } })).receiverAddress).toBe(
-      owner.address,
+      owner.address.toLowerCase(),
     );
     expect((await db.authChallenge.findUniqueOrThrow({ where: { id: challenge.id } })).consumedAt).toBeNull();
     expect(await db.auditLog.count({ where: { action: "RECEIVER_WALLET_CHANGED" } })).toBe(0);

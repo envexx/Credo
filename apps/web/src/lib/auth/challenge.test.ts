@@ -11,6 +11,7 @@ const db = new PrismaClient({ datasourceUrl: TEST_DATABASE_URL });
 const now = new Date("2026-08-20T10:00:00.000Z");
 const account = privateKeyToAccount(keccak256(stringToHex("ProofPay deterministic auth test account")));
 const otherAccount = privateKeyToAccount(keccak256(stringToHex("ProofPay deterministic auth test account 2")));
+const thirdAccount = privateKeyToAccount(keccak256(stringToHex("ProofPay deterministic auth test account 3")));
 const context = {
   domain: "proofpay.test",
   origin: "https://proofpay.test",
@@ -23,7 +24,7 @@ const input = {
 const metadataTampering = [
   ["address", { address: otherAccount.address }],
   ["nonce", { nonce: "bad!" }],
-  ["purpose statement", { purpose: "CHANGE_RECEIVER_WALLET" }],
+  ["purpose statement", { purpose: "CHANGE_RECEIVER_WALLET", nextReceiver: otherAccount.address.toLowerCase() }],
   ["domain", { domain: "attacker.test" }],
   ["origin/URI", { origin: "https://attacker.test" }],
   ["chain ID", { chainId: 1n }],
@@ -77,6 +78,82 @@ describe("wallet challenges", () => {
       id: challenge.id,
       nonce: challenge.nonce,
     });
+  });
+
+  it("binds a canonical receiver target into persisted metadata and exact SIWE bytes", async () => {
+    const nextReceiver = otherAccount.address.toLowerCase();
+    const challenge = await issueChallenge(
+      db,
+      context,
+      { address: account.address, purpose: "CHANGE_RECEIVER_WALLET", nextReceiver },
+      now,
+    );
+
+    expect(challenge).toMatchObject({
+      nextReceiver,
+      message: expect.stringContaining(`receiver: ${nextReceiver}`),
+    });
+    expect(challenge.message).toBe(
+      createSiweMessage({
+        address: account.address,
+        chainId: context.chainId,
+        domain: context.domain,
+        expirationTime: challenge.expiresAt,
+        issuedAt: now,
+        nonce: challenge.nonce,
+        statement: `ProofPay authorization purpose: CHANGE_RECEIVER_WALLET; receiver: ${nextReceiver}`,
+        uri: context.origin,
+        version: "1",
+      }),
+    );
+  });
+
+  it("admits one of 32 concurrent same-wallet challenges and keeps one row", async () => {
+    const results = await Promise.allSettled(
+      Array.from({ length: 32 }, () => issueChallenge(db, context, { ...input, address: account.address }, now)),
+    );
+
+    expect(results.filter(({ status }) => status === "fulfilled")).toHaveLength(1);
+    expect(results.filter(({ status }) => status === "rejected")).toHaveLength(31);
+    expect(results.find(({ status }) => status === "rejected")).toMatchObject({
+      reason: new Error("Challenge issuance limited"),
+    });
+    expect(await db.authChallenge.count()).toBe(1);
+  });
+
+  it("caps global active challenges and prunes expired and old consumed rows", async () => {
+    for (let index = 1; index <= 64; index += 1) {
+      await issueChallenge(
+        db,
+        context,
+        { ...input, address: `0x${index.toString(16).padStart(40, "0")}` },
+        now,
+      );
+    }
+    await expect(
+      issueChallenge(db, context, { ...input, address: "0x0000000000000000000000000000000000000065" }, now),
+    ).rejects.toThrow("Challenge issuance limited");
+    expect(await db.authChallenge.count()).toBe(64);
+
+    const afterExpiry = new Date(now.getTime() + 5 * 60 * 1_000);
+    await issueChallenge(
+      db,
+      context,
+      { ...input, address: "0x0000000000000000000000000000000000000066" },
+      afterExpiry,
+    );
+    expect(await db.authChallenge.count()).toBe(1);
+
+    await db.authChallenge.updateMany({
+      data: { consumedAt: new Date(now.getTime() - 10 * 60 * 1_000), expiresAt: new Date(now.getTime() + 60 * 60 * 1_000) },
+    });
+    await issueChallenge(
+      db,
+      context,
+      { ...input, address: "0x0000000000000000000000000000000000000067" },
+      now,
+    );
+    expect(await db.authChallenge.count()).toBe(1);
   });
 
   it("verifies a real wallet signature and consumes the challenge", async () => {
@@ -164,13 +241,13 @@ describe("wallet challenges", () => {
   });
 
   it("rejects expired, wrong-address, and wrong-purpose verification without consumption", async () => {
-    const expired = await issueChallenge(db, context, { ...input, address: account.address }, now);
-    const expiredSignature = await account.signMessage({ message: expired.message });
+    const expired = await issueChallenge(db, context, { ...input, address: thirdAccount.address }, now);
+    const expiredSignature = await thirdAccount.signMessage({ message: expired.message });
     await expect(
       verifyChallenge(
         db,
         context,
-        { address: account.address, message: expired.message, purpose: "SIGN_IN", signature: expiredSignature },
+        { address: thirdAccount.address, message: expired.message, purpose: "SIGN_IN", signature: expiredSignature },
         new Date(now.getTime() + 5 * 60 * 1_000),
       ),
     ).rejects.toThrow("Challenge expired");
@@ -191,14 +268,14 @@ describe("wallet challenges", () => {
       ),
     ).rejects.toThrow("Challenge address mismatch");
 
-    const wrongPurpose = await issueChallenge(db, context, { ...input, address: account.address }, now);
-    const wrongPurposeSignature = await account.signMessage({ message: wrongPurpose.message });
+    const wrongPurpose = await issueChallenge(db, context, { ...input, address: otherAccount.address }, now);
+    const wrongPurposeSignature = await otherAccount.signMessage({ message: wrongPurpose.message });
     await expect(
       verifyChallenge(
         db,
         context,
         {
-          address: account.address,
+          address: otherAccount.address,
           message: wrongPurpose.message,
           purpose: "CHANGE_RECEIVER_WALLET",
           signature: wrongPurposeSignature,
