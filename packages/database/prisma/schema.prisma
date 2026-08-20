@@ -70,6 +70,22 @@ enum JournalSide {
   CREDIT
 }
 
+enum MemberRole {
+  OWNER
+  OPERATOR
+  VIEWER
+}
+
+enum AuthChallengePurpose {
+  SIGN_IN
+  CHANGE_RECEIVER_WALLET
+}
+
+enum AuditAction {
+  ORGANIZATION_CREATED
+  RECEIVER_WALLET_CHANGED
+}
+
 model Organization {
   id        String   @id @default(cuid())
   name      String
@@ -86,6 +102,55 @@ model Organization {
   ledgerAccounts   LedgerAccount[]
   journalEntries   JournalEntry[]
   reports          Report[]
+  members          Member[]
+  auditLogs        AuditLog[]
+}
+
+model Member {
+  id             String     @id @default(cuid())
+  organizationId String
+  walletAddress  String     @unique
+  role           MemberRole
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  auditLogs    AuditLog[]
+
+  @@index([organizationId])
+  @@unique([id, organizationId], map: "Member_tenant_key")
+}
+
+model AuthChallenge {
+  id         String               @id @default(cuid())
+  address    String
+  nonce      String               @unique
+  purpose    AuthChallengePurpose
+  domain     String
+  origin     String
+  chainId    BigInt
+  message    String               @unique
+  issuedAt   DateTime
+  expiresAt  DateTime
+  consumedAt DateTime?
+
+  @@index([address, purpose, expiresAt])
+}
+
+model AuditLog {
+  id             String      @id @default(cuid())
+  organizationId String
+  actorMemberId  String
+  action         AuditAction
+  previousValue  String?
+  nextValue      String?
+  createdAt      DateTime    @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  actor        Member       @relation(fields: [actorMemberId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "AuditLog_actor_tenant_fkey")
+
+  @@index([organizationId, createdAt])
+  @@index([actorMemberId])
 }
 
 model Counterparty {
