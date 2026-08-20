@@ -209,3 +209,69 @@ describe("organization-scoped relations", () => {
     ).rejects.toMatchObject({ code: "P2003" });
   });
 });
+
+describe("pay-run item membership", () => {
+  beforeEach(cleanDatabase);
+
+  async function createPayRun(status: "DRAFT" | "APPROVED" | "PROOF_PENDING" | "SETTLED") {
+    const organization = await db.organization.create({ data: { name: `Pay items ${status}` } });
+    const payRun = await db.payRun.create({
+      data: {
+        organizationId: organization.id,
+        token: "0xtoken",
+        totalAmountAtomic: 100n,
+        expiresAt: new Date("2030-01-01T00:00:00.000Z"),
+        items: { create: { receiver: "0xalice", amountAtomic: 100n, position: 0 } },
+      },
+      include: { items: true },
+    });
+    if (status === "DRAFT") return payRun;
+    return db.payRun.update({ where: { id: payRun.id }, data: { status }, include: { items: true } });
+  }
+
+  it("allows insert, content update, and delete while the pay run is DRAFT", async () => {
+    const payRun = await createPayRun("DRAFT");
+    const inserted = await db.payItem.create({
+      data: {
+        organizationId: payRun.organizationId,
+        payRunId: payRun.id,
+        receiver: "0xbob",
+        amountAtomic: 50n,
+        position: 1,
+      },
+    });
+    await db.payItem.update({ where: { id: inserted.id }, data: { amountAtomic: 60n } });
+    await db.payItem.delete({ where: { id: inserted.id } });
+
+    expect(await db.payItem.findMany({ where: { payRunId: payRun.id } })).toMatchObject([
+      { receiver: "0xalice", amountAtomic: 100n },
+    ]);
+  });
+
+  it.each(["APPROVED", "PROOF_PENDING", "SETTLED"] as const)(
+    "rejects PayItem insert, content update, and delete after the pay run reaches %s",
+    async (status) => {
+      const payRun = await createPayRun(status);
+      const [item] = payRun.items;
+
+      await expect(
+        db.payItem.create({
+          data: {
+            organizationId: payRun.organizationId,
+            payRunId: payRun.id,
+            receiver: "0xbob",
+            amountAtomic: 1n,
+            position: 1,
+          },
+        }),
+      ).rejects.toThrow("Pay items are frozen after DRAFT");
+      await expect(
+        db.payItem.update({ where: { id: item!.id }, data: { amountAtomic: 101n } }),
+      ).rejects.toThrow("Pay items are frozen after DRAFT");
+      await expect(db.payItem.delete({ where: { id: item!.id } })).rejects.toThrow(
+        "Pay items are frozen after DRAFT",
+      );
+      expect(await db.payItem.count({ where: { payRunId: payRun.id } })).toBe(1);
+    },
+  );
+});

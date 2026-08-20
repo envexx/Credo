@@ -187,6 +187,12 @@ export async function applySettlementEvent(
       if (existing) return existing;
 
       if (event.obligationKind === "INVOICE") {
+        await tx.$queryRaw`SELECT id FROM "Invoice" WHERE id = ${event.obligationId} FOR UPDATE`;
+        const duplicate = existingResult(
+          await tx.settlement.findMany({ where: settlementIdentityWhere(event) }),
+          event,
+        );
+        if (duplicate) return duplicate;
         const invoice = await tx.invoice.findUniqueOrThrow({ where: { id: event.obligationId } });
         if (invoice.status !== "OPEN" && invoice.status !== "PROOF_PENDING") {
           throw new Error("Invoice cannot be settled");
@@ -220,7 +226,11 @@ export async function applySettlementEvent(
             { code: "ACCOUNTS_RECEIVABLE", name: "Accounts Receivable", type: "ASSET", side: "credit" },
           ],
         );
-        await tx.invoice.update({ where: { id: invoice.id }, data: { status: "SETTLED" } });
+        const updated = await tx.invoice.updateMany({
+          where: { id: invoice.id, status: { in: ["OPEN", "PROOF_PENDING"] } },
+          data: { status: "SETTLED" },
+        });
+        if (updated.count !== 1) throw new Error("Invoice cannot be settled");
         if (event.excessAmountAtomic > 0n) {
           await tx.reconciliationException.create({
             data: {
@@ -235,6 +245,9 @@ export async function applySettlementEvent(
         return settlement;
       }
 
+      await tx.$queryRaw`SELECT id FROM "PayRun" WHERE id = ${event.obligationId} FOR UPDATE`;
+      const duplicate = existingResult(await tx.settlement.findMany({ where: settlementIdentityWhere(event) }), event);
+      if (duplicate) return duplicate;
       const payRun = await tx.payRun.findUniqueOrThrow({
         where: { id: event.obligationId },
         include: { items: true },
@@ -269,8 +282,16 @@ export async function applySettlementEvent(
           { code: "STABLECOIN_TREASURY", name: "Stablecoin Treasury", type: "ASSET", side: "credit" },
         ],
       );
-      await tx.payItem.updateMany({ where: { payRunId: payRun.id }, data: { status: "SETTLED" } });
-      await tx.payRun.update({ where: { id: payRun.id }, data: { status: "SETTLED" } });
+      const updated = await tx.payRun.updateMany({
+        where: { id: payRun.id, status: { in: ["APPROVED", "PROOF_PENDING"] } },
+        data: { status: "SETTLED" },
+      });
+      if (updated.count !== 1) throw new Error("Pay run cannot be settled");
+      const settledItems = await tx.payItem.updateMany({
+        where: { payRunId: payRun.id, status: "UNPAID" },
+        data: { status: "SETTLED" },
+      });
+      if (settledItems.count !== payRun.items.length) throw new Error("Settlement mismatch: INCOMPLETE_PAY_RUN");
       return settlement;
     });
   } catch (error) {
