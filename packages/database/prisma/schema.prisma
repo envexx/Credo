@@ -192,6 +192,7 @@ model Wallet {
 
 model Invoice {
   id                 String        @id @default(cuid())
+  onchainId          String?       @unique
   organizationId     String
   counterpartyId     String?
   idempotencyKey     String?
@@ -282,6 +283,7 @@ model VerificationJob {
   payRun       PayRun?      @relation(fields: [payRunId, organizationId], references: [id, organizationId], onDelete: Cascade, map: "VerificationJob_payrun_tenant_fkey")
 
   @@unique([organizationId, idempotencyKey])
+  @@unique([sourceChainKey, sourceTxHash])
   @@index([status, availableAt, leaseExpiresAt])
   @@index([invoiceId])
   @@index([payRunId])

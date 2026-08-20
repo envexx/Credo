@@ -1,0 +1,15 @@
+"use client";
+import { Badge, Button, Card, ProofTimeline } from "@proofpay/ui";
+import { use, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+type Invoice = { id: string; status: string; amountAtomic: string; token: string; receiver: string; registrationTxHash?: string; verificationJobs: { status: string }[] };
+const progress: Record<string, number> = { QUEUED: 0, WAITING_ATTESTATION: 1, PROOF_READY: 2, SUBMITTED_TO_CREDITCOIN: 4, CONFIRMED: 5 };
+export default function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params); const [invoice, setInvoice] = useState<Invoice>(); const [error, setError] = useState("");
+  const paymentKey = useRef("");
+  const load = useCallback(() => fetch(`/api/invoices/${id}`).then(async (response) => { const body = await response.json(); if (!response.ok) throw new Error(body.error); setInvoice(body.invoice); }).catch((reason) => setError(reason.message)), [id]); useEffect(() => { load(); }, [load]);
+  async function publish() { const response = await fetch(`/api/invoices/${id}/publish`, { method: "POST" }); const body = await response.json(); if (!response.ok) return setError(body.error); load(); }
+  async function submitPayment(event: FormEvent<HTMLFormElement>) { event.preventDefault(); paymentKey.current ||= crypto.randomUUID(); const body = { ...Object.fromEntries(new FormData(event.currentTarget)), idempotencyKey: paymentKey.current }; const response = await fetch(`/api/invoices/${id}/submit-payment`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); const result = await response.json(); if (!response.ok) return setError(result.error); load(); }
+  if (!invoice) return <main className="dashboard"><p role={error ? "alert" : undefined}>{error || "Loading invoice…"}</p></main>;
+  const job = invoice.verificationJobs[0];
+  return <main className="dashboard"><header className="page-heading"><div><p className="eyebrow">INVOICE / {invoice.id.slice(0, 8)}</p><h1>{invoice.amountAtomic} atomic units</h1><p>{invoice.receiver}</p></div><Badge tone={invoice.status === "SETTLED" ? "success" : "neutral"}>{invoice.status}</Badge></header>{error && <p role="alert">{error}</p>}<Card><dl className="invoice-facts"><div><dt>Token</dt><dd>{invoice.token}</dd></div><div><dt>Registration</dt><dd>{invoice.registrationTxHash ?? "Not published"}</dd></div></dl>{invoice.status === "DRAFT" && <Button onClick={publish}>Publish on Creditcoin</Button>}</Card>{invoice.status === "OPEN" && <Card><h2>Submit source payment</h2><form className="operation-form" onSubmit={submitPayment}><label>Source chain key<input required name="sourceChainKey" inputMode="numeric" pattern="[0-9]+" /></label><label>Transaction hash<input required name="sourceTxHash" pattern="0x[0-9a-fA-F]{64}" /></label><Button type="submit">Verify payment</Button></form></Card>}{job && <Card><h2>Proof progress</h2><ProofTimeline current={progress[job.status] ?? 0} /></Card>}</main>;
+}

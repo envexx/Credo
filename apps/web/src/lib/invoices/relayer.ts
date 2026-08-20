@@ -1,0 +1,45 @@
+import type { Invoice } from "@prisma/client";
+import { createPublicClient, createWalletClient, defineChain, http, type Address, type Hex } from "viem";
+import { privateKeyToAccount } from "viem/accounts";
+import type { InvoiceRelayer } from "./service";
+
+const abi = [{
+  type: "function",
+  name: "registerInvoice",
+  stateMutability: "nonpayable",
+  inputs: [
+    { name: "invoiceId", type: "bytes32" },
+    { name: "token", type: "address" },
+    { name: "receiver", type: "address" },
+    { name: "amount", type: "uint256" },
+    { name: "expiresAt", type: "uint64" },
+  ],
+  outputs: [],
+}] as const;
+
+export function creditcoinRelayerFromEnv(): InvoiceRelayer {
+  const rpcUrl = process.env.CREDITCOIN_RPC_URL;
+  const contract = process.env.PROOFPAY_SETTLEMENT_ADDRESS as Address | undefined;
+  const privateKey = process.env.CREDITCOIN_RELAYER_PRIVATE_KEY as Hex | undefined;
+  const chainId = Number(process.env.CHAIN_ID);
+  if (!rpcUrl || !contract || !privateKey || !Number.isSafeInteger(chainId) || chainId <= 0) {
+    throw new Error("Creditcoin relayer is not configured");
+  }
+  const chain = defineChain({ id: chainId, name: "Creditcoin", nativeCurrency: { name: "CTC", symbol: "CTC", decimals: 18 }, rpcUrls: { default: { http: [rpcUrl] } } });
+  const transport = http(rpcUrl);
+  const account = privateKeyToAccount(privateKey);
+  const wallet = createWalletClient({ account, chain, transport });
+  const publicClient = createPublicClient({ chain, transport });
+
+  return {
+    registerInvoice: (invoice: Invoice) => wallet.writeContract({
+      abi,
+      address: contract,
+      functionName: "registerInvoice",
+      args: [invoice.onchainId as Hex, invoice.token as Address, invoice.receiver as Address, invoice.amountAtomic, BigInt(Math.floor(invoice.expiresAt.getTime() / 1000))],
+    }),
+    async waitForReceipt(txHash) {
+      return (await publicClient.waitForTransactionReceipt({ hash: txHash })).status;
+    },
+  };
+}

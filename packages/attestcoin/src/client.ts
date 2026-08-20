@@ -3,6 +3,8 @@ import type { ProofBundle, ProofRequest } from "./types";
 
 type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
 
+export class ProofNotReadyError extends Error {}
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -66,6 +68,7 @@ export class AttestcoinClient {
 
   async getProof({ chainKey, txHash }: ProofRequest): Promise<ProofBundle> {
     const response = await this.fetcher(`${this.proofApiBaseUrl}/api/v1/proof-by-tx/${chainKey}/${txHash}`);
+    if ([404, 409, 425].includes(response.status)) throw new ProofNotReadyError("Attestcoin proof is not ready");
     if (!response.ok) {
       throw new Error(`Attestcoin proof request failed: HTTP ${response.status}`);
     }

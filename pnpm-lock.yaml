@@ -49,6 +49,31 @@ importers:
         specifier: ^3.0.0
         version: 3.2.7(@types/node@22.20.1)(jiti@2.7.0)
 
+  apps/worker:
+    dependencies:
+      '@prisma/client':
+        specifier: 6.19.0
+        version: 6.19.0(prisma@6.19.0(typescript@5.9.3))(typescript@5.9.3)
+      '@proofpay/attestcoin':
+        specifier: workspace:*
+        version: link:../../packages/attestcoin
+      '@proofpay/database':
+        specifier: workspace:*
+        version: link:../../packages/database
+      viem:
+        specifier: ^2.55.0
+        version: 2.55.19(typescript@5.9.3)(zod@3.25.76)
+    devDependencies:
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.20.1
+      typescript:
+        specifier: ^5.7.0
+        version: 5.9.3
+      vitest:
+        specifier: ^3.0.0
+        version: 3.2.7(@types/node@22.20.1)(jiti@2.7.0)
+
   packages/attestcoin:
     dependencies:
       viem:
