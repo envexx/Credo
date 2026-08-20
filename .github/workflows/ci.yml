@@ -1,0 +1,39 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: proofpay_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d proofpay_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/proofpay_test?schema=public
+      TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/proofpay_test?schema=public
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 11.22.0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @proofpay/database generate
+      - run: pnpm --filter @proofpay/database exec prisma migrate deploy --schema prisma/schema.prisma
+      # Shared database suites are intentionally serial.
+      - run: pnpm --filter @proofpay/attestcoin test
+      - run: pnpm --filter @proofpay/domain test
+      - run: pnpm --filter @proofpay/database test
+      - run: pnpm --filter @proofpay/web test
+      - run: pnpm --filter @proofpay/worker test
+      - run: pnpm --filter @proofpay/extension test
+      - run: pnpm typecheck
+      - run: pnpm build
+      - uses: foundry-rs/foundry-toolchain@v1
+      - run: forge test --root contracts -vv

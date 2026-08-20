@@ -1,0 +1,16 @@
+{
+  "status": "not-run",
+  "reason": "Required deployer keys, funded wallets, and testnet addresses are not present.",
+  "source": {
+    "status": "not-run",
+    "network": "ethereum-sepolia",
+    "address": null,
+    "txHash": null
+  },
+  "creditcoin": {
+    "status": "not-run",
+    "network": "creditcoin-cc3",
+    "address": null,
+    "txHash": null
+  }
+}

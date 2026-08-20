@@ -3,3 +3,7 @@ node_modules/
 dist/
 .worktrees/
 .superpowers/
+.next/
+*.tsbuildinfo
+cache/
+out/
