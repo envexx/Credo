@@ -19,10 +19,10 @@ library EvmReceiptDecoder {
         uint256 amount;
     }
 
-    function requireSuccessfulTransfer(bytes memory encodedTransaction)
+    function requireSuccessfulTransfers(bytes memory encodedTransaction)
         internal
         pure
-        returns (Transfer memory transfer)
+        returns (Transfer[] memory transfers)
     {
         if (!EvmV1Decoder.isValidTransactionType(EvmV1Decoder.getTransactionType(encodedTransaction))) {
             revert UnsupportedTransactionType();
@@ -34,17 +34,26 @@ library EvmReceiptDecoder {
         EvmV1Decoder.LogEntry[] memory logs = EvmV1Decoder.getLogsByEventSignature(receipt, TRANSFER_TOPIC);
         if (logs.length == 0) revert TransferNotFound();
 
+        transfers = new Transfer[](logs.length);
         for (uint256 i; i < logs.length; ++i) {
-            _requireValidTransfer(logs[i]);
+            EvmV1Decoder.LogEntry memory log = logs[i];
+            _requireValidTransfer(log);
+            transfers[i] = Transfer({
+                token: log.address_,
+                from: address(uint160(uint256(log.topics[1]))),
+                to: address(uint160(uint256(log.topics[2]))),
+                amount: abi.decode(log.data, (uint256))
+            });
         }
+    }
 
-        EvmV1Decoder.LogEntry memory log = logs[0];
-        return Transfer({
-            token: log.address_,
-            from: address(uint160(uint256(log.topics[1]))),
-            to: address(uint160(uint256(log.topics[2]))),
-            amount: abi.decode(log.data, (uint256))
-        });
+    function requireSuccessfulTransfer(bytes memory encodedTransaction)
+        internal
+        pure
+        returns (Transfer memory transfer)
+    {
+        Transfer[] memory transfers = requireSuccessfulTransfers(encodedTransaction);
+        return transfers[0];
     }
 
     function _requireValidTransfer(EvmV1Decoder.LogEntry memory log) private pure {
