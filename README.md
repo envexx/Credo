@@ -22,6 +22,12 @@ pnpm build
 node apps/worker/dist/index.js
 ```
 
+Build the extension for the same web origin, then load `apps/extension/dist` as an unpacked extension:
+
+```sh
+APP_BASE_URL=http://127.0.0.1:3000 pnpm --filter @proofpay/extension build
+```
+
 Health checks: `GET /api/health` and `node apps/worker/dist/health.js`. Neither returns secrets.
 
 ## Verify
