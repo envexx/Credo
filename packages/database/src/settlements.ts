@@ -194,7 +194,7 @@ export async function applySettlementEvent(
         );
         if (duplicate) return duplicate;
         const invoice = await tx.invoice.findUniqueOrThrow({ where: { id: event.obligationId } });
-        if (invoice.status !== "OPEN" && invoice.status !== "PROOF_PENDING") {
+        if (invoice.status !== "PROOF_PENDING") {
           throw new Error("Invoice cannot be settled");
         }
 
@@ -227,7 +227,7 @@ export async function applySettlementEvent(
           ],
         );
         const updated = await tx.invoice.updateMany({
-          where: { id: invoice.id, status: { in: ["OPEN", "PROOF_PENDING"] } },
+          where: { id: invoice.id, status: "PROOF_PENDING" },
           data: { status: "SETTLED" },
         });
         if (updated.count !== 1) throw new Error("Invoice cannot be settled");
@@ -252,7 +252,7 @@ export async function applySettlementEvent(
         where: { id: event.obligationId },
         include: { items: true },
       });
-      if (payRun.status !== "APPROVED" && payRun.status !== "PROOF_PENDING") {
+      if (payRun.status !== "PROOF_PENDING") {
         throw new Error("Pay run cannot be settled");
       }
       if (event.token !== payRun.token.toLowerCase()) throw new Error("Settlement mismatch: WRONG_TOKEN");
@@ -283,7 +283,7 @@ export async function applySettlementEvent(
         ],
       );
       const updated = await tx.payRun.updateMany({
-        where: { id: payRun.id, status: { in: ["APPROVED", "PROOF_PENDING"] } },
+        where: { id: payRun.id, status: "PROOF_PENDING" },
         data: { status: "SETTLED" },
       });
       if (updated.count !== 1) throw new Error("Pay run cannot be settled");

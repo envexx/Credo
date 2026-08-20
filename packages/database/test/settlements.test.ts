@@ -37,21 +37,22 @@ const invoiceEvent = (
   ...overrides,
 });
 
-async function createInvoice() {
+async function createInvoice(status: "OPEN" | "PROOF_PENDING" = "PROOF_PENDING") {
   const organization = await db.organization.create({ data: { name: "Invoice settlement" } });
-  return db.invoice.create({
+  const invoice = await db.invoice.create({
     data: {
       organizationId: organization.id,
-      status: "PROOF_PENDING",
+      status: "OPEN",
       token: "0xToken",
       receiver: "0xReceiver",
       amountAtomic: 500n,
       expiresAt: new Date("2030-01-01T00:00:00.000Z"),
     },
   });
+  return status === "OPEN" ? invoice : db.invoice.update({ where: { id: invoice.id }, data: { status } });
 }
 
-async function createPayRun() {
+async function createPayRun(status: "APPROVED" | "PROOF_PENDING" = "PROOF_PENDING") {
   const organization = await db.organization.create({ data: { name: "Payroll settlement" } });
   const payRun = await db.payRun.create({
     data: {
@@ -67,7 +68,8 @@ async function createPayRun() {
       },
     },
   });
-  return db.payRun.update({ where: { id: payRun.id }, data: { status: "PROOF_PENDING" } });
+  const approved = await db.payRun.update({ where: { id: payRun.id }, data: { status: "APPROVED" } });
+  return status === "APPROVED" ? approved : db.payRun.update({ where: { id: payRun.id }, data: { status } });
 }
 
 const delay = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
@@ -109,6 +111,18 @@ describe("applySettlementEvent", () => {
     expect(journal.lines).toHaveLength(2);
     expect(await db.settlement.count()).toBe(1);
     expect(await db.journalEntry.count()).toBe(1);
+  });
+
+  it("rejects a finalized event for an OPEN invoice without financial rows", async () => {
+    const invoice = await createInvoice("OPEN");
+
+    await expect(applySettlementEvent(db, invoiceEvent(invoice.id))).rejects.toThrow("Invoice cannot be settled");
+
+    expect(await db.invoice.findUniqueOrThrow({ where: { id: invoice.id } })).toMatchObject({ status: "OPEN" });
+    expect(await db.settlement.count()).toBe(0);
+    expect(await db.journalEntry.count()).toBe(0);
+    expect(await db.journalLine.count()).toBe(0);
+    expect(await db.reconciliationException.count()).toBe(0);
   });
 
   it("returns the same result for an exact replay without duplicating financial rows", async () => {
@@ -416,6 +430,29 @@ describe("applySettlementEvent", () => {
     ]);
     expect(await db.settlement.count()).toBe(1);
     expect(await db.journalEntry.count()).toBe(1);
+  });
+
+  it("rejects a finalized event for an APPROVED pay run without financial rows", async () => {
+    const payRun = await createPayRun("APPROVED");
+
+    await expect(
+      applySettlementEvent(db, {
+        ...invoiceEvent(payRun.id),
+        obligationKind: "PAY_RUN",
+        receiver: "0x0000000000000000000000000000000000000000",
+        settledAmountAtomic: 300n,
+      }),
+    ).rejects.toThrow("Pay run cannot be settled");
+
+    expect(await db.payRun.findUniqueOrThrow({ where: { id: payRun.id } })).toMatchObject({ status: "APPROVED" });
+    expect(await db.payItem.findMany({ where: { payRunId: payRun.id } })).toMatchObject([
+      { status: "UNPAID" },
+      { status: "UNPAID" },
+    ]);
+    expect(await db.settlement.count()).toBe(0);
+    expect(await db.journalEntry.count()).toBe(0);
+    expect(await db.journalLine.count()).toBe(0);
+    expect(await db.reconciliationException.count()).toBe(0);
   });
 
   it("settles an entire pay run and all items with one balanced payroll journal", async () => {
