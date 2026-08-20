@@ -120,26 +120,26 @@ model Member {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   auditLogs    AuditLog[]
 
-  @@index([organizationId])
   @@unique([id, organizationId], map: "Member_tenant_key")
+  @@index([organizationId])
 }
 
 model AuthChallenge {
-  id         String               @id @default(cuid())
-  address    String
-  nonce      String               @unique
-  purpose    AuthChallengePurpose
+  id           String               @id @default(cuid())
+  address      String
+  nonce        String               @unique
+  purpose      AuthChallengePurpose
   nextReceiver String?
-  domain     String
-  origin     String
-  chainId    BigInt
-  message    String               @unique
-  issuedAt   DateTime
-  expiresAt  DateTime
-  consumedAt DateTime?
+  domain       String
+  origin       String
+  chainId      BigInt
+  message      String               @unique
+  issuedAt     DateTime
+  expiresAt    DateTime
+  consumedAt   DateTime?
 
-  @@index([address, purpose, expiresAt])
   @@unique([address, purpose])
+  @@index([address, purpose, expiresAt])
 }
 
 model AuditLog {
@@ -171,8 +171,8 @@ model Counterparty {
   invoices     Invoice[]
   payItems     PayItem[]
 
-  @@index([organizationId])
   @@unique([id, organizationId], map: "Counterparty_tenant_key")
+  @@index([organizationId])
 }
 
 model Wallet {
@@ -213,9 +213,9 @@ model Invoice {
   exceptions       ReconciliationException[]
 
   @@unique([organizationId, idempotencyKey])
+  @@unique([id, organizationId], map: "Invoice_tenant_key")
   @@index([counterpartyId])
   @@index([organizationId, status])
-  @@unique([id, organizationId], map: "Invoice_tenant_key")
 }
 
 model PayRun {
@@ -239,8 +239,8 @@ model PayRun {
   exceptions       ReconciliationException[]
 
   @@unique([organizationId, idempotencyKey])
-  @@index([organizationId, status])
   @@unique([id, organizationId], map: "PayRun_tenant_key")
+  @@index([organizationId, status])
 }
 
 model PayItem {
@@ -294,6 +294,7 @@ model VerificationJob {
 
 model Settlement {
   id                     String         @id @default(cuid())
+  publicToken            String         @unique @default(uuid())
   organizationId         String
   obligationKind         ObligationKind
   obligationId           String
@@ -324,11 +325,11 @@ model Settlement {
   @@unique([sourceChainKey, sourceTxHash, sourceLogIndex])
   @@unique([sourceChainKey, sourceBlockHeight, sourceTransactionIndex], map: "Settlement_replay_identity_key")
   @@unique([creditcoinTxHash, creditcoinLogIndex])
-  @@index([organizationId, finalizedAt])
-  @@index([obligationKind, obligationId])
   @@unique([id, organizationId], map: "Settlement_tenant_key")
   @@unique([invoiceId, organizationId], map: "Settlement_invoice_tenant_key")
   @@unique([payRunId, organizationId], map: "Settlement_payrun_tenant_key")
+  @@index([organizationId, finalizedAt])
+  @@index([obligationKind, obligationId])
 }
 
 model ReconciliationException {
@@ -348,10 +349,10 @@ model ReconciliationException {
   payRun       PayRun?      @relation(fields: [payRunId, organizationId], references: [id, organizationId], onDelete: Cascade, map: "Exception_payrun_tenant_fkey")
   settlement   Settlement?  @relation(fields: [settlementId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "Exception_settlement_tenant_fkey")
 
+  @@unique([settlementId, organizationId], map: "Exception_settlement_tenant_key")
   @@index([organizationId, code, resolvedAt])
   @@index([invoiceId])
   @@index([payRunId])
-  @@unique([settlementId, organizationId], map: "Exception_settlement_tenant_key")
 }
 
 model LedgerAccount {
@@ -381,9 +382,9 @@ model JournalEntry {
   settlement   Settlement    @relation(fields: [settlementId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "JournalEntry_settlement_tenant_fkey")
   lines        JournalLine[]
 
-  @@index([organizationId, postedAt])
   @@unique([id, organizationId], map: "JournalEntry_tenant_key")
   @@unique([settlementId, organizationId], map: "JournalEntry_settlement_tenant_key")
+  @@index([organizationId, postedAt])
 }
 
 model JournalLine {

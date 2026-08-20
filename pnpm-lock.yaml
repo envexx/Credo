@@ -12,6 +12,8 @@ importers:
         specifier: 0.1.2
         version: 0.1.2
 
+  apps/extension: {}
+
   apps/web:
     dependencies:
       '@prisma/client':
