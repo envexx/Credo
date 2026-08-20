@@ -6,12 +6,15 @@ import { createSiweMessage } from "viem/siwe";
 export const AUTH_CHALLENGE_PURPOSES = ["SIGN_IN", "CHANGE_RECEIVER_WALLET"] as const;
 export type AuthChallengePurpose = (typeof AUTH_CHALLENGE_PURPOSES)[number];
 
-export type ChallengeInput = {
-  address: string;
-  purpose: AuthChallengePurpose;
+export type ChallengeContext = {
   domain: string;
   origin: string;
   chainId: number;
+};
+
+export type ChallengeInput = {
+  address: string;
+  purpose: AuthChallengePurpose;
 };
 
 export type ChallengeVerification = {
@@ -27,50 +30,120 @@ export function canonicalizeAddress(address: string) {
   return getAddress(address);
 }
 
-export async function issueChallenge(db: PrismaClient, input: ChallengeInput, now = new Date()) {
+export function normalizeWalletAddress(address: string) {
+  const walletAddress = canonicalizeAddress(address);
+  return { walletAddress, walletAddressKey: walletAddress.toLowerCase() };
+}
+
+function buildChallengeMessage(fields: {
+  address: ReturnType<typeof canonicalizeAddress>;
+  nonce: string;
+  purpose: AuthChallengePurpose;
+  domain: string;
+  origin: string;
+  chainId: number;
+  issuedAt: Date;
+  expiresAt: Date;
+}) {
+  return createSiweMessage({
+    address: fields.address,
+    chainId: fields.chainId,
+    domain: fields.domain,
+    expirationTime: fields.expiresAt,
+    issuedAt: fields.issuedAt,
+    nonce: fields.nonce,
+    statement: `ProofPay authorization purpose: ${fields.purpose}`,
+    uri: fields.origin,
+    version: "1",
+  });
+}
+
+export async function issueChallenge(
+  db: PrismaClient,
+  context: ChallengeContext,
+  input: ChallengeInput,
+  now = new Date(),
+) {
   const address = canonicalizeAddress(input.address);
-  const url = new URL(input.origin);
-  if (url.origin !== input.origin || url.host.toLowerCase() !== input.domain.toLowerCase()) {
+  const url = new URL(context.origin);
+  if (url.origin !== context.origin || url.host.toLowerCase() !== context.domain.toLowerCase()) {
     throw new Error("Challenge origin does not match domain");
   }
-  if (!Number.isSafeInteger(input.chainId) || input.chainId <= 0) throw new Error("Invalid chain ID");
+  if (!Number.isSafeInteger(context.chainId) || context.chainId <= 0) throw new Error("Invalid chain ID");
   if (!AUTH_CHALLENGE_PURPOSES.includes(input.purpose)) throw new Error("Invalid challenge purpose");
 
   const nonce = randomBytes(24).toString("hex");
   const expiresAt = new Date(now.getTime() + CHALLENGE_LIFETIME_MS);
-  const message = createSiweMessage({
+  const message = buildChallengeMessage({
     address,
-    chainId: input.chainId,
-    domain: input.domain,
-    expirationTime: expiresAt,
+    chainId: context.chainId,
+    domain: context.domain,
+    expiresAt,
     issuedAt: now,
     nonce,
-    statement: `ProofPay authorization purpose: ${input.purpose}`,
-    uri: input.origin,
-    version: "1",
+    origin: context.origin,
+    purpose: input.purpose,
   });
 
   return db.authChallenge.create({
     data: {
       address,
-      chainId: BigInt(input.chainId),
-      domain: input.domain,
+      chainId: BigInt(context.chainId),
+      domain: context.domain,
       expiresAt,
       issuedAt: now,
       message,
       nonce,
-      origin: input.origin,
+      origin: context.origin,
       purpose: input.purpose,
     },
   });
 }
 
-export async function verifyChallenge(db: PrismaClient, input: ChallengeVerification, now = new Date()) {
+export async function verifyChallenge(
+  db: PrismaClient,
+  context: ChallengeContext,
+  input: ChallengeVerification,
+  now = new Date(),
+) {
   const address = canonicalizeAddress(input.address);
   if (!AUTH_CHALLENGE_PURPOSES.includes(input.purpose)) throw new Error("Invalid challenge purpose");
 
   const challenge = await db.authChallenge.findUnique({ where: { message: input.message } });
   if (!challenge) throw new Error("Invalid challenge");
+  if (
+    challenge.domain !== context.domain ||
+    challenge.origin !== context.origin ||
+    !Number.isSafeInteger(context.chainId) ||
+    context.chainId <= 0 ||
+    challenge.chainId !== BigInt(context.chainId)
+  ) {
+    throw new Error("Challenge context mismatch");
+  }
+
+  let expectedMessage: string;
+  try {
+    const storedAddress = canonicalizeAddress(challenge.address);
+    const storedChainId = Number(challenge.chainId);
+    if (storedAddress !== challenge.address || !Number.isSafeInteger(storedChainId) || storedChainId <= 0) {
+      throw new Error();
+    }
+    expectedMessage = buildChallengeMessage({
+      address: storedAddress,
+      nonce: challenge.nonce,
+      purpose: challenge.purpose,
+      domain: challenge.domain,
+      origin: challenge.origin,
+      chainId: storedChainId,
+      issuedAt: challenge.issuedAt,
+      expiresAt: challenge.expiresAt,
+    });
+  } catch {
+    throw new Error("Invalid challenge metadata");
+  }
+  if (challenge.message !== input.message || expectedMessage !== challenge.message) {
+    throw new Error("Invalid challenge metadata");
+  }
   if (challenge.address !== address) throw new Error("Challenge address mismatch");
   if (challenge.purpose !== input.purpose) throw new Error("Challenge purpose mismatch");
   if (challenge.consumedAt) throw new Error("Challenge already used");
@@ -86,17 +159,23 @@ export async function verifyChallenge(db: PrismaClient, input: ChallengeVerifica
     where: {
       id: challenge.id,
       address,
+      nonce: challenge.nonce,
       purpose: input.purpose,
+      domain: challenge.domain,
+      origin: challenge.origin,
+      chainId: challenge.chainId,
       message: input.message,
+      issuedAt: challenge.issuedAt,
       consumedAt: null,
-      expiresAt: { gt: now },
+      expiresAt: { equals: challenge.expiresAt, gt: now },
     },
     data: { consumedAt: now },
   });
   if (consumed.count !== 1) {
     const current = await db.authChallenge.findUniqueOrThrow({ where: { id: challenge.id } });
     if (current.consumedAt) throw new Error("Challenge already used");
-    throw new Error("Challenge expired");
+    if (current.expiresAt <= now) throw new Error("Challenge expired");
+    throw new Error("Invalid challenge metadata");
   }
 
   return db.authChallenge.findUniqueOrThrow({ where: { id: challenge.id } });

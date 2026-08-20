@@ -1,11 +1,22 @@
 import type { SessionRole } from "./session";
 
-const ROLE_RANK: Record<SessionRole, number> = { OWNER: 3, OPERATOR: 2, VIEWER: 1 };
+function roleRank(role: unknown) {
+  switch (role) {
+    case "OWNER":
+      return 3;
+    case "OPERATOR":
+      return 2;
+    case "VIEWER":
+      return 1;
+    default:
+      return 0;
+  }
+}
 
 export function requireRole<T extends { role: unknown }>(session: T | null | undefined, required: SessionRole): T {
   if (!session) throw new Error("Forbidden");
-  const currentRank = typeof session.role === "string" ? ROLE_RANK[session.role as SessionRole] : undefined;
-  const requiredRank = ROLE_RANK[required];
-  if (currentRank === undefined || requiredRank === undefined || currentRank < requiredRank) throw new Error("Forbidden");
+  const currentRank = roleRank(session.role);
+  const requiredRank = roleRank(required);
+  if (currentRank === 0 || requiredRank === 0 || currentRank < requiredRank) throw new Error("Forbidden");
   return session;
 }

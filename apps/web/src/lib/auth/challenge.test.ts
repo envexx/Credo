@@ -1,9 +1,9 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, type Prisma } from "@prisma/client";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { getAddress, keccak256, stringToHex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { createSiweMessage } from "viem/siwe";
-import { issueChallenge, verifyChallenge } from "./challenge";
+import { issueChallenge, normalizeWalletAddress, verifyChallenge } from "./challenge";
 
 const TEST_DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? "postgresql://postgres@127.0.0.1:5433/proofpay_test?schema=public";
@@ -11,13 +11,25 @@ const db = new PrismaClient({ datasourceUrl: TEST_DATABASE_URL });
 const now = new Date("2026-08-20T10:00:00.000Z");
 const account = privateKeyToAccount(keccak256(stringToHex("ProofPay deterministic auth test account")));
 const otherAccount = privateKeyToAccount(keccak256(stringToHex("ProofPay deterministic auth test account 2")));
-const input = {
-  address: "0x0000000000000000000000000000000000000001",
-  purpose: "SIGN_IN" as const,
+const context = {
   domain: "proofpay.test",
   origin: "https://proofpay.test",
   chainId: 11155111,
 };
+const input = {
+  address: "0x0000000000000000000000000000000000000001",
+  purpose: "SIGN_IN" as const,
+};
+const metadataTampering = [
+  ["address", { address: otherAccount.address }],
+  ["nonce", { nonce: "bad!" }],
+  ["purpose statement", { purpose: "CHANGE_RECEIVER_WALLET" }],
+  ["domain", { domain: "attacker.test" }],
+  ["origin/URI", { origin: "https://attacker.test" }],
+  ["chain ID", { chainId: 1n }],
+  ["issued-at", { issuedAt: new Date(now.getTime() + 1_000) }],
+  ["expiry", { expiresAt: new Date(now.getTime() + 60_000) }],
+] satisfies Array<[string, Prisma.AuthChallengeUpdateInput]>;
 
 async function cleanDatabase() {
   const [database] = await db.$queryRaw<Array<{ name: string }>>`SELECT current_database() AS name`;
@@ -29,26 +41,33 @@ describe("wallet challenges", () => {
   beforeEach(cleanDatabase);
   afterAll(() => db.$disconnect());
 
+  it("normalizes a wallet into canonical and case-insensitive persistence values", () => {
+    expect(normalizeWalletAddress(account.address.toLowerCase())).toEqual({
+      walletAddress: account.address,
+      walletAddressKey: account.address.toLowerCase(),
+    });
+  });
+
   it("persists the exact signed message and bound metadata", async () => {
-    const challenge = await issueChallenge(db, input, now);
+    const challenge = await issueChallenge(db, context, input, now);
     const expectedMessage = createSiweMessage({
       address: getAddress(input.address),
-      chainId: input.chainId,
-      domain: input.domain,
+      chainId: context.chainId,
+      domain: context.domain,
       expirationTime: new Date("2026-08-20T10:05:00.000Z"),
       issuedAt: now,
       nonce: challenge.nonce,
       statement: "ProofPay authorization purpose: SIGN_IN",
-      uri: input.origin,
+      uri: context.origin,
       version: "1",
     });
 
     expect(challenge).toMatchObject({
       address: getAddress(input.address),
       purpose: "SIGN_IN",
-      domain: input.domain,
-      origin: input.origin,
-      chainId: BigInt(input.chainId),
+      domain: context.domain,
+      origin: context.origin,
+      chainId: BigInt(context.chainId),
       issuedAt: now,
       expiresAt: new Date("2026-08-20T10:05:00.000Z"),
       message: expectedMessage,
@@ -61,11 +80,12 @@ describe("wallet challenges", () => {
   });
 
   it("verifies a real wallet signature and consumes the challenge", async () => {
-    const challenge = await issueChallenge(db, { ...input, address: account.address }, now);
+    const challenge = await issueChallenge(db, context, { ...input, address: account.address }, now);
     const signature = await account.signMessage({ message: challenge.message });
 
     const verified = await verifyChallenge(
       db,
+      context,
       {
         address: account.address,
         message: challenge.message,
@@ -80,33 +100,87 @@ describe("wallet challenges", () => {
   });
 
   it("rejects an invalid signature without consuming the challenge", async () => {
-    const challenge = await issueChallenge(db, { ...input, address: account.address }, now);
+    const challenge = await issueChallenge(db, context, { ...input, address: account.address }, now);
     const signature = await otherAccount.signMessage({ message: challenge.message });
 
     await expect(
-      verifyChallenge(db, { address: account.address, message: challenge.message, purpose: "SIGN_IN", signature }, now),
+      verifyChallenge(
+        db,
+        context,
+        { address: account.address, message: challenge.message, purpose: "SIGN_IN", signature },
+        now,
+      ),
     ).rejects.toThrow("Invalid wallet signature");
     await expect(db.authChallenge.findUniqueOrThrow({ where: { id: challenge.id } })).resolves.toMatchObject({
       consumedAt: null,
     });
   });
 
+  it.each([
+    ["domain", { ...context, domain: "attacker.test" }],
+    ["origin", { ...context, origin: "https://attacker.test" }],
+    ["chain ID", { ...context, chainId: 1 }],
+  ])("rejects a wrong trusted %s without consuming the challenge", async (_field, trustedContext) => {
+    const challenge = await issueChallenge(db, context, { ...input, address: account.address }, now);
+    const signature = await account.signMessage({ message: challenge.message });
+
+    await expect(
+      verifyChallenge(
+        db,
+        trustedContext,
+        { address: account.address, message: challenge.message, purpose: "SIGN_IN", signature },
+        now,
+      ),
+    ).rejects.toThrow("Challenge context mismatch");
+    expect((await db.authChallenge.findUniqueOrThrow({ where: { id: challenge.id } })).consumedAt).toBeNull();
+  });
+
+  it.each(metadataTampering)("rejects tampered stored SIWE %s without consuming the challenge", async (_field, data) => {
+    const challenge = await issueChallenge(db, context, { ...input, address: account.address }, now);
+    const signature = await account.signMessage({ message: challenge.message });
+    await db.authChallenge.update({ where: { id: challenge.id }, data });
+
+    await expect(
+      verifyChallenge(
+        db,
+        context,
+        { address: account.address, message: challenge.message, purpose: "SIGN_IN", signature },
+        now,
+      ),
+    ).rejects.toThrow();
+    expect((await db.authChallenge.findUniqueOrThrow({ where: { id: challenge.id } })).consumedAt).toBeNull();
+  });
+
+  it("rejects a tampered stored and submitted SIWE version without consuming the challenge", async () => {
+    const challenge = await issueChallenge(db, context, { ...input, address: account.address }, now);
+    const message = challenge.message.replace("Version: 1", "Version: 2");
+    const signature = await account.signMessage({ message });
+    await db.authChallenge.update({ where: { id: challenge.id }, data: { message } });
+
+    await expect(
+      verifyChallenge(db, context, { address: account.address, message, purpose: "SIGN_IN", signature }, now),
+    ).rejects.toThrow("Invalid challenge metadata");
+    expect((await db.authChallenge.findUniqueOrThrow({ where: { id: challenge.id } })).consumedAt).toBeNull();
+  });
+
   it("rejects expired, wrong-address, and wrong-purpose verification without consumption", async () => {
-    const expired = await issueChallenge(db, { ...input, address: account.address }, now);
+    const expired = await issueChallenge(db, context, { ...input, address: account.address }, now);
     const expiredSignature = await account.signMessage({ message: expired.message });
     await expect(
       verifyChallenge(
         db,
+        context,
         { address: account.address, message: expired.message, purpose: "SIGN_IN", signature: expiredSignature },
         new Date(now.getTime() + 5 * 60 * 1_000),
       ),
     ).rejects.toThrow("Challenge expired");
 
-    const wrongAddress = await issueChallenge(db, { ...input, address: account.address }, now);
+    const wrongAddress = await issueChallenge(db, context, { ...input, address: account.address }, now);
     const wrongAddressSignature = await otherAccount.signMessage({ message: wrongAddress.message });
     await expect(
       verifyChallenge(
         db,
+        context,
         {
           address: otherAccount.address,
           message: wrongAddress.message,
@@ -117,11 +191,12 @@ describe("wallet challenges", () => {
       ),
     ).rejects.toThrow("Challenge address mismatch");
 
-    const wrongPurpose = await issueChallenge(db, { ...input, address: account.address }, now);
+    const wrongPurpose = await issueChallenge(db, context, { ...input, address: account.address }, now);
     const wrongPurposeSignature = await account.signMessage({ message: wrongPurpose.message });
     await expect(
       verifyChallenge(
         db,
+        context,
         {
           address: account.address,
           message: wrongPurpose.message,
@@ -138,11 +213,12 @@ describe("wallet challenges", () => {
   });
 
   it("allows exactly one concurrent verification and reports the other as replay", async () => {
-    const challenge = await issueChallenge(db, { ...input, address: account.address }, now);
+    const challenge = await issueChallenge(db, context, { ...input, address: account.address }, now);
     const signature = await account.signMessage({ message: challenge.message });
     const verify = () =>
       verifyChallenge(
         db,
+        context,
         { address: account.address, message: challenge.message, purpose: "SIGN_IN", signature },
         new Date(now.getTime() + 1_000),
       );
@@ -155,7 +231,7 @@ describe("wallet challenges", () => {
   });
 
   it("rejects invalid EVM addresses through viem validation", async () => {
-    await expect(issueChallenge(db, { ...input, address: "0x1234" }, now)).rejects.toThrow();
+    await expect(issueChallenge(db, context, { ...input, address: "0x1234" }, now)).rejects.toThrow();
     expect(await db.authChallenge.count()).toBe(0);
   });
 });

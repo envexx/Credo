@@ -18,4 +18,9 @@ describe("requireRole", () => {
     expect(() => requireRole({ role: "ADMIN" }, "VIEWER")).toThrow("Forbidden");
     expect(() => requireRole({ role: "OWNER" }, "ADMIN" as "OWNER")).toThrow("Forbidden");
   });
+
+  it.each(["toString", "constructor", "__proto__"])("rejects inherited role key %s", (role) => {
+    expect(() => requireRole({ role }, "VIEWER")).toThrow("Forbidden");
+    expect(() => requireRole({ role: "OWNER" }, role as "OWNER")).toThrow("Forbidden");
+  });
 });

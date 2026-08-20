@@ -15,17 +15,38 @@ describe("auth persistence constraints", () => {
   beforeEach(cleanDatabase);
   afterAll(() => db.$disconnect());
 
-  it("allows only one Alpha membership for a canonical wallet", async () => {
+  it("allows only one Alpha membership in a concurrent checksum/lowercase wallet race", async () => {
     const [first, second] = await Promise.all([
       db.organization.create({ data: { name: "First" } }),
       db.organization.create({ data: { name: "Second" } }),
     ]);
-    const walletAddress = "0x0000000000000000000000000000000000000001";
-    await db.member.create({ data: { organizationId: first.id, walletAddress, role: "OWNER" } });
+    const walletAddress = "0x0A649632dDE6FC83db25e62De98f65A2B7c48752";
+    const walletAddressKey = walletAddress.toLowerCase();
 
+    const results = await Promise.allSettled([
+      db.member.create({ data: { organizationId: first.id, walletAddress, walletAddressKey, role: "OWNER" } }),
+      db.member.create({
+        data: { organizationId: second.id, walletAddress: walletAddressKey, walletAddressKey, role: "VIEWER" },
+      }),
+    ]);
+
+    expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+    expect(results.find((result) => result.status === "rejected")).toMatchObject({ reason: { code: "P2002" } });
+  });
+
+  it("requires the wallet key to equal the lowercase wallet address", async () => {
+    const organization = await db.organization.create({ data: { name: "First" } });
     await expect(
-      db.member.create({ data: { organizationId: second.id, walletAddress, role: "VIEWER" } }),
-    ).rejects.toMatchObject({ code: "P2002" });
+      db.member.create({
+        data: {
+          organizationId: organization.id,
+          walletAddress: "0x0A649632dDE6FC83db25e62De98f65A2B7c48752",
+          walletAddressKey: "0x0000000000000000000000000000000000000001",
+          role: "OWNER",
+        },
+      }),
+    ).rejects.toThrow();
+    expect(await db.member.count()).toBe(0);
   });
 
   it("rejects a cross-tenant audit actor", async () => {
@@ -34,7 +55,12 @@ describe("auth persistence constraints", () => {
       db.organization.create({ data: { name: "Second" } }),
     ]);
     const member = await db.member.create({
-      data: { organizationId: first.id, walletAddress: "0x0000000000000000000000000000000000000001", role: "OWNER" },
+      data: {
+        organizationId: first.id,
+        walletAddress: "0x0000000000000000000000000000000000000001",
+        walletAddressKey: "0x0000000000000000000000000000000000000001",
+        role: "OWNER",
+      },
     });
 
     await expect(
