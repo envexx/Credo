@@ -2,6 +2,7 @@ import type { Invoice } from "@prisma/client";
 import { createPublicClient, createWalletClient, defineChain, http, type Address, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import type { InvoiceRelayer } from "./service";
+import type { PayRunRelayer } from "../payroll/service";
 
 const abi = [{
   type: "function",
@@ -15,9 +16,12 @@ const abi = [{
     { name: "expiresAt", type: "uint64" },
   ],
   outputs: [],
+}, {
+  type: "function", name: "registerPayRun", stateMutability: "nonpayable",
+  inputs: [{ name: "payRunId", type: "bytes32" }, { name: "token", type: "address" }, { name: "recipients", type: "address[]" }, { name: "amounts", type: "uint256[]" }, { name: "expiresAt", type: "uint64" }], outputs: [],
 }] as const;
 
-export function creditcoinRelayerFromEnv(): InvoiceRelayer {
+export function creditcoinRelayerFromEnv(): InvoiceRelayer & PayRunRelayer {
   const rpcUrl = process.env.CREDITCOIN_RPC_URL;
   const contract = process.env.PROOFPAY_SETTLEMENT_ADDRESS as Address | undefined;
   const privateKey = process.env.CREDITCOIN_RELAYER_PRIVATE_KEY as Hex | undefined;
@@ -37,6 +41,10 @@ export function creditcoinRelayerFromEnv(): InvoiceRelayer {
       address: contract,
       functionName: "registerInvoice",
       args: [invoice.onchainId as Hex, invoice.token as Address, invoice.receiver as Address, invoice.amountAtomic, BigInt(Math.floor(invoice.expiresAt.getTime() / 1000))],
+    }),
+    registerPayRun: (payRun) => wallet.writeContract({
+      abi, address: contract, functionName: "registerPayRun",
+      args: [payRun.onchainId as Hex, payRun.token as Address, payRun.items.map((item) => item.receiver as Address), payRun.items.map((item) => item.amountAtomic), BigInt(Math.floor(payRun.expiresAt.getTime() / 1000))],
     }),
     async waitForReceipt(txHash) {
       return (await publicClient.waitForTransactionReceipt({ hash: txHash })).status;

@@ -17,7 +17,7 @@ it("waits without settlement rows when Attestcoin proof is not ready", async () 
   const invoice = await db.invoice.create({ data: { organizationId: organization.id, onchainId: `0x${"11".repeat(32)}`, status: "PROOF_PENDING", token: "0x0000000000000000000000000000000000000001", receiver: organization.receiverAddress, amountAtomic: 500n, expiresAt: new Date("2030-01-01") } });
   const job = await db.verificationJob.create({ data: { organizationId: organization.id, invoiceId: invoice.id, sourceChainKey: 1n, sourceTxHash: `0x${"22".repeat(32)}`, idempotencyKey: "worker-1", attempts: 1, leasedBy: "worker", leaseExpiresAt: new Date("2030-01-01") } });
   const submitInvoice = vi.fn();
-  const result = await processVerificationJob(job.id, { db, workerId: "worker", now: () => new Date("2029-01-01"), attestcoin: { getProof: vi.fn().mockRejectedValue(new ProofNotReadyError("not ready")) }, settlement: { submitInvoice } });
+  const result = await processVerificationJob(job.id, { db, workerId: "worker", now: () => new Date("2029-01-01"), attestcoin: { getProof: vi.fn().mockRejectedValue(new ProofNotReadyError("not ready")) }, settlement: { submitInvoice, submitPayRun: vi.fn() } });
   expect(result.status).toBe("WAITING_ATTESTATION");
   expect(submitInvoice).not.toHaveBeenCalled();
   expect(await db.settlement.count()).toBe(0);

@@ -40,7 +40,7 @@ export function errorResponse(error: unknown) {
   if (error instanceof HttpError) return json({ error: error.message }, error.status);
   const message = error instanceof Error ? error.message : "";
   if (message === "Forbidden") return json({ error: "Forbidden" }, 403);
-  if ((message.startsWith("Invalid ") && message !== "Invalid auth context" && message !== "Invalid session secret") || message === "Invoice not found") return json({ error: message }, 400);
+  if ((message.startsWith("Invalid ") && message !== "Invalid auth context" && message !== "Invalid session secret") || message === "Invoice not found" || message === "Pay run not found") return json({ error: message }, 400);
   if (message.includes("conflict") || message.includes("cannot") || message.includes("already") || message.includes("reverted") || message === "Invoice expired") {
     return json({ error: message }, 409);
   }

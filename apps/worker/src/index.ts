@@ -12,7 +12,10 @@ const proofInput = {
     { name: "continuityProof", type: "tuple", components: [{ name: "lowerEndpointDigest", type: "bytes32" }, { name: "roots", type: "bytes32[]" }] },
   ],
 } as const;
-const abi = [{ type: "function", name: "settleInvoice", stateMutability: "nonpayable", inputs: [{ name: "invoiceId", type: "bytes32" }, proofInput], outputs: [] }] as const;
+const abi = [
+  { type: "function", name: "settleInvoice", stateMutability: "nonpayable", inputs: [{ name: "invoiceId", type: "bytes32" }, proofInput], outputs: [] },
+  { type: "function", name: "settlePayRun", stateMutability: "nonpayable", inputs: [{ name: "payRunId", type: "bytes32" }, proofInput], outputs: [] },
+] as const;
 
 function environment() {
   const rpcUrl = process.env.CREDITCOIN_RPC_URL;
@@ -25,9 +28,14 @@ function environment() {
   const wallet = createWalletClient({ account: privateKeyToAccount(privateKey), chain, transport: http(rpcUrl) });
   return {
     attestcoin: new AttestcoinClient(proofUrl),
-    settlement: { submitInvoice: (onchainId: Hex, proof: ProofBundle) => wallet.writeContract({ abi, address: contract, functionName: "settleInvoice", args: [onchainId, { chainKey: proof.chainKey, height: proof.blockHeight, encodedTransaction: proof.encodedTransaction, merkleProof: { root: proof.merkleRoot, siblings: proof.siblings }, continuityProof: { lowerEndpointDigest: proof.lowerEndpointDigest, roots: proof.continuityRoots } }] }) },
+    settlement: {
+      submitInvoice: (onchainId: Hex, proof: ProofBundle) => wallet.writeContract({ abi, address: contract, functionName: "settleInvoice", args: [onchainId, proofArgument(proof)] }),
+      submitPayRun: (onchainId: Hex, proof: ProofBundle) => wallet.writeContract({ abi, address: contract, functionName: "settlePayRun", args: [onchainId, proofArgument(proof)] }),
+    },
   };
 }
+
+const proofArgument = (proof: ProofBundle) => ({ chainKey: proof.chainKey, height: proof.blockHeight, encodedTransaction: proof.encodedTransaction, merkleProof: { root: proof.merkleRoot, siblings: proof.siblings }, continuityProof: { lowerEndpointDigest: proof.lowerEndpointDigest, roots: proof.continuityRoots } });
 
 async function main() {
   const workerId = `worker-${process.pid}`;

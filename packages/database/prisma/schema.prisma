@@ -219,6 +219,8 @@ model Invoice {
 
 model PayRun {
   id                 String       @id @default(cuid())
+  onchainId          String?      @unique
+  commitment         String?
   organizationId     String
   idempotencyKey     String?
   status             PayRunStatus @default(DRAFT)
