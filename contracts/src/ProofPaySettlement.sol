@@ -125,8 +125,19 @@ contract ProofPaySettlement {
         uint64 transactionIndex = verifier.calculateTxIndex(proof.merkleProof);
         bytes32 replayKey = keccak256(abi.encodePacked(proof.chainKey, proof.height, transactionIndex));
         if (replayUsed[replayKey]) revert DuplicateTransaction();
-        EvmReceiptDecoder.Transfer memory transfer =
-            EvmReceiptDecoder.requireSuccessfulTransfer(proof.encodedTransaction);
+        EvmReceiptDecoder.Transfer[] memory transfers =
+            EvmReceiptDecoder.requireSuccessfulTransfers(proof.encodedTransaction);
+        EvmReceiptDecoder.Transfer memory transfer = transfers[0];
+        for (uint256 i = 1; i < transfers.length; ++i) {
+            EvmReceiptDecoder.Transfer memory candidate = transfers[i];
+            if (
+                candidate.token == invoice.token && candidate.to == invoice.receiver
+                    && candidate.amount >= invoice.amount
+            ) {
+                transfer = candidate;
+                break;
+            }
+        }
         if (transfer.token != invoice.token) revert WrongToken();
         if (transfer.to != invoice.receiver) revert WrongReceiver();
         if (transfer.amount < invoice.amount) revert Underpaid();

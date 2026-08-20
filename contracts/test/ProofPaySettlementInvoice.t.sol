@@ -193,6 +193,22 @@ contract ProofPaySettlementInvoiceTest is Test {
         assertEq(uint256(status), uint256(ProofPaySettlement.Status.Settled));
     }
 
+    function testSettlementFindsValidPaymentAfterUnrelatedTransfer() public {
+        _registerInvoice();
+        ProofReceiptLog[] memory logs = new ProofReceiptLog[](2);
+        logs[0] = _transferLog(makeAddr("unrelated-token"), receiver, AMOUNT);
+        logs[1] = _transferLog(token, receiver, AMOUNT + 25e6);
+        ProofPaySettlement.Proof memory proof = _proofWithLogs(SOURCE_CHAIN_KEY, 1, token, logs);
+        bytes32 replayKey = _replayKey(SOURCE_CHAIN_KEY, HEIGHT, TX_INDEX);
+
+        vm.expectEmit(true, true, true, true, address(settlement));
+        emit SettlementFinalized(INVOICE_ID, replayKey, token, receiver, AMOUNT, 25e6);
+        settlement.settleInvoice(INVOICE_ID, proof);
+
+        (,,,, ProofPaySettlement.Status status) = settlement.invoices(INVOICE_ID);
+        assertEq(uint256(status), uint256(ProofPaySettlement.Status.Settled));
+    }
+
     function testSettlementRejectsWrongSourceChain() public {
         _registerInvoice();
 
@@ -300,19 +316,34 @@ contract ProofPaySettlementInvoiceTest is Test {
         returns (ProofPaySettlement.Proof memory)
     {
         ProofReceiptLog[] memory logs = new ProofReceiptLog[](1);
-        bytes32[] memory topics = new bytes32[](3);
-        topics[0] = keccak256("Transfer(address,address,uint256)");
-        topics[1] = bytes32(uint256(uint160(payer)));
-        topics[2] = bytes32(uint256(uint160(proofReceiver)));
-        logs[0] = ProofReceiptLog({address_: proofToken, topics: topics, data: abi.encode(amount)});
+        logs[0] = _transferLog(proofToken, proofReceiver, amount);
+        return _proofWithLogs(chainKey, receiptStatus, proofToken, logs);
+    }
 
+    function _proofWithLogs(uint64 chainKey, uint8 receiptStatus, address transactionTo, ProofReceiptLog[] memory logs)
+        internal
+        view
+        returns (ProofPaySettlement.Proof memory)
+    {
         return ProofPaySettlement.Proof({
             chainKey: chainKey,
             height: HEIGHT,
-            encodedTransaction: buildType2Receipt(receiptStatus, payer, proofToken, logs),
+            encodedTransaction: buildType2Receipt(receiptStatus, payer, transactionTo, logs),
             merkleProof: buildMerkleProof(TX_INDEX, 3),
             continuityProof: buildContinuityProof()
         });
+    }
+
+    function _transferLog(address transferToken, address transferReceiver, uint256 amount)
+        internal
+        view
+        returns (ProofReceiptLog memory)
+    {
+        bytes32[] memory topics = new bytes32[](3);
+        topics[0] = keccak256("Transfer(address,address,uint256)");
+        topics[1] = bytes32(uint256(uint160(payer)));
+        topics[2] = bytes32(uint256(uint160(transferReceiver)));
+        return ProofReceiptLog({address_: transferToken, topics: topics, data: abi.encode(amount)});
     }
 
     function _replayKey(uint64 chainKey, uint64 height, uint64 transactionIndex) internal pure returns (bytes32) {
