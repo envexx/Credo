@@ -3,3 +3,7 @@ src = "src"
 test = "test"
 libs = ["lib"]
 solc_version = "0.8.28"
+
+[invariant]
+runs = 64
+depth = 64
