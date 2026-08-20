@@ -1,24 +1,62 @@
 import type { Hex } from "viem";
-import { z } from "zod";
 import type { ProofBundle, ProofRequest } from "./types";
 
 type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
 
-const hex = z.string().regex(/^0x[0-9a-fA-F]*$/);
-const proofResponse = z.object({
-  chainKey: z.number().int().nonnegative().safe(),
-  headerNumber: z.number().int().nonnegative().safe(),
-  txIndex: z.number().int().nonnegative().safe(),
-  txBytes: hex,
-  merkleProof: z.object({
-    root: hex.length(66),
-    siblings: z.array(z.object({ hash: hex.length(66), isLeft: z.boolean() })),
-  }),
-  continuityProof: z.object({
-    lowerEndpointDigest: hex.length(66),
-    roots: z.array(hex.length(66)),
-  }),
-});
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const isUint = (value: unknown): value is number =>
+  typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+
+const isHex = (value: unknown, bytes?: number): value is Hex =>
+  typeof value === "string" && /^0x[0-9a-fA-F]*$/.test(value) && (bytes === undefined || value.length === 2 + bytes * 2);
+
+function parseProof(value: unknown, requestedChainKey: bigint): ProofBundle | null {
+  if (
+    !isRecord(value) ||
+    !isUint(value.chainKey) ||
+    BigInt(value.chainKey) !== requestedChainKey ||
+    !isUint(value.headerNumber) ||
+    !isUint(value.txIndex) ||
+    !isHex(value.txBytes) ||
+    !isRecord(value.merkleProof) ||
+    !isHex(value.merkleProof.root, 32) ||
+    !Array.isArray(value.merkleProof.siblings) ||
+    !isRecord(value.continuityProof) ||
+    !isHex(value.continuityProof.lowerEndpointDigest, 32) ||
+    !Array.isArray(value.continuityProof.roots)
+  ) {
+    return null;
+  }
+
+  const siblings: { hash: Hex; isLeft: boolean }[] = [];
+  for (const sibling of value.merkleProof.siblings) {
+    if (!isRecord(sibling) || !isHex(sibling.hash, 32) || typeof sibling.isLeft !== "boolean") {
+      return null;
+    }
+    siblings.push({ hash: sibling.hash, isLeft: sibling.isLeft });
+  }
+
+  const continuityRoots: Hex[] = [];
+  for (const root of value.continuityProof.roots) {
+    if (!isHex(root, 32)) {
+      return null;
+    }
+    continuityRoots.push(root);
+  }
+
+  return {
+    chainKey: BigInt(value.chainKey),
+    blockHeight: BigInt(value.headerNumber),
+    transactionIndex: BigInt(value.txIndex),
+    encodedTransaction: value.txBytes,
+    merkleRoot: value.merkleProof.root,
+    siblings,
+    lowerEndpointDigest: value.continuityProof.lowerEndpointDigest,
+    continuityRoots,
+  };
+}
 
 export class AttestcoinClient {
   constructor(
@@ -32,21 +70,11 @@ export class AttestcoinClient {
       throw new Error(`Attestcoin proof request failed: HTTP ${response.status}`);
     }
 
-    const parsed = proofResponse.safeParse(await response.json());
-    if (!parsed.success) {
+    const proof = parseProof(await response.json(), chainKey);
+    if (!proof) {
       throw new Error("Invalid Attestcoin proof response");
     }
 
-    const proof = parsed.data;
-    return {
-      chainKey: BigInt(proof.chainKey),
-      blockHeight: BigInt(proof.headerNumber),
-      transactionIndex: BigInt(proof.txIndex),
-      encodedTransaction: proof.txBytes as Hex,
-      merkleRoot: proof.merkleProof.root as Hex,
-      siblings: proof.merkleProof.siblings.map(({ hash, isLeft }) => ({ hash: hash as Hex, isLeft })),
-      lowerEndpointDigest: proof.continuityProof.lowerEndpointDigest as Hex,
-      continuityRoots: proof.continuityProof.roots.map((root) => root as Hex),
-    };
+    return proof;
   }
 }

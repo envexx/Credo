@@ -13,9 +13,6 @@ importers:
       viem:
         specifier: ^2.55.0
         version: 2.55.19(typescript@5.9.3)(zod@3.25.76)
-      zod:
-        specifier: ^3.25.0
-        version: 3.25.76
     devDependencies:
       typescript:
         specifier: ^5.7.0
@@ -1167,4 +1164,5 @@ snapshots:
 
   ws@8.21.0: {}
 
-  zod@3.25.76: {}
+  zod@3.25.76:
+    optional: true

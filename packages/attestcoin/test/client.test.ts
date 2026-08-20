@@ -44,4 +44,22 @@ describe("AttestcoinClient", () => {
 
     await expect(client.getProof({ chainKey: 1n, txHash })).rejects.toThrow("Invalid Attestcoin proof response");
   });
+
+  it("rejects proof responses for a different chain", async () => {
+    const fetcher = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          chainKey: 2,
+          headerNumber: 100,
+          txIndex: 2,
+          txBytes: "0x02",
+          merkleProof: { root: `0x${"aa".repeat(32)}`, siblings: [] },
+          continuityProof: { lowerEndpointDigest: `0x${"cc".repeat(32)}`, roots: [] },
+        }),
+      ),
+    );
+    const client = new AttestcoinClient("https://proof.invalid", fetcher);
+
+    await expect(client.getProof({ chainKey: 1n, txHash })).rejects.toThrow("Invalid Attestcoin proof response");
+  });
 });
