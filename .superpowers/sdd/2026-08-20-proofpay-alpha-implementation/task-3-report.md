@@ -11,3 +11,14 @@
 - Review fix: added validated `requireSuccessfulTransfers` returning every matching `Transfer` in official decoder log order, while retaining `requireSuccessfulTransfer` as a singular first-item wrapper.
 - Review-fix TDD evidence: the new two-log test first failed to compile because `requireSuccessfulTransfers` was absent; after implementation it passed with both transfers fully decoded in order, while malformed, failed, absent, unsupported, and singular behavior remained green.
 - Review-fix verification: `forge fmt --check`; `forge test --match-contract EvmReceiptDecoderTest -vv` (9/9); `forge test -vv` (18/18); and `git diff --check` all passed.
+
+## Task 3B
+
+- Added the non-upgradeable invoice settlement authority with immutable owner, verifier, expected source chain key, and single allowed token; the owner can rotate one registrar and pause or unpause settlement only.
+- Registration is registrar-only and rejects zero invoice terms, unsupported tokens, non-future expiries, and duplicate IDs. Invoice and replay views remain public while paused.
+- Permissionless settlement requires an open, unexpired invoice, the exact source chain key, a true verifier result, an unused replay identity derived from `chainKey`, `height`, and `calculateTxIndex(merkleProof)`, a successful official receipt, and matching token/receiver/amount semantics. Underpayments revert; overpayments finalize the expected amount and emit the excess.
+- Replay use and invoice settlement are written before the single authoritative `SettlementFinalized` event. Verifier `false` maps to `InvalidProof`; verifier reverts intentionally bubble and are covered by an explicit test.
+- TDD evidence: the first invoice test failed to compile because `ProofPaySettlement.sol` was absent; constructor, registration/control, and settlement behaviors were then added in red-green slices. The final focused invoice suite passes 23/23 tests, and the full Foundry suite passes 41/41 tests.
+- Verification: `forge fmt --check`; `forge test --match-contract ProofPaySettlementInvoiceTest -vv` (23/23); `forge test -vv` (41/41); and `git diff --check` passed.
+- Deployment/linking note: production must pass the native verifier `0x0000000000000000000000000000000000000FD2` to the constructor. `forge inspect ProofPaySettlement libraries` confirms that `@gluwa/usc-contracts` `EvmV1Decoder` is dynamically linked, so deployment must deploy/link that official library before deploying `ProofPaySettlement`.
+- Payroll registration and settlement remain intentionally unimplemented for Task 3C.
