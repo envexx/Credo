@@ -1,0 +1,325 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum InvoiceStatus {
+  DRAFT
+  OPEN
+  PROOF_PENDING
+  SETTLED
+  EXPIRED
+  VOID
+}
+
+enum PayRunStatus {
+  DRAFT
+  APPROVED
+  PROOF_PENDING
+  SETTLED
+  FAILED
+}
+
+enum PayItemStatus {
+  UNPAID
+  SETTLED
+}
+
+enum VerificationJobStatus {
+  QUEUED
+  WAITING_ATTESTATION
+  PROOF_READY
+  SUBMITTED_TO_CREDITCOIN
+  CONFIRMED
+  RETRYABLE_FAILED
+  TERMINAL_FAILED
+}
+
+enum ObligationKind {
+  INVOICE
+  PAY_RUN
+}
+
+enum ReconciliationCode {
+  OVERPAID
+  UNDERPAID
+  WRONG_TOKEN
+  WRONG_RECEIVER
+  WRONG_AMOUNT
+  INCOMPLETE_PAY_RUN
+}
+
+enum LedgerAccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  REVENUE
+  EXPENSE
+}
+
+enum JournalSide {
+  DEBIT
+  CREDIT
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  counterparties   Counterparty[]
+  wallets          Wallet[]
+  invoices         Invoice[]
+  payRuns          PayRun[]
+  verificationJobs VerificationJob[]
+  settlements      Settlement[]
+  exceptions       ReconciliationException[]
+  ledgerAccounts   LedgerAccount[]
+  journalEntries   JournalEntry[]
+  reports          Report[]
+}
+
+model Counterparty {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  email          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  wallets      Wallet[]
+  invoices     Invoice[]
+  payItems     PayItem[]
+
+  @@index([organizationId])
+}
+
+model Wallet {
+  id             String   @id @default(cuid())
+  organizationId String
+  counterpartyId String?
+  chainKey       BigInt
+  address        String
+  label          String?
+  createdAt      DateTime @default(now())
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  counterparty Counterparty? @relation(fields: [counterpartyId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, chainKey, address])
+  @@index([counterpartyId])
+}
+
+model Invoice {
+  id                 String        @id @default(cuid())
+  organizationId     String
+  counterpartyId     String?
+  idempotencyKey     String?
+  status             InvoiceStatus @default(DRAFT)
+  token              String
+  receiver           String
+  amountAtomic       BigInt
+  expiresAt          DateTime
+  registrationTxHash String?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  organization     Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  counterparty     Counterparty?             @relation(fields: [counterpartyId], references: [id], onDelete: SetNull)
+  verificationJobs VerificationJob[]
+  settlement       Settlement?
+  exceptions       ReconciliationException[]
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([counterpartyId])
+  @@index([organizationId, status])
+}
+
+model PayRun {
+  id                 String       @id @default(cuid())
+  organizationId     String
+  idempotencyKey     String?
+  status             PayRunStatus @default(DRAFT)
+  token              String
+  totalAmountAtomic  BigInt
+  expiresAt          DateTime
+  registrationTxHash String?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  organization     Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  items            PayItem[]
+  verificationJobs VerificationJob[]
+  settlement       Settlement?
+  exceptions       ReconciliationException[]
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, status])
+}
+
+model PayItem {
+  id             String        @id @default(cuid())
+  payRunId       String
+  counterpartyId String?
+  receiver       String
+  amountAtomic   BigInt
+  status         PayItemStatus @default(UNPAID)
+  position       Int
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  payRun       PayRun        @relation(fields: [payRunId], references: [id], onDelete: Cascade)
+  counterparty Counterparty? @relation(fields: [counterpartyId], references: [id], onDelete: SetNull)
+
+  @@unique([payRunId, position])
+  @@index([counterpartyId])
+}
+
+model VerificationJob {
+  id               String                @id @default(cuid())
+  organizationId   String
+  invoiceId        String?
+  payRunId         String?
+  status           VerificationJobStatus @default(QUEUED)
+  sourceChainKey   BigInt
+  sourceTxHash     String
+  idempotencyKey   String
+  attempts         Int                   @default(0)
+  maxAttempts      Int                   @default(8)
+  availableAt      DateTime              @default(now())
+  leasedBy         String?
+  leaseExpiresAt   DateTime?
+  creditcoinTxHash String?
+  lastError        String?
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invoice      Invoice?     @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  payRun       PayRun?      @relation(fields: [payRunId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([status, availableAt, leaseExpiresAt])
+  @@index([invoiceId])
+  @@index([payRunId])
+}
+
+model Settlement {
+  id                     String         @id @default(cuid())
+  organizationId         String
+  obligationKind         ObligationKind
+  obligationId           String
+  invoiceId              String?        @unique
+  payRunId               String?        @unique
+  replayKey              String         @unique
+  sourceChainKey         BigInt
+  sourceBlockHeight      BigInt
+  sourceTransactionIndex BigInt
+  sourceTxHash           String
+  sourceLogIndex         Int
+  creditcoinTxHash       String
+  creditcoinLogIndex     Int
+  token                  String
+  sender                 String
+  receiver               String
+  amountAtomic           BigInt
+  excessAmountAtomic     BigInt         @default(0)
+  finalizedAt            DateTime
+  createdAt              DateTime       @default(now())
+
+  organization Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  invoice      Invoice?                 @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  payRun       PayRun?                  @relation(fields: [payRunId], references: [id], onDelete: Restrict)
+  exception    ReconciliationException?
+  journalEntry JournalEntry?
+
+  @@unique([sourceChainKey, sourceTxHash, sourceLogIndex])
+  @@unique([sourceChainKey, sourceBlockHeight, sourceTransactionIndex])
+  @@unique([creditcoinTxHash, creditcoinLogIndex])
+  @@index([organizationId, finalizedAt])
+  @@index([obligationKind, obligationId])
+}
+
+model ReconciliationException {
+  id               String             @id @default(cuid())
+  organizationId   String
+  invoiceId        String?
+  payRunId         String?
+  settlementId     String?            @unique
+  code             ReconciliationCode
+  differenceAtomic BigInt?
+  createdAt        DateTime           @default(now())
+  resolvedAt       DateTime?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invoice      Invoice?     @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  payRun       PayRun?      @relation(fields: [payRunId], references: [id], onDelete: Cascade)
+  settlement   Settlement?  @relation(fields: [settlementId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, code, resolvedAt])
+  @@index([invoiceId])
+  @@index([payRunId])
+}
+
+model LedgerAccount {
+  id             String            @id @default(cuid())
+  organizationId String
+  code           String
+  name           String
+  type           LedgerAccountType
+  createdAt      DateTime          @default(now())
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lines        JournalLine[]
+
+  @@unique([organizationId, code])
+}
+
+model JournalEntry {
+  id             String   @id @default(cuid())
+  organizationId String
+  settlementId   String   @unique
+  description    String
+  postedAt       DateTime
+  createdAt      DateTime @default(now())
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  settlement   Settlement    @relation(fields: [settlementId], references: [id], onDelete: Restrict)
+  lines        JournalLine[]
+
+  @@index([organizationId, postedAt])
+}
+
+model JournalLine {
+  id             String      @id @default(cuid())
+  journalEntryId String
+  accountId      String
+  side           JournalSide
+  amountAtomic   BigInt
+  createdAt      DateTime    @default(now())
+
+  journalEntry JournalEntry  @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
+  account      LedgerAccount @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@index([journalEntryId])
+  @@index([accountId])
+}
+
+model Report {
+  id             String   @id @default(cuid())
+  organizationId String
+  periodStart    DateTime
+  periodEnd      DateTime
+  generatedAt    DateTime @default(now())
+  contentHash    String?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, periodStart, periodEnd])
+}
