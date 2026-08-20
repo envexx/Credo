@@ -45,12 +45,16 @@ enum ObligationKind {
 }
 
 enum ReconciliationCode {
+  NO_MATCH
   OVERPAID
   UNDERPAID
   WRONG_TOKEN
   WRONG_RECEIVER
   WRONG_AMOUNT
   INCOMPLETE_PAY_RUN
+  DUPLICATE_TRANSACTION
+  EXPIRED_OBLIGATION
+  FAILED_SOURCE_TRANSACTION
 }
 
 enum LedgerAccountType {
@@ -98,6 +102,7 @@ model Counterparty {
   payItems     PayItem[]
 
   @@index([organizationId])
+  @@unique([id, organizationId], map: "Counterparty_tenant_key")
 }
 
 model Wallet {
@@ -110,7 +115,7 @@ model Wallet {
   createdAt      DateTime @default(now())
 
   organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  counterparty Counterparty? @relation(fields: [counterpartyId], references: [id], onDelete: SetNull)
+  counterparty Counterparty? @relation(fields: [counterpartyId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "Wallet_counterparty_tenant_fkey")
 
   @@unique([organizationId, chainKey, address])
   @@index([counterpartyId])
@@ -131,7 +136,7 @@ model Invoice {
   updatedAt          DateTime      @updatedAt
 
   organization     Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  counterparty     Counterparty?             @relation(fields: [counterpartyId], references: [id], onDelete: SetNull)
+  counterparty     Counterparty?             @relation(fields: [counterpartyId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "Invoice_counterparty_tenant_fkey")
   verificationJobs VerificationJob[]
   settlement       Settlement?
   exceptions       ReconciliationException[]
@@ -139,6 +144,7 @@ model Invoice {
   @@unique([organizationId, idempotencyKey])
   @@index([counterpartyId])
   @@index([organizationId, status])
+  @@unique([id, organizationId], map: "Invoice_tenant_key")
 }
 
 model PayRun {
@@ -161,10 +167,12 @@ model PayRun {
 
   @@unique([organizationId, idempotencyKey])
   @@index([organizationId, status])
+  @@unique([id, organizationId], map: "PayRun_tenant_key")
 }
 
 model PayItem {
   id             String        @id @default(cuid())
+  organizationId String
   payRunId       String
   counterpartyId String?
   receiver       String
@@ -174,8 +182,8 @@ model PayItem {
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 
-  payRun       PayRun        @relation(fields: [payRunId], references: [id], onDelete: Cascade)
-  counterparty Counterparty? @relation(fields: [counterpartyId], references: [id], onDelete: SetNull)
+  payRun       PayRun        @relation(fields: [payRunId, organizationId], references: [id, organizationId], onDelete: Cascade, map: "PayItem_payrun_tenant_fkey")
+  counterparty Counterparty? @relation(fields: [counterpartyId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "PayItem_counterparty_tenant_fkey")
 
   @@unique([payRunId, position])
   @@index([counterpartyId])
@@ -201,8 +209,8 @@ model VerificationJob {
   updatedAt        DateTime              @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  invoice      Invoice?     @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
-  payRun       PayRun?      @relation(fields: [payRunId], references: [id], onDelete: Cascade)
+  invoice      Invoice?     @relation(fields: [invoiceId, organizationId], references: [id, organizationId], onDelete: Cascade, map: "VerificationJob_invoice_tenant_fkey")
+  payRun       PayRun?      @relation(fields: [payRunId, organizationId], references: [id, organizationId], onDelete: Cascade, map: "VerificationJob_payrun_tenant_fkey")
 
   @@unique([organizationId, idempotencyKey])
   @@index([status, availableAt, leaseExpiresAt])
@@ -234,16 +242,19 @@ model Settlement {
   createdAt              DateTime       @default(now())
 
   organization Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  invoice      Invoice?                 @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
-  payRun       PayRun?                  @relation(fields: [payRunId], references: [id], onDelete: Restrict)
+  invoice      Invoice?                 @relation(fields: [invoiceId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "Settlement_invoice_tenant_fkey")
+  payRun       PayRun?                  @relation(fields: [payRunId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "Settlement_payrun_tenant_fkey")
   exception    ReconciliationException?
   journalEntry JournalEntry?
 
   @@unique([sourceChainKey, sourceTxHash, sourceLogIndex])
-  @@unique([sourceChainKey, sourceBlockHeight, sourceTransactionIndex])
+  @@unique([sourceChainKey, sourceBlockHeight, sourceTransactionIndex], map: "Settlement_replay_identity_key")
   @@unique([creditcoinTxHash, creditcoinLogIndex])
   @@index([organizationId, finalizedAt])
   @@index([obligationKind, obligationId])
+  @@unique([id, organizationId], map: "Settlement_tenant_key")
+  @@unique([invoiceId, organizationId], map: "Settlement_invoice_tenant_key")
+  @@unique([payRunId, organizationId], map: "Settlement_payrun_tenant_key")
 }
 
 model ReconciliationException {
@@ -258,13 +269,14 @@ model ReconciliationException {
   resolvedAt       DateTime?
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  invoice      Invoice?     @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
-  payRun       PayRun?      @relation(fields: [payRunId], references: [id], onDelete: Cascade)
-  settlement   Settlement?  @relation(fields: [settlementId], references: [id], onDelete: Restrict)
+  invoice      Invoice?     @relation(fields: [invoiceId, organizationId], references: [id, organizationId], onDelete: Cascade, map: "Exception_invoice_tenant_fkey")
+  payRun       PayRun?      @relation(fields: [payRunId, organizationId], references: [id, organizationId], onDelete: Cascade, map: "Exception_payrun_tenant_fkey")
+  settlement   Settlement?  @relation(fields: [settlementId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "Exception_settlement_tenant_fkey")
 
   @@index([organizationId, code, resolvedAt])
   @@index([invoiceId])
   @@index([payRunId])
+  @@unique([settlementId, organizationId], map: "Exception_settlement_tenant_key")
 }
 
 model LedgerAccount {
@@ -279,6 +291,7 @@ model LedgerAccount {
   lines        JournalLine[]
 
   @@unique([organizationId, code])
+  @@unique([id, organizationId], map: "LedgerAccount_tenant_key")
 }
 
 model JournalEntry {
@@ -290,22 +303,25 @@ model JournalEntry {
   createdAt      DateTime @default(now())
 
   organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  settlement   Settlement    @relation(fields: [settlementId], references: [id], onDelete: Restrict)
+  settlement   Settlement    @relation(fields: [settlementId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "JournalEntry_settlement_tenant_fkey")
   lines        JournalLine[]
 
   @@index([organizationId, postedAt])
+  @@unique([id, organizationId], map: "JournalEntry_tenant_key")
+  @@unique([settlementId, organizationId], map: "JournalEntry_settlement_tenant_key")
 }
 
 model JournalLine {
   id             String      @id @default(cuid())
+  organizationId String
   journalEntryId String
   accountId      String
   side           JournalSide
   amountAtomic   BigInt
   createdAt      DateTime    @default(now())
 
-  journalEntry JournalEntry  @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
-  account      LedgerAccount @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  journalEntry JournalEntry  @relation(fields: [journalEntryId, organizationId], references: [id, organizationId], onDelete: Cascade, map: "JournalLine_entry_tenant_fkey")
+  account      LedgerAccount @relation(fields: [accountId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "JournalLine_account_tenant_fkey")
 
   @@index([journalEntryId])
   @@index([accountId])

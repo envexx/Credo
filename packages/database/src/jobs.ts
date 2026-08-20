@@ -5,7 +5,6 @@ const LEASE_DURATION_MS = 30_000;
 export async function leaseNextJob(db: PrismaClient, workerId: string, now: Date): Promise<VerificationJob | null> {
   if (!workerId) throw new Error("Worker id is required");
   if (Number.isNaN(now.getTime())) throw new Error("Lease time must be valid");
-  const leaseExpiresAt = new Date(now.getTime() + LEASE_DURATION_MS);
 
   return db.$transaction(async (tx) => {
     const [job] = await tx.$queryRaw<VerificationJob[]>(Prisma.sql`
@@ -18,18 +17,18 @@ export async function leaseNextJob(db: PrismaClient, workerId: string, now: Date
           'PROOF_READY'::"VerificationJobStatus",
           'RETRYABLE_FAILED'::"VerificationJobStatus"
         )
-          AND "availableAt" <= ${now}
+          AND "availableAt" <= CURRENT_TIMESTAMP
           AND attempts < "maxAttempts"
-          AND ("leaseExpiresAt" IS NULL OR "leaseExpiresAt" <= ${now})
-        ORDER BY "availableAt", "createdAt"
+          AND ("leaseExpiresAt" IS NULL OR "leaseExpiresAt" <= CURRENT_TIMESTAMP)
+        ORDER BY "availableAt", "createdAt", id
         FOR UPDATE SKIP LOCKED
         LIMIT 1
       )
       UPDATE "VerificationJob" AS job
       SET "leasedBy" = ${workerId},
-          "leaseExpiresAt" = ${leaseExpiresAt},
+          "leaseExpiresAt" = CURRENT_TIMESTAMP + (${LEASE_DURATION_MS} * INTERVAL '1 millisecond'),
           attempts = job.attempts + 1,
-          "updatedAt" = ${now}
+          "updatedAt" = CURRENT_TIMESTAMP
       FROM candidate
       WHERE job.id = candidate.id
       RETURNING job.*

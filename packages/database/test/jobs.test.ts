@@ -20,7 +20,7 @@ describe("leaseNextJob", () => {
   afterAll(() => db.$disconnect());
 
   it("allows only one of two concurrent workers to lease one queued job", async () => {
-    const now = new Date("2026-08-20T00:00:00.000Z");
+    const callerTime = new Date("1900-01-01T00:00:00.000Z");
     const organization = await db.organization.create({ data: { name: "Lease test" } });
     const invoice = await db.invoice.create({
       data: {
@@ -39,23 +39,22 @@ describe("leaseNextJob", () => {
         sourceChainKey: 1n,
         sourceTxHash: "0xsource",
         idempotencyKey: "lease-1",
-        availableAt: now,
+        availableAt: new Date("2000-01-01T00:00:00.000Z"),
       },
     });
 
     const workerA = new PrismaClient({ datasourceUrl: TEST_DATABASE_URL });
     const workerB = new PrismaClient({ datasourceUrl: TEST_DATABASE_URL });
     const leases = await Promise.all([
-      leaseNextJob(workerA, "worker-a", now),
-      leaseNextJob(workerB, "worker-b", now),
+      leaseNextJob(workerA, "worker-a", callerTime),
+      leaseNextJob(workerB, "worker-b", callerTime),
     ]).finally(() => Promise.all([workerA.$disconnect(), workerB.$disconnect()]));
 
     expect(leases.filter((lease) => lease?.id === queued.id)).toHaveLength(1);
     expect(leases.filter((lease) => lease === null)).toHaveLength(1);
   });
 
-  it("reclaims a job only after its bounded lease expires", async () => {
-    const now = new Date("2026-08-20T00:00:00.000Z");
+  it("uses PostgreSQL time for active and expired lease safety despite caller clock skew", async () => {
     const organization = await db.organization.create({ data: { name: "Reclaim test" } });
     const invoice = await db.invoice.create({
       data: {
@@ -74,16 +73,22 @@ describe("leaseNextJob", () => {
         sourceChainKey: 1n,
         sourceTxHash: "0xsource",
         idempotencyKey: "reclaim-1",
-        availableAt: now,
+        availableAt: new Date("2000-01-01T00:00:00.000Z"),
+        leasedBy: "worker-a",
       },
     });
 
-    expect((await leaseNextJob(db, "worker-a", now))?.id).toBe(queued.id);
-    expect(await leaseNextJob(db, "worker-b", new Date(now.getTime() + 29_999))).toBeNull();
-    expect(await leaseNextJob(db, "worker-b", new Date(now.getTime() + 30_000))).toMatchObject({
+    await db.$executeRaw`UPDATE "VerificationJob" SET "leaseExpiresAt" = CURRENT_TIMESTAMP + INTERVAL '5 minutes' WHERE id = ${queued.id}`;
+    expect(await leaseNextJob(db, "worker-b", new Date("2100-01-01T00:00:00.000Z"))).toBeNull();
+
+    await db.$executeRaw`UPDATE "VerificationJob" SET "leaseExpiresAt" = CURRENT_TIMESTAMP - INTERVAL '1 second' WHERE id = ${queued.id}`;
+    const [before] = await db.$queryRaw<Array<{ now: Date }>>`SELECT CURRENT_TIMESTAMP AS now`;
+    const reclaimed = await leaseNextJob(db, "worker-b", new Date("1900-01-01T00:00:00.000Z"));
+    expect(reclaimed).toMatchObject({
       id: queued.id,
       leasedBy: "worker-b",
-      attempts: 2,
+      attempts: 1,
     });
+    expect(reclaimed!.leaseExpiresAt!.getTime()).toBeGreaterThanOrEqual(before!.now.getTime() + 29_000);
   });
 });
