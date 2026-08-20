@@ -24,6 +24,11 @@ contract BatchPayTest is Test {
         batchPay = new BatchPay(address(token));
     }
 
+    function testConstructorRejectsZeroAllowedToken() public {
+        vm.expectRevert(bytes4(keccak256("InvalidAllowedToken()")));
+        new BatchPay(address(0));
+    }
+
     function testPayTransfersEveryItemAndEmitsSummary() public {
         (address[] memory recipients, uint256[] memory amounts) = _twoPayments();
         token.mint(address(this), 300e6);

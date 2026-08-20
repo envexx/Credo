@@ -8,6 +8,7 @@ contract BatchPay {
     error InvalidItem();
     error TransferFailed();
     error UnsupportedToken();
+    error InvalidAllowedToken();
 
     address public immutable allowedToken;
 
@@ -16,6 +17,7 @@ contract BatchPay {
     );
 
     constructor(address allowedToken_) {
+        if (allowedToken_ == address(0)) revert InvalidAllowedToken();
         allowedToken = allowedToken_;
     }
 
