@@ -29,7 +29,7 @@ export type ChallengeVerification = {
 };
 
 const CHALLENGE_LIFETIME_MS = 5 * 60 * 1000;
-const ACTIVE_CHALLENGE_CAP = 64;
+const CHALLENGE_ROW_CAP = 64;
 const ISSUANCE_LOCK_KEY = 70_726_565_726_579n;
 
 export function canonicalizeAddress(address: string) {
@@ -87,7 +87,6 @@ export async function issueChallenge(
   }
 
   const expiresAt = new Date(now.getTime() + CHALLENGE_LIFETIME_MS);
-  const windowStart = new Date(now.getTime() - CHALLENGE_LIFETIME_MS);
   const nonce = randomBytes(24).toString("hex");
   const message = buildChallengeMessage({
     address,
@@ -103,17 +102,8 @@ export async function issueChallenge(
 
   return db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT 1 AS "locked" FROM pg_advisory_xact_lock(${ISSUANCE_LOCK_KEY})`;
-    await tx.authChallenge.deleteMany({
-      where: { OR: [{ expiresAt: { lte: now } }, { consumedAt: { lte: windowStart } }] },
-    });
-    const activeWhere = { consumedAt: null, expiresAt: { gt: now }, issuedAt: { gt: windowStart } } as const;
-    if (
-      (await tx.authChallenge.count({ where: { ...activeWhere, address, purpose: input.purpose } })) > 0 ||
-      (await tx.authChallenge.count({ where: activeWhere })) >= ACTIVE_CHALLENGE_CAP
-    ) {
-      throw new Error("Challenge issuance limited");
-    }
-    return tx.authChallenge.create({
+    await tx.authChallenge.deleteMany({ where: { address, purpose: input.purpose } });
+    const challenge = await tx.authChallenge.create({
       data: {
         address,
         chainId: BigInt(context.chainId),
@@ -127,6 +117,17 @@ export async function issueChallenge(
         purpose: input.purpose,
       },
     });
+    const overflow = (await tx.authChallenge.count()) - CHALLENGE_ROW_CAP;
+    if (overflow > 0) {
+      const oldest = await tx.authChallenge.findMany({
+        where: { id: { not: challenge.id } },
+        orderBy: [{ issuedAt: "asc" }, { id: "asc" }],
+        select: { id: true },
+        take: overflow,
+      });
+      await tx.authChallenge.deleteMany({ where: { id: { in: oldest.map(({ id }) => id) } } });
+    }
+    return challenge;
   });
 }
 

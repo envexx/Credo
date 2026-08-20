@@ -280,11 +280,11 @@ describe("auth and private routes", () => {
     expect(await db.authChallenge.count()).toBe(0);
   });
 
-  it("returns deterministic 429 for a recent active challenge on the same normalized wallet", async () => {
+  it("replaces a recent challenge for the same normalized wallet", async () => {
     const first = await challengeRoute(
       jsonRequest("https://proofpay.test/api/auth/challenge", { address: owner.address, purpose: "SIGN_IN" }),
     );
-    const limited = await challengeRoute(
+    const replacement = await challengeRoute(
       jsonRequest("https://proofpay.test/api/auth/challenge", {
         address: owner.address.toLowerCase(),
         purpose: "SIGN_IN",
@@ -292,9 +292,12 @@ describe("auth and private routes", () => {
     );
 
     expect(first.status).toBe(200);
-    expect(limited.status).toBe(429);
-    expect(limited.headers.get("cache-control")).toBe("no-store");
-    expect(await limited.json()).toEqual({ error: "Challenge issuance limited" });
+    expect(replacement.status).toBe(200);
+    const firstMessage = (await first.json() as { message: string }).message;
+    const replacementMessage = (await replacement.json() as { message: string }).message;
+    expect(replacementMessage).not.toBe(firstMessage);
+    await expect(db.authChallenge.findUnique({ where: { message: firstMessage } })).resolves.toBeNull();
+    await expect(db.authChallenge.findUnique({ where: { message: replacementMessage } })).resolves.not.toBeNull();
     expect(await db.authChallenge.count()).toBe(1);
   });
 

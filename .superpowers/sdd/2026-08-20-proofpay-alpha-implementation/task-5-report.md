@@ -41,3 +41,9 @@
 - Added five web and two database regression cases for exact target bytes/persistence, A-versus-B rejection, route 429 behavior, concurrent/global bounds and pruning, lowercase receiver enforcement, and purpose/target integrity. No Task 6 UI or styling changed.
 - Verification on `proofpay_test`: a temporary uncommitted public-interface harness passed 20 focused real-DB assertions; direct TypeScript no-emit checks and builds passed for web, database, domain, and Attestcoin; Prisma validate and generate passed; `git diff --check` passed. The native web/database/workspace Vitest commands and Prisma migrate status/fresh-drift commands could not start their workers/schema engine because this managed Windows sandbox rejects child processes with `spawn EPERM`; no test assertion failed, and the limitation is environmental rather than reported as a green suite.
 - Root `cache/` and `out/` remain untouched and uncommitted.
+
+### Task 5B security review round 2
+
+- Challenge issuance now replaces the same wallet/purpose row under the existing PostgreSQL advisory lock and evicts oldest rows after insert, retaining at most 64 total without a globally exhaustible rejection path. The database also enforces one row per wallet/purpose.
+- A forward migration explicitly requires non-null receiver targets and safely deduplicates existing wallet/purpose rows before adding the unique index.
+- Direct PostgreSQL verification passed 80 consume/reissue cycles with one retained row, 80 distinct-wallet issuances with 64 retained rows, and rejection of a null receiver target. Web/database typechecks and builds pass; Vitest remains blocked before assertions by managed-Windows `spawn EPERM`.

@@ -138,6 +138,7 @@ model AuthChallenge {
   consumedAt DateTime?
 
   @@index([address, purpose, expiresAt])
+  @@unique([address, purpose])
 }
 
 model AuditLog {

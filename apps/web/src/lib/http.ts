@@ -2,7 +2,7 @@ const NO_STORE = { "cache-control": "no-store", "content-type": "application/jso
 
 export class HttpError extends Error {
   constructor(
-    readonly status: 400 | 401 | 403 | 409 | 429,
+    readonly status: 400 | 401 | 403 | 409,
     message: string,
   ) {
     super(message);
@@ -33,7 +33,6 @@ export function requiredString(body: Record<string, unknown>, key: string) {
 export function errorResponse(error: unknown) {
   if (error instanceof HttpError) return json({ error: error.message }, error.status);
   const message = error instanceof Error ? error.message : "";
-  if (message === "Challenge issuance limited") return json({ error: message }, 429);
   if (message === "Forbidden") return json({ error: "Forbidden" }, 403);
   if (message === "Challenge already used" || message === "Receiver wallet unchanged" || message === "Receiver wallet changed concurrently") {
     return json({ error: message }, 409);

@@ -108,21 +108,17 @@ describe("wallet challenges", () => {
     );
   });
 
-  it("admits one of 32 concurrent same-wallet challenges and keeps one row", async () => {
-    const results = await Promise.allSettled(
+  it("replaces concurrent same-wallet challenges and keeps one usable row", async () => {
+    const results = await Promise.all(
       Array.from({ length: 32 }, () => issueChallenge(db, context, { ...input, address: account.address }, now)),
     );
 
-    expect(results.filter(({ status }) => status === "fulfilled")).toHaveLength(1);
-    expect(results.filter(({ status }) => status === "rejected")).toHaveLength(31);
-    expect(results.find(({ status }) => status === "rejected")).toMatchObject({
-      reason: new Error("Challenge issuance limited"),
-    });
+    expect(results).toHaveLength(32);
     expect(await db.authChallenge.count()).toBe(1);
   });
 
-  it("caps global active challenges and prunes expired and old consumed rows", async () => {
-    for (let index = 1; index <= 64; index += 1) {
+  it("accepts new wallets while retaining at most 64 challenge rows", async () => {
+    for (let index = 1; index <= 80; index += 1) {
       await issueChallenge(
         db,
         context,
@@ -130,30 +126,8 @@ describe("wallet challenges", () => {
         now,
       );
     }
-    await expect(
-      issueChallenge(db, context, { ...input, address: "0x0000000000000000000000000000000000000065" }, now),
-    ).rejects.toThrow("Challenge issuance limited");
     expect(await db.authChallenge.count()).toBe(64);
-
-    const afterExpiry = new Date(now.getTime() + 5 * 60 * 1_000);
-    await issueChallenge(
-      db,
-      context,
-      { ...input, address: "0x0000000000000000000000000000000000000066" },
-      afterExpiry,
-    );
-    expect(await db.authChallenge.count()).toBe(1);
-
-    await db.authChallenge.updateMany({
-      data: { consumedAt: new Date(now.getTime() - 10 * 60 * 1_000), expiresAt: new Date(now.getTime() + 60 * 60 * 1_000) },
-    });
-    await issueChallenge(
-      db,
-      context,
-      { ...input, address: "0x0000000000000000000000000000000000000067" },
-      now,
-    );
-    expect(await db.authChallenge.count()).toBe(1);
+    await expect(db.authChallenge.findFirst({ where: { address: "0x0000000000000000000000000000000000000050", purpose: "SIGN_IN" } })).resolves.not.toBeNull();
   });
 
   it("verifies a real wallet signature and consumes the challenge", async () => {
