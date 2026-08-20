@@ -179,8 +179,8 @@ export async function verifyChallenge(
   }
   if (challenge.address !== address) throw new Error("Challenge address mismatch");
   if (challenge.purpose !== input.purpose) throw new Error("Challenge purpose mismatch");
-  if (challenge.nextReceiver !== nextReceiver) throw new Error("Challenge target mismatch");
   if (challenge.consumedAt) throw new Error("Challenge already used");
+  if (challenge.nextReceiver !== nextReceiver) throw new Error("Challenge target mismatch");
   if (challenge.expiresAt <= now) throw new Error("Challenge expired");
 
   let valid = false;

@@ -69,7 +69,7 @@ export async function publishInvoice(
   invoiceId: string,
 ) {
   const invoice = await db.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${invoiceId}, 0))`;
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${invoiceId}, 0))`;
     const current = await tx.invoice.findFirst({ where: { id: invoiceId, organizationId } });
     if (!current) throw new Error("Invoice not found");
     if (current.status === "OPEN") return current;
