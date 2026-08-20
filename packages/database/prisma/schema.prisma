@@ -84,6 +84,7 @@ enum AuthChallengePurpose {
 enum AuditAction {
   ORGANIZATION_CREATED
   RECEIVER_WALLET_CHANGED
+  RECONCILIATION_RESOLVED
 }
 
 model Organization {
@@ -340,6 +341,7 @@ model ReconciliationException {
   differenceAtomic BigInt?
   createdAt        DateTime           @default(now())
   resolvedAt       DateTime?
+  resolutionNote   String?
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   invoice      Invoice?     @relation(fields: [invoiceId, organizationId], references: [id, organizationId], onDelete: Cascade, map: "Exception_invoice_tenant_fkey")
