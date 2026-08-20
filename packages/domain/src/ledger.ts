@@ -14,6 +14,9 @@ export function balancedJournal(lines: readonly JournalLine[]): readonly Journal
   let debits = 0n;
   let credits = 0n;
   const normalized = lines.map(({ account, side, amountAtomic }) => {
+    if (side !== "debit" && side !== "credit") {
+      throw new Error("Journal side must be debit or credit");
+    }
     if (amountAtomic <= 0n) throw new Error("Journal line amount must be positive");
     if (side === "debit") debits += amountAtomic;
     else credits += amountAtomic;

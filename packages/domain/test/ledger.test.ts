@@ -42,4 +42,13 @@ describe("balancedJournal", () => {
       ]),
     ).toThrow("Journal is not balanced");
   });
+
+  it("rejects malformed journal sides", () => {
+    const malformedLines = [
+      { account: "AR", side: "refund", amountAtomic: 500n },
+      { account: "Clearing", side: "debit", amountAtomic: 500n },
+    ] as unknown as Parameters<typeof balancedJournal>[0];
+
+    expect(() => balancedJournal(malformedLines)).toThrow("Journal side must be debit or credit");
+  });
 });
