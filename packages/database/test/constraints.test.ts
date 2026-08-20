@@ -248,6 +248,80 @@ describe("pay-run item membership", () => {
     ]);
   });
 
+  it("rejects id and createdAt rewrites during settlement-only PayItem transition", async () => {
+    const { item } = await db.$transaction(async (tx) => {
+      const organization = await tx.organization.create({ data: { name: "Settlement identity" } });
+      const payRun = await tx.payRun.create({
+        data: {
+          organizationId: organization.id,
+          token: "0xtoken",
+          totalAmountAtomic: 100n,
+          expiresAt: new Date("2030-01-01T00:00:00.000Z"),
+          items: { create: { receiver: "0xalice", amountAtomic: 100n, position: 0 } },
+        },
+        include: { items: true },
+      });
+      await tx.payRun.update({ where: { id: payRun.id }, data: { status: "SETTLED" } });
+      const [debitAccount, creditAccount] = await Promise.all([
+        tx.ledgerAccount.create({
+          data: { organizationId: organization.id, code: "SETTLEMENT_DEBIT", name: "Debit", type: "EXPENSE" },
+        }),
+        tx.ledgerAccount.create({
+          data: { organizationId: organization.id, code: "SETTLEMENT_CREDIT", name: "Credit", type: "ASSET" },
+        }),
+      ]);
+      await tx.settlement.create({
+        data: {
+          organizationId: organization.id,
+          obligationKind: "PAY_RUN",
+          obligationId: payRun.id,
+          payRunId: payRun.id,
+          replayKey: "0xidentity-replay",
+          sourceChainKey: 1n,
+          sourceBlockHeight: 1n,
+          sourceTransactionIndex: 0n,
+          sourceTxHash: "0xidentity-source",
+          sourceLogIndex: 0,
+          creditcoinTxHash: "0xidentity-creditcoin",
+          creditcoinLogIndex: 0,
+          token: "0xtoken",
+          sender: "0xsender",
+          receiver: "0x0000000000000000000000000000000000000000",
+          amountAtomic: 100n,
+          finalizedAt: new Date("2026-08-20T00:00:00.000Z"),
+          journalEntry: {
+            create: {
+              description: "Identity regression",
+              postedAt: new Date("2026-08-20T00:00:00.000Z"),
+              lines: {
+                create: [
+                  { accountId: debitAccount.id, side: "DEBIT", amountAtomic: 100n },
+                  { accountId: creditAccount.id, side: "CREDIT", amountAtomic: 100n },
+                ],
+              },
+            },
+          },
+        },
+      });
+      return { item: payRun.items[0]! };
+    });
+
+    expect(item.status).toBe("UNPAID");
+    await expect(
+      db.$executeRaw`
+        UPDATE "PayItem"
+        SET id = ${`${item.id}-rewritten`},
+            "createdAt" = ${new Date("2026-08-21T00:00:00.000Z")},
+            status = 'SETTLED'::"PayItemStatus"
+        WHERE id = ${item.id}
+      `,
+    ).rejects.toThrow("Pay items are frozen after DRAFT");
+    expect(await db.payItem.findUniqueOrThrow({ where: { id: item.id } })).toMatchObject({
+      status: "UNPAID",
+      createdAt: item.createdAt,
+    });
+  });
+
   it.each(["APPROVED", "PROOF_PENDING", "SETTLED"] as const)(
     "rejects PayItem insert, content update, and delete after the pay run reaches %s",
     async (status) => {
