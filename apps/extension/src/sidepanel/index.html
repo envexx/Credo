@@ -1,1 +1,38 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>ProofPay</title><link rel="stylesheet" href="style.css"></head><body><main><p class="eyebrow">PROOFPAY COMPANION</p><h1>Verify payment</h1><p id="status">Select a supported explorer transaction, then use “Verify with ProofPay”.</p><form hidden><label>Organization<select id="organization"></select></label><label>Obligation<select id="obligation" required></select></label><label>Transaction<input id="tx" readonly></label><button>Submit proof</button></form><a id="proof" hidden target="_blank">View proof status →</a></main><script type="module" src="main.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>ProofPay Companion</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="panel">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>ProofPay<small>COMPANION</small></span></div>
+        <span class="network"><i aria-hidden="true"></i>SEPOLIA</span>
+      </header>
+
+      <section class="intro">
+        <div class="orbit" aria-hidden="true"></div>
+        <p class="eyebrow">PAYMENT PROOF / 01</p>
+        <h1>Verify an <em>onchain payment.</em></h1>
+        <p id="status" role="status" aria-live="polite">Select a supported explorer transaction, then choose “Verify with ProofPay”.</p>
+      </section>
+
+      <form hidden>
+        <section class="form-card">
+          <header><span>PAYMENT CONTEXT</span><b>DETECTED</b></header>
+          <label>Organization<select id="organization" aria-label="Organization"></select></label>
+          <label>Obligation<select id="obligation" required aria-label="Obligation"></select></label>
+          <label>Transaction<input id="tx" readonly aria-label="Transaction hash"></label>
+        </section>
+        <button type="submit"><span>Submit proof</span><i aria-hidden="true">↗</i></button>
+      </form>
+
+      <a id="proof" class="proof-link" hidden target="_blank" rel="noreferrer">View proof status <span aria-hidden="true">↗</span></a>
+      <footer><span>Ethereum</span><i aria-hidden="true"></i><span>Attestcoin</span><i aria-hidden="true"></i><span>Creditcoin</span></footer>
+    </main>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
