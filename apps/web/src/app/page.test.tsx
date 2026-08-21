@@ -5,10 +5,10 @@ import Home from "./page";
 describe("landing page", () => {
   it("leads with settlement value and useful calls to action", () => {
     const html = renderToStaticMarkup(<Home />);
-    expect(html).toContain("Know when money has");
+    expect(html).toContain("Stablecoin payments");
     expect(html).toContain('href="/overview"');
-    expect(html).toContain("$49/month");
-    expect(html).toContain("Pricing is an Alpha hypothesis");
-    expect(html.indexOf("Know when money has")).toBeLessThan(html.indexOf("Attestcoin"));
+    expect(html).toContain("Live on public testnets");
+    expect(html).toContain("0x5c042c3d0b69ab95d7427175117c75218c6efd6b");
+    expect(html.indexOf("Stablecoin payments")).toBeLessThan(html.indexOf("Attestcoin"));
   });
 });

@@ -7,7 +7,7 @@ export default function AppLayout({ children }: Readonly<{ children: ReactNode }
     <div className="app-shell">
       <AppSidebar />
       <div className="workspace">
-        <header className="workspace__bar"><NetworkStatus /><span>Proof-first operations</span></header>
+        <header className="workspace__bar"><NetworkStatus /><div><span>PUBLIC TESTNET</span><a href="/">Exit console ↗</a></div></header>
         {children}
       </div>
     </div>
