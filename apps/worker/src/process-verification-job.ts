@@ -1,7 +1,7 @@
 import { ProofNotReadyError, type ProofBundle } from "@proofpay/attestcoin";
 import type { PrismaClient, ReconciliationCode, VerificationJob } from "@prisma/client";
 import type { Hex } from "viem";
-import { indexSettlementEvents, type SettlementEvent } from "./index-settlement-events";
+import { indexSettlementEvents, type SettlementEvent } from "./index-settlement-events.js";
 
 type SubmittedPayment = { onchainId: Hex; sourceChainKey: bigint; sourceTxHash: Hex; creditcoinTxHash: Hex; token: string };
 

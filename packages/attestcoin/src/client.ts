@@ -1,5 +1,5 @@
 import type { Hex } from "viem";
-import type { ProofBundle, ProofRequest } from "./types";
+import type { ProofBundle, ProofRequest } from "./types.js";
 
 type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
 

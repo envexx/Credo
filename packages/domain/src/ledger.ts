@@ -1,4 +1,4 @@
-import type { AtomicAmount } from "./money";
+import type { AtomicAmount } from "./money.js";
 
 export type JournalSide = "debit" | "credit";
 

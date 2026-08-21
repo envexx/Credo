@@ -1,4 +1,4 @@
-import { nonNegativeAtomic, type AtomicAmount } from "./money";
+import { nonNegativeAtomic, type AtomicAmount } from "./money.js";
 
 export type SettlementExpectation = Readonly<{
   token: string;

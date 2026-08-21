@@ -1,5 +1,5 @@
 import { decodeEventLog, getAddress, keccak256, stringToHex, TransactionReceiptNotFoundError, type Address, type Hex, type PublicClient } from "viem";
-import type { SettlementEvent } from "./index-settlement-events";
+import type { SettlementEvent } from "./index-settlement-events.js";
 
 const settlementEvent = [{ type: "event", name: "SettlementFinalized", inputs: [
   { indexed: true, name: "obligationId", type: "bytes32" }, { indexed: true, name: "replayKey", type: "bytes32" },

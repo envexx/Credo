@@ -2,8 +2,8 @@ import { AttestcoinClient, type ProofBundle } from "@proofpay/attestcoin";
 import { db, heartbeatWorker, leaseNextJob } from "@proofpay/database";
 import { createPublicClient, createWalletClient, defineChain, http, type Address, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { processVerificationJob } from "./process-verification-job";
-import { settlementConfirmer } from "./settlement-receipt";
+import { processVerificationJob } from "./process-verification-job.js";
+import { settlementConfirmer } from "./settlement-receipt.js";
 
 const proofInput = {
   type: "tuple",
@@ -56,5 +56,5 @@ async function main() {
 
 if (process.env.NODE_ENV !== "test") main().catch((error) => { console.error(error); process.exit(1); });
 
-export { indexSettlementEvents } from "./index-settlement-events";
-export { processVerificationJob } from "./process-verification-job";
+export { indexSettlementEvents } from "./index-settlement-events.js";
+export { processVerificationJob } from "./process-verification-job.js";

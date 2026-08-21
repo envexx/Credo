@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "pretest": "pnpm build && node --input-type=module -e \"process.env.NODE_ENV='test'; await import('./dist/index.js')\"",
     "start": "node dist/index.js",
     "test": "vitest run --maxWorkers=1 --no-file-parallelism",
     "typecheck": "tsc --noEmit"

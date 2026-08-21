@@ -1,3 +1,3 @@
-export { AttestcoinClient, ProofNotReadyError } from "./client";
-export { replayKey } from "./replay-key";
-export type { ProofBundle, ProofRequest, ReplayIdentity } from "./types";
+export { AttestcoinClient, ProofNotReadyError } from "./client.js";
+export { replayKey } from "./replay-key.js";
+export type { ProofBundle, ProofRequest, ReplayIdentity } from "./types.js";
