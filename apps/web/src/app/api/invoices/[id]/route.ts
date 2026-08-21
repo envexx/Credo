@@ -1,6 +1,9 @@
 import { requireRequestMembership } from "../../../../lib/auth/request";
 import { db } from "../../../../lib/db";
 import { errorResponse, json } from "../../../../lib/http";
+import { encodeFunctionData } from "viem";
+
+const erc20 = [{ type: "function", name: "transfer", stateMutability: "nonpayable", inputs: [{ name: "to", type: "address" }, { name: "amount", type: "uint256" }], outputs: [{ name: "", type: "bool" }] }] as const;
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -11,6 +14,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       include: { verificationJobs: { orderBy: { createdAt: "desc" }, take: 1 }, settlement: true },
     });
     if (!invoice) throw new Error("Invoice not found");
-    return json({ invoice: { ...invoice, amountAtomic: invoice.amountAtomic.toString(), settlement: invoice.settlement ? { ...invoice.settlement, receiptUrl: `/receipts/${invoice.settlement.publicToken}`, amountAtomic: invoice.settlement.amountAtomic.toString(), excessAmountAtomic: invoice.settlement.excessAmountAtomic.toString(), sourceChainKey: invoice.settlement.sourceChainKey.toString(), sourceBlockHeight: invoice.settlement.sourceBlockHeight.toString(), sourceTransactionIndex: invoice.settlement.sourceTransactionIndex.toString() } : null, verificationJobs: invoice.verificationJobs.map((job) => ({ ...job, sourceChainKey: job.sourceChainKey.toString() })) } });
+    const walletChainId = Number(process.env.AUTH_CHAIN_ID); const sourceChainKey = process.env.SOURCE_CHAIN_KEY;
+    const paymentRequest = invoice.status === "OPEN" && Number.isSafeInteger(walletChainId) && sourceChainKey && /^\d+$/.test(sourceChainKey) ? { to: invoice.token, data: encodeFunctionData({ abi: erc20, functionName: "transfer", args: [invoice.receiver as `0x${string}`, invoice.amountAtomic] }), walletChainId, sourceChainKey } : null;
+    return json({ invoice: { ...invoice, amountAtomic: invoice.amountAtomic.toString(), settlement: invoice.settlement ? { ...invoice.settlement, receiptUrl: `/receipts/${invoice.settlement.publicToken}`, amountAtomic: invoice.settlement.amountAtomic.toString(), excessAmountAtomic: invoice.settlement.excessAmountAtomic.toString(), sourceChainKey: invoice.settlement.sourceChainKey.toString(), sourceBlockHeight: invoice.settlement.sourceBlockHeight.toString(), sourceTransactionIndex: invoice.settlement.sourceTransactionIndex.toString() } : null, verificationJobs: invoice.verificationJobs.map((job) => ({ ...job, sourceChainKey: job.sourceChainKey.toString() })), paymentRequest } });
   } catch (error) { return errorResponse(error); }
 }

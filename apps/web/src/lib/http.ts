@@ -43,6 +43,12 @@ export function requiredSourceToken(body: Record<string, unknown>) {
   return token;
 }
 
+export function requiredSourceChainKey(body: Record<string, unknown>) {
+  const chainKey = requiredUint(body, "sourceChainKey");
+  if (!process.env.SOURCE_CHAIN_KEY || chainKey !== BigInt(process.env.SOURCE_CHAIN_KEY)) throw new HttpError(400, "Unsupported source chain");
+  return chainKey;
+}
+
 export function errorResponse(error: unknown) {
   if (error instanceof HttpError) return json({ error: error.message }, error.status);
   const message = error instanceof Error ? error.message : "";
