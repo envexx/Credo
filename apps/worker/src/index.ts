@@ -20,7 +20,7 @@ const abi = [
 
 function environment() {
   const rpcUrl = process.env.CREDITCOIN_RPC_URL;
-  const privateKey = process.env.CREDITCOIN_RELAYER_PRIVATE_KEY as Hex | undefined;
+  const privateKey = (process.env.SOURCE_DEPLOYER_PRIVATE_KEY ?? process.env.CREDITCOIN_RELAYER_PRIVATE_KEY) as Hex | undefined;
   const contract = process.env.PROOFPAY_SETTLEMENT_ADDRESS as Address | undefined;
   const proofUrl = process.env.PROOF_API_BASE_URL;
   const sourceRpcUrl = process.env.SOURCE_RPC_URL;

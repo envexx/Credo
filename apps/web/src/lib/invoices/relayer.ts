@@ -24,7 +24,7 @@ const abi = [{
 export function creditcoinRelayerFromEnv(): InvoiceRelayer & PayRunRelayer {
   const rpcUrl = process.env.CREDITCOIN_RPC_URL;
   const contract = process.env.PROOFPAY_SETTLEMENT_ADDRESS as Address | undefined;
-  const privateKey = process.env.CREDITCOIN_RELAYER_PRIVATE_KEY as Hex | undefined;
+  const privateKey = (process.env.SOURCE_DEPLOYER_PRIVATE_KEY ?? process.env.CREDITCOIN_RELAYER_PRIVATE_KEY) as Hex | undefined;
   const chainId = Number(process.env.CHAIN_ID);
   if (!rpcUrl || !contract || !privateKey || !Number.isSafeInteger(chainId) || chainId <= 0) {
     throw new Error("Creditcoin relayer is not configured");
