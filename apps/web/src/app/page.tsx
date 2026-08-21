@@ -47,12 +47,12 @@ export default function Home() {
         </ol>
       </section>
 
-      <section className="evidence-section">
+      <section className="evidence-section" id="evidence">
         <header className="section-heading"><div><p className="eyebrow">LIVE EVIDENCE / 03</p><h2>Don’t trust the deck.<br />Verify the contracts.</h2></div><p>No screenshots and no simulated hashes. These deployments and settlement paths are publicly inspectable.</p></header>
         <div className="evidence-grid">
-          <a className="evidence-card" href={`https://sepolia.etherscan.io/address/${SEPOLIA_CONTRACT}`} target="_blank" rel="noreferrer"><small>ETHEREUM SEPOLIA</small><strong>BatchPay</strong><code>{SEPOLIA_CONTRACT}</code><span>View contract ↗</span></a>
-          <a className="evidence-card" href={`https://creditcoin-testnet.blockscout.com/address/${CREDITCOIN_CONTRACT}`} target="_blank" rel="noreferrer"><small>CREDITCOIN CC3</small><strong>ProofPaySettlement</strong><code>{CREDITCOIN_CONTRACT}</code><span>View contract ↗</span></a>
-          <div className="evidence-card evidence-card--stat"><small>REHEARSED PATHS</small><strong>3 / 3</strong><p>Invoice settled<br />Payroll settled<br />Underpayment rejected</p></div>
+          <article className="evidence-card"><div className="chain-mark" aria-hidden="true">E</div><div className="evidence-card__body"><small>ETHEREUM SEPOLIA</small><strong>BatchPay</strong><code>{SEPOLIA_CONTRACT.slice(0, 8)}…{SEPOLIA_CONTRACT.slice(-6)}</code></div><a className="evidence-arrow" href={`https://sepolia.etherscan.io/address/${SEPOLIA_CONTRACT}`} target="_blank" rel="noreferrer" aria-label="View BatchPay on Etherscan">↗</a></article>
+          <article className="evidence-card"><div className="chain-mark chain-mark--credit" aria-hidden="true">C</div><div className="evidence-card__body"><small>CREDITCOIN CC3</small><strong>ProofPaySettlement</strong><code>{CREDITCOIN_CONTRACT.slice(0, 8)}…{CREDITCOIN_CONTRACT.slice(-6)}</code></div><a className="evidence-arrow" href={`https://creditcoin-testnet.blockscout.com/address/${CREDITCOIN_CONTRACT}`} target="_blank" rel="noreferrer" aria-label="View ProofPaySettlement on Blockscout">↗</a></article>
+          <article className="evidence-card evidence-card--stat"><div><small>REHEARSED PATHS</small><strong>3 <span>/ 3</span></strong></div><ul><li><i aria-hidden="true">✓</i>Invoice settled</li><li><i aria-hidden="true">✓</i>Payroll settled</li><li><i aria-hidden="true">✓</i>Underpayment rejected</li></ul></article>
         </div>
       </section>
 
