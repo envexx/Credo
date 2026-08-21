@@ -93,6 +93,7 @@ enum AuditAction {
   PAY_RUN_APPROVAL_RECORDED
   BENEFICIARY_ADDED
   BENEFICIARY_VERIFIED
+  PERIOD_CLOSED
 }
 
 model Organization {
@@ -117,6 +118,7 @@ model Organization {
   members          Member[]
   auditLogs        AuditLog[]
   payRunApprovals  PayRunApproval[]
+  accountingPeriods AccountingPeriod[]
 }
 
 model Member {
@@ -133,6 +135,7 @@ model Member {
   auditLogs    AuditLog[]
   payRunApprovals PayRunApproval[]
   verifiedWallets Wallet[] @relation("VerifiedWallets")
+  closedPeriods AccountingPeriod[]
 
   @@unique([id, organizationId], map: "Member_tenant_key")
   @@index([organizationId])
@@ -434,6 +437,21 @@ model JournalLine {
 
   @@index([journalEntryId])
   @@index([accountId])
+}
+
+model AccountingPeriod {
+  id               String   @id @default(cuid())
+  organizationId   String
+  periodStart      DateTime
+  periodEnd        DateTime
+  closedAt         DateTime @default(now())
+  closedByMemberId String
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  closedBy     Member       @relation(fields: [closedByMemberId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "AccountingPeriod_closer_tenant_fkey")
+
+  @@unique([organizationId, periodStart, periodEnd])
+  @@index([organizationId, periodStart, periodEnd])
 }
 
 model Report {

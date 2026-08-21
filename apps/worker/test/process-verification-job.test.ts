@@ -36,3 +36,13 @@ it("recovers a submitted transaction and finalizes its ledger from the confirmed
   expect((await db.invoice.findUniqueOrThrow({ where: { id: invoice.id } })).status).toBe("SETTLED");
   expect(await db.journalLine.count({ where: { journalEntry: { settlement: { invoiceId: invoice.id } } } })).toBe(2);
 });
+
+it("turns deterministic underpayment into a terminal reconciliation exception", async () => {
+  const organization = await db.organization.create({ data: { name: "Underpayment test", receiverAddress: "0x0000000000000000000000000000000000000005" } });
+  const invoice = await db.invoice.create({ data: { organizationId: organization.id, onchainId: `0x${"77".repeat(32)}`, status: "PROOF_PENDING", token: "0x0000000000000000000000000000000000000001", receiver: organization.receiverAddress, amountAtomic: 500n, expiresAt: new Date("2030-01-01") } });
+  const job = await db.verificationJob.create({ data: { organizationId: organization.id, invoiceId: invoice.id, sourceChainKey: 1n, sourceTxHash: `0x${"88".repeat(32)}`, idempotencyKey: "worker-underpaid", attempts: 1, leasedBy: "worker", leaseExpiresAt: new Date("2030-01-01") } });
+  const result = await processVerificationJob(job.id, { db, workerId: "worker", now: () => new Date("2029-01-01"), attestcoin: { getProof: vi.fn().mockResolvedValue({}) }, settlement: { submitInvoice: vi.fn().mockRejectedValue(new Error("execution reverted: UNDERPAID")), submitPayRun: vi.fn() } });
+  expect(result.status).toBe("TERMINAL_FAILED");
+  await expect(db.reconciliationException.findFirstOrThrow({ where: { invoiceId: invoice.id } })).resolves.toMatchObject({ code: "UNDERPAID", resolvedAt: null });
+  expect((await db.invoice.findUniqueOrThrow({ where: { id: invoice.id } })).status).toBe("PROOF_PENDING");
+});

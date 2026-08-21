@@ -54,7 +54,7 @@ export function errorResponse(error: unknown) {
   const message = error instanceof Error ? error.message : "";
   if (message === "Forbidden") return json({ error: "Forbidden" }, 403);
   if ((message.startsWith("Invalid ") && message !== "Invalid auth context" && message !== "Invalid session secret") || message === "Invoice not found" || message === "Pay run not found") return json({ error: message }, 400);
-  if (message.includes("conflict") || message.includes("cannot") || message.includes("already") || message.includes("reverted") || message.includes("requires") || message.includes("exceeds") || message.includes("unverified") || message === "Invoice expired") {
+  if (message.includes("conflict") || message.includes("cannot") || message.includes("already") || message.includes("reverted") || message.includes("requires") || message.includes("exceeds") || message.includes("unverified") || message.includes("prevent closing") || message.includes("period is closed") || message.includes("period overlaps") || message === "Invoice expired") {
     return json({ error: message }, 409);
   }
   if (message === "Challenge already used" || message === "Receiver wallet unchanged" || message === "Receiver wallet changed concurrently") {

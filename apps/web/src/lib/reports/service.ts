@@ -1,9 +1,26 @@
 import type { PrismaClient } from "@prisma/client";
+import { requireCapability } from "../auth/authorize";
 
 export type Period = Readonly<{ from: Date; to: Date }>;
 
-function validPeriod({ from, to }: Period) {
+export function validPeriod({ from, to }: Period) {
   if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()) || from >= to) throw new Error("Invalid report period");
+}
+
+export const listClosedPeriods = (db: PrismaClient, organizationId: string) => db.accountingPeriod.findMany({ where: { organizationId }, orderBy: { periodEnd: "desc" } });
+
+export async function closeAccountingPeriod(db: PrismaClient, organizationId: string, actorMemberId: string, period: Period, now = new Date()) {
+  validPeriod(period);
+  if (period.to > now) throw new Error("Invalid accounting period");
+  return db.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${organizationId}, 0))`;
+    const actor = requireCapability(await tx.member.findFirst({ where: { id: actorMemberId, organizationId } }), "MANAGE_ACCOUNTING");
+    const unresolved = await tx.reconciliationException.count({ where: { organizationId, resolvedAt: null, OR: [{ createdAt: { gte: period.from, lt: period.to } }, { settlement: { finalizedAt: { gte: period.from, lt: period.to } } }] } });
+    if (unresolved) throw new Error("Unresolved reconciliation exceptions prevent closing");
+    const closed = await tx.accountingPeriod.create({ data: { organizationId, periodStart: period.from, periodEnd: period.to, closedAt: now, closedByMemberId: actor.id } });
+    await tx.auditLog.create({ data: { organizationId, actorMemberId: actor.id, action: "PERIOD_CLOSED", nextValue: `${period.from.toISOString()}/${period.to.toISOString()}` } });
+    return closed;
+  });
 }
 
 export async function listLedger(db: PrismaClient, organizationId: string, period: Period) {

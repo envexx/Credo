@@ -1,5 +1,5 @@
 import { ProofNotReadyError, type ProofBundle } from "@proofpay/attestcoin";
-import type { PrismaClient } from "@prisma/client";
+import type { PrismaClient, ReconciliationCode, VerificationJob } from "@prisma/client";
 import type { Hex } from "viem";
 import { indexSettlementEvents, type SettlementEvent } from "./index-settlement-events";
 
@@ -16,6 +16,21 @@ export type VerificationWorkerDeps = {
   };
   now?: () => Date;
 };
+
+const reconciliationCodes = ["UNDERPAID", "OVERPAID", "WRONG_TOKEN", "WRONG_RECEIVER", "WRONG_AMOUNT", "INCOMPLETE_PAY_RUN"] as const;
+function failureCode(error: unknown): ReconciliationCode | null {
+  const message = error instanceof Error ? error.message.toUpperCase() : "";
+  return reconciliationCodes.find((code) => message.includes(code)) ?? (message.includes("UNDERPAY") ? "UNDERPAID" : null);
+}
+
+async function fail(job: VerificationJob, error: unknown, deps: VerificationWorkerDeps, now: Date) {
+  const code = failureCode(error), terminal = code !== null || job.attempts >= job.maxAttempts;
+  return deps.db.$transaction(async (tx) => {
+    const failed = await tx.verificationJob.update({ where: { id: job.id }, data: { status: terminal ? "TERMINAL_FAILED" : "RETRYABLE_FAILED", availableAt: new Date(now.getTime() + 30_000), leasedBy: null, leaseExpiresAt: null, lastError: error instanceof Error ? error.message : "Verification failed" } });
+    if (code && !await tx.reconciliationException.findFirst({ where: { organizationId: job.organizationId, invoiceId: job.invoiceId, payRunId: job.payRunId, code, resolvedAt: null } })) await tx.reconciliationException.create({ data: { organizationId: job.organizationId, invoiceId: job.invoiceId, payRunId: job.payRunId, code } });
+    return failed;
+  });
+}
 
 export async function processVerificationJob(jobId: string, deps: VerificationWorkerDeps) {
   const now = (deps.now ?? (() => new Date()))();
@@ -39,7 +54,7 @@ export async function processVerificationJob(jobId: string, deps: VerificationWo
       await indexSettlementEvents(deps.db, [event]);
       return deps.db.verificationJob.findUniqueOrThrow({ where: { id: job.id } });
     } catch (error) {
-      return deps.db.verificationJob.update({ where: { id: job.id }, data: { status: job.attempts >= job.maxAttempts ? "TERMINAL_FAILED" : "RETRYABLE_FAILED", availableAt: new Date(now.getTime() + 30_000), leasedBy: null, leaseExpiresAt: null, lastError: error instanceof Error ? error.message : "Settlement confirmation failed" } });
+      return fail(job, error, deps, now);
     }
   }
 
@@ -57,9 +72,6 @@ export async function processVerificationJob(jobId: string, deps: VerificationWo
     if (error instanceof ProofNotReadyError) {
       return deps.db.verificationJob.update({ where: { id: job.id }, data: { status: "WAITING_ATTESTATION", availableAt: new Date(now.getTime() + 30_000), leasedBy: null, leaseExpiresAt: null, lastError: error.message } });
     }
-    return deps.db.verificationJob.update({
-      where: { id: job.id },
-      data: { status: job.attempts >= job.maxAttempts ? "TERMINAL_FAILED" : "RETRYABLE_FAILED", availableAt: new Date(now.getTime() + 30_000), leasedBy: null, leaseExpiresAt: null, lastError: error instanceof Error ? error.message : "Verification failed" },
-    });
+    return fail(job, error, deps, now);
   }
 }
