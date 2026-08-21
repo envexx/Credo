@@ -89,14 +89,20 @@ enum AuditAction {
   RECONCILIATION_RESOLVED
   MEMBER_ADDED
   MEMBER_ROLE_CHANGED
+  PAYMENT_POLICY_CHANGED
+  PAY_RUN_APPROVAL_RECORDED
+  BENEFICIARY_ADDED
+  BENEFICIARY_VERIFIED
 }
 
 model Organization {
-  id              String   @id @default(cuid())
-  name            String
-  receiverAddress String
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id                    String   @id @default(cuid())
+  name                  String
+  receiverAddress       String
+  approvalQuorum        Int      @default(1)
+  maxPayRunAmountAtomic BigInt?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
 
   counterparties   Counterparty[]
   wallets          Wallet[]
@@ -110,6 +116,7 @@ model Organization {
   reports          Report[]
   members          Member[]
   auditLogs        AuditLog[]
+  payRunApprovals  PayRunApproval[]
 }
 
 model Member {
@@ -124,6 +131,8 @@ model Member {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   auditLogs    AuditLog[]
+  payRunApprovals PayRunApproval[]
+  verifiedWallets Wallet[] @relation("VerifiedWallets")
 
   @@unique([id, organizationId], map: "Member_tenant_key")
   @@index([organizationId])
@@ -187,10 +196,13 @@ model Wallet {
   chainKey       BigInt
   address        String
   label          String?
+  verifiedAt     DateTime?
+  verifiedByMemberId String?
   createdAt      DateTime @default(now())
 
   organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   counterparty Counterparty? @relation(fields: [counterpartyId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "Wallet_counterparty_tenant_fkey")
+  verifiedBy   Member?       @relation("VerifiedWallets", fields: [verifiedByMemberId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "Wallet_verifier_tenant_fkey")
 
   @@unique([organizationId, chainKey, address])
   @@index([counterpartyId])
@@ -242,10 +254,26 @@ model PayRun {
   verificationJobs VerificationJob[]
   settlement       Settlement?
   exceptions       ReconciliationException[]
+  approvals        PayRunApproval[]
 
   @@unique([organizationId, idempotencyKey])
   @@unique([id, organizationId], map: "PayRun_tenant_key")
   @@index([organizationId, status])
+}
+
+model PayRunApproval {
+  id             String   @id @default(cuid())
+  organizationId String
+  payRunId       String
+  memberId       String
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  payRun       PayRun       @relation(fields: [payRunId, organizationId], references: [id, organizationId], onDelete: Cascade, map: "PayRunApproval_payrun_tenant_fkey")
+  member       Member       @relation(fields: [memberId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "PayRunApproval_member_tenant_fkey")
+
+  @@unique([payRunId, memberId])
+  @@index([organizationId, createdAt])
 }
 
 model PayItem {

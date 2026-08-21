@@ -9,6 +9,9 @@ export async function GET(request: Request) {
         id: membership.organization.id,
         name: membership.organization.name,
         receiverAddress: membership.organization.receiverAddress,
+        approvalQuorum: membership.organization.approvalQuorum,
+        maxPayRunAmountAtomic: membership.organization.maxPayRunAmountAtomic?.toString() ?? null,
+        sourceChainKey: process.env.SOURCE_CHAIN_KEY ?? null,
       },
       member: { id: membership.id, walletAddress: membership.walletAddress, role: membership.role },
     });

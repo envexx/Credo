@@ -4,7 +4,7 @@ import { getAddress, keccak256, stringToHex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { issueChallenge } from "../auth/challenge";
 import type { SessionPayload } from "../auth/session";
-import { addMember, changeMemberRole, changeReceiverWallet, ensureOrganizationForWallet } from "./service";
+import { addMember, changeMemberRole, changeReceiverWallet, ensureOrganizationForWallet, updatePaymentPolicy } from "./service";
 
 const TEST_DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? "postgresql://postgres@127.0.0.1:5433/proofpay_test?schema=public";
@@ -378,5 +378,18 @@ describe("workspace member control", () => {
 
     await expect(changeMemberRole(db, membership.id, membership.organizationId, other.id, "VIEWER")).rejects.toThrow("Member not found");
     await expect(addMember(db, membership.id, membership.organizationId, otherOwner.address, "VIEWER")).rejects.toThrow("Member already belongs to a workspace");
+  });
+
+  it("enforces an auditable payment policy backed by available approvers", async () => {
+    const membership = await ensureOrganizationForWallet(db, owner.address);
+    await expect(updatePaymentPolicy(db, membership.id, membership.organizationId, 2, 1_000n)).rejects.toThrow("requires more approvers");
+    const approver = privateKeyToAccount(keccak256(stringToHex("ProofPay policy approver")));
+    const added = await addMember(db, membership.id, membership.organizationId, approver.address, "APPROVER");
+
+    const organization = await updatePaymentPolicy(db, membership.id, membership.organizationId, 2, 1_000n);
+
+    expect(organization).toMatchObject({ approvalQuorum: 2, maxPayRunAmountAtomic: 1_000n });
+    await expect(changeMemberRole(db, membership.id, membership.organizationId, added.id, "VIEWER")).rejects.toThrow("requires more approvers");
+    expect(await db.auditLog.count({ where: { action: "PAYMENT_POLICY_CHANGED" } })).toBe(1);
   });
 });

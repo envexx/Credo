@@ -71,23 +71,35 @@ export async function createPayRun(db: PrismaClient, raw: CreatePayRunCommand, i
   }
 }
 
-export async function approvePayRun(db: PrismaClient, relayer: PayRunRelayer, organizationId: string, payRunId: string, membership: { role: unknown }) {
+export async function approvePayRun(db: PrismaClient, relayer: PayRunRelayer, organizationId: string, payRunId: string, sourceChainKey: bigint, membership: { id: string; role: unknown }) {
   requireCapability(membership, "APPROVE_PAYMENTS");
-  const payRun = await db.$transaction(async (tx) => {
+  const decision = await db.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${payRunId}, 0))`;
-    const current = await tx.payRun.findFirst({ where: { id: payRunId, organizationId }, include: { items: { orderBy: { position: "asc" } } } });
+    const actor = requireCapability(await tx.member.findFirst({ where: { id: membership.id, organizationId } }), "APPROVE_PAYMENTS");
+    const current = await tx.payRun.findFirst({ where: { id: payRunId, organizationId }, include: { items: { orderBy: { position: "asc" } }, approvals: true } });
     if (!current) throw new Error("Pay run not found");
-    if (current.status === "APPROVED") return current;
+    const policy = await tx.organization.findUniqueOrThrow({ where: { id: organizationId }, select: { approvalQuorum: true, maxPayRunAmountAtomic: true } });
+    if (current.status === "APPROVED") return { payRun: current, ready: false };
     if (current.status !== "DRAFT") throw new Error("Pay run cannot be approved");
     if (!current.onchainId || !current.commitment || !current.items.length || current.expiresAt <= new Date()) throw new Error("Invalid pay run");
-    if (current.registrationTxHash) return current;
+    if (policy.maxPayRunAmountAtomic !== null && current.totalAmountAtomic > policy.maxPayRunAmountAtomic) throw new Error("Pay run exceeds spending limit");
+    const recipients = [...new Set(current.items.map(({ receiver }) => receiver))];
+    if (await tx.wallet.count({ where: { organizationId, chainKey: sourceChainKey, address: { in: recipients }, verifiedAt: { not: null } } }) !== recipients.length) throw new Error("Pay run contains unverified beneficiaries");
+    if (!current.approvals.some(({ memberId }) => memberId === actor.id)) {
+      await tx.payRunApproval.create({ data: { organizationId, payRunId, memberId: actor.id } });
+      await tx.auditLog.create({ data: { organizationId, actorMemberId: actor.id, action: "PAY_RUN_APPROVAL_RECORDED", nextValue: payRunId } });
+      current.approvals.push({ id: "pending", organizationId, payRunId, memberId: actor.id, createdAt: new Date() });
+    }
+    if (current.approvals.length < policy.approvalQuorum || current.registrationTxHash) return { payRun: current, ready: false };
     const registrationTxHash = await relayer.registerPayRun(current);
-    return tx.payRun.update({ where: { id: current.id }, data: { registrationTxHash: registrationTxHash.toLowerCase() }, include: { items: { orderBy: { position: "asc" } } } });
+    const payRun = await tx.payRun.update({ where: { id: current.id }, data: { registrationTxHash: registrationTxHash.toLowerCase() }, include: { items: { orderBy: { position: "asc" } }, approvals: true } });
+    return { payRun, ready: true };
   });
-  if (payRun.status === "APPROVED") return payRun;
+  const payRun = decision.payRun;
+  if (payRun.status === "APPROVED" || !decision.ready) return payRun;
   if (await relayer.waitForReceipt(payRun.registrationTxHash as Hex) !== "success") throw new Error("Pay run registration reverted");
   await db.payRun.updateMany({ where: { id: payRun.id, organizationId, status: "DRAFT", registrationTxHash: payRun.registrationTxHash }, data: { status: "APPROVED" } });
-  return db.payRun.findUniqueOrThrow({ where: { id: payRun.id }, include: { items: { orderBy: { position: "asc" } } } });
+  return db.payRun.findUniqueOrThrow({ where: { id: payRun.id }, include: { items: { orderBy: { position: "asc" } }, approvals: true } });
 }
 
 export const batchPayAbi = [{ type: "function", name: "pay", stateMutability: "nonpayable", inputs: [{ name: "payRunId", type: "bytes32" }, { name: "token", type: "address" }, { name: "recipients", type: "address[]" }, { name: "amounts", type: "uint256[]" }], outputs: [] }] as const;
