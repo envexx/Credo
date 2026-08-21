@@ -1,6 +1,6 @@
 import { createPublicClient, createWalletClient, defineChain, http, keccak256, parseAbi, toHex, type Address, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { AttestcoinClient, ProofNotReadyError } from "../packages/attestcoin/dist/client.js";
+import { AttestcoinClient, ProofNotReadyError } from "../packages/attestcoin/src/client.ts";
 import type { ProofBundle } from "../packages/attestcoin/src/types.ts";
 import { captureEvidence } from "./capture-evidence.ts";
 import { addressPattern, checked, readJson, required } from "./release-lib.ts";

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { AttestcoinClient } from "../src/client";
+import { AttestcoinClient, ProofNotReadyError } from "../src/client";
 
 const txHash = `0x${"11".repeat(32)}` as const;
 
@@ -61,5 +61,11 @@ describe("AttestcoinClient", () => {
     const client = new AttestcoinClient("https://proof.invalid", fetcher);
 
     await expect(client.getProof({ chainKey: 1n, txHash })).rejects.toThrow("Invalid Attestcoin proof response");
+  });
+
+  it("retries an unattested block response", async () => {
+    const client = new AttestcoinClient("https://proof.invalid", vi.fn().mockResolvedValue(new Response(null, { status: 422 })));
+
+    await expect(client.getProof({ chainKey: 1n, txHash })).rejects.toBeInstanceOf(ProofNotReadyError);
   });
 });

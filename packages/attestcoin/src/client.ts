@@ -61,14 +61,17 @@ function parseProof(value: unknown, requestedChainKey: bigint): ProofBundle | nu
 }
 
 export class AttestcoinClient {
-  constructor(
-    private readonly proofApiBaseUrl: string,
-    private readonly fetcher: Fetcher = fetch,
-  ) {}
+  private readonly proofApiBaseUrl: string;
+  private readonly fetcher: Fetcher;
+
+  constructor(proofApiBaseUrl: string, fetcher: Fetcher = fetch) {
+    this.proofApiBaseUrl = proofApiBaseUrl;
+    this.fetcher = fetcher;
+  }
 
   async getProof({ chainKey, txHash }: ProofRequest): Promise<ProofBundle> {
     const response = await this.fetcher(`${this.proofApiBaseUrl}/api/v1/proof-by-tx/${chainKey}/${txHash}`);
-    if ([404, 409, 425].includes(response.status)) throw new ProofNotReadyError("Attestcoin proof is not ready");
+    if ([404, 409, 422, 425].includes(response.status)) throw new ProofNotReadyError("Attestcoin proof is not ready");
     if (!response.ok) {
       throw new Error(`Attestcoin proof request failed: HTTP ${response.status}`);
     }

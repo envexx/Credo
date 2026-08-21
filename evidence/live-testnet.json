@@ -1,7 +1,20 @@
 {
-  "status": "not-run",
-  "reason": "No live transaction hashes or funded test wallets were supplied.",
-  "invoice": null,
-  "payroll": null,
-  "rejection": null
+  "status": "complete",
+  "capturedAt": "2026-08-21T04:34:48.900Z",
+  "invoice": {
+    "status": "SETTLED",
+    "sourceTxHash": "0x232c0029c9fe8c9d6abece160c0ae024dc3290a9c47ff84dac4e37bbba4cf11c",
+    "creditcoinTxHash": "0x88cb6e21169f1b80f043f66fbeff36c13ccdd2f95aaf34243295e7a08b4cd59f"
+  },
+  "payroll": {
+    "status": "SETTLED",
+    "sourceTxHash": "0xab7d15355d60880211b572ff6cf1da49659eb9f04849072dded18edcf986e8af",
+    "creditcoinTxHash": "0xadeaefe997d3c215e9bfcf661455906cb1ae120ef6988837ed0ede235fe7fb67"
+  },
+  "rejection": {
+    "status": "REJECTED",
+    "code": "UNDERPAID",
+    "sourceTxHash": "0x1004a0932639f777c90deb1a437dd8036277f0e9915c4a03deaac535806f5924",
+    "creditcoinTxHash": "0x6aa3ae0746fba7265668857bea0aa61be7677e3d9095a6c92115a6e392396650"
+  }
 }

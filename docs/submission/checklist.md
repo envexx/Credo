@@ -7,7 +7,7 @@
 - [x] Sepolia deployer funded and `SOURCE_*` values supplied
 - [x] Creditcoin deployer funded and `CREDITCOIN_*` addresses supplied
 - [x] Attestcoin endpoint and native verifier confirmed for target testnet
-- [ ] Invoice, payroll, and negative-path transactions mined
+- [x] Invoice, payroll, and negative-path transactions mined
 - [x] `deployments/testnet.json` changed to `complete` by deployment scripts
-- [ ] `evidence/live-testnet.json` changed from `not-run` by rehearsal scripts
+- [x] `evidence/live-testnet.json` changed from `not-run` by rehearsal scripts
 - [ ] Explorer links and five-minute demo rerun from a clean checkout
