@@ -7,11 +7,11 @@
     "build": "pnpm -r build",
     "test": "pnpm -r --workspace-concurrency=1 test",
     "typecheck": "pnpm -r typecheck",
-    "deploy:source": "node --experimental-strip-types scripts/deploy-source.ts",
-    "deploy:creditcoin": "node --experimental-strip-types scripts/deploy-creditcoin.ts",
-    "seed:demo": "node --experimental-strip-types scripts/seed-demo.ts",
-    "rehearse:live": "node --experimental-strip-types scripts/live-rehearsal.ts",
-    "evidence:capture": "node --experimental-strip-types scripts/capture-evidence.ts"
+    "deploy:source": "node --env-file-if-exists=.env --experimental-strip-types scripts/deploy-source.ts",
+    "deploy:creditcoin": "node --env-file-if-exists=.env --experimental-strip-types scripts/deploy-creditcoin.ts",
+    "seed:demo": "node --env-file-if-exists=.env --experimental-strip-types scripts/seed-demo.ts",
+    "rehearse:live": "node --env-file-if-exists=.env --experimental-strip-types scripts/live-rehearsal.ts",
+    "evidence:capture": "node --env-file-if-exists=.env --experimental-strip-types scripts/capture-evidence.ts"
   },
   "devDependencies": {
     "@gluwa/usc-contracts": "0.1.2"
