@@ -36,6 +36,13 @@ export function requiredUint(body: Record<string, unknown>, key: string) {
   return BigInt(value);
 }
 
+export function requiredSourceToken(body: Record<string, unknown>) {
+  const token = requiredString(body, "token");
+  const supported = process.env.SOURCE_USDC_ADDRESS;
+  if (!supported || token.toLowerCase() !== supported.toLowerCase()) throw new HttpError(400, "Unsupported token");
+  return token;
+}
+
 export function errorResponse(error: unknown) {
   if (error instanceof HttpError) return json({ error: error.message }, error.status);
   const message = error instanceof Error ? error.message : "";

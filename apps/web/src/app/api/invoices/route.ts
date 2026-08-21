@@ -1,7 +1,7 @@
 import { requireRole } from "../../../lib/auth/authorize";
 import { requireRequestMembership } from "../../../lib/auth/request";
 import { db } from "../../../lib/db";
-import { errorResponse, json, readJsonObject, requiredString, requiredUint } from "../../../lib/http";
+import { errorResponse, json, readJsonObject, requiredSourceToken, requiredString, requiredUint } from "../../../lib/http";
 import { createInvoice } from "../../../lib/invoices/service";
 
 const view = <T extends { amountAtomic: bigint }>(invoice: T) => ({ ...invoice, amountAtomic: invoice.amountAtomic.toString() });
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     const invoice = await createInvoice(db, {
       organizationId: membership.organizationId,
       counterpartyId: typeof body.counterpartyId === "string" ? body.counterpartyId : null,
-      token: requiredString(body, "token"),
+      token: requiredSourceToken(body),
       receiver: requiredString(body, "receiver"),
       amountAtomic: requiredUint(body, "amountAtomic"),
       expiresAt: new Date(requiredString(body, "expiresAt")),
