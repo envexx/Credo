@@ -27,8 +27,11 @@ export function readJson(path: string) {
   return JSON.parse(readFileSync(path, "utf8"));
 }
 
-export function forgeCreate(contract: string, rpcUrl: string, privateKey: string, constructorArgs: string[]) {
-  const result = spawnSync("forge", ["create", "--root", "contracts", contract, "--broadcast", "--json", "--constructor-args", ...constructorArgs], { encoding: "utf8", env: { ...process.env, ETH_RPC_URL: rpcUrl, ETH_PRIVATE_KEY: privateKey } });
+export function forgeCreate(contract: string, rpcUrl: string, privateKey: string, constructorArgs: string[] = [], libraries: string[] = []) {
+  const args = ["create", "--root", "contracts", contract, "--rpc-url", rpcUrl, "--private-key", privateKey, "--broadcast", "--json"];
+  if (libraries.length) args.push("--libraries", ...libraries);
+  if (constructorArgs.length) args.push("--constructor-args", ...constructorArgs);
+  const result = spawnSync("forge", args, { encoding: "utf8" });
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(result.stderr.trim() || "forge create failed");
   const output = JSON.parse(result.stdout);

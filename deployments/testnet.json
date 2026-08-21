@@ -1,16 +1,19 @@
 {
-  "status": "not-run",
-  "reason": "Required deployer keys, funded wallets, and testnet addresses are not present.",
+  "status": "complete",
   "source": {
-    "status": "not-run",
+    "status": "complete",
     "network": "ethereum-sepolia",
-    "address": null,
-    "txHash": null
+    "address": "0x5c042c3d0b69ab95d7427175117c75218c6efd6b",
+    "txHash": "0xbb983458d8f04e91b780a8ec5b698dc7e9f4881001912f4d665d838795f15c2c"
   },
   "creditcoin": {
-    "status": "not-run",
+    "status": "complete",
     "network": "creditcoin-cc3",
-    "address": null,
-    "txHash": null
+    "decoder": {
+      "address": "0x7e470ff3e74135ddaad0acc8ed2e2d2042236f26",
+      "txHash": "0x66baab728512e60e7d94085fd41613a813ef644756e6c9da64d0ae5a18811d6e"
+    },
+    "address": "0xff70c845295dbda896207a56e143c4677588b311",
+    "txHash": "0x5dfe8fc2ba27469a547097034a785979a0a8b3013784889aa27be519a36cbf58"
   }
 }

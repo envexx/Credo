@@ -4,9 +4,10 @@
 - [x] Health checks and worker container added
 - [x] Serial database CI, typecheck, build, and Forge gates configured
 - [x] Deployment and evidence scripts reject missing/malformed input
-- [ ] Sepolia deployer funded and `SOURCE_*` values supplied
-- [ ] Creditcoin deployer funded and `CREDITCOIN_*` addresses supplied
-- [ ] Attestcoin endpoint and native verifier confirmed for target testnet
+- [x] Sepolia deployer funded and `SOURCE_*` values supplied
+- [x] Creditcoin deployer funded and `CREDITCOIN_*` addresses supplied
+- [x] Attestcoin endpoint and native verifier confirmed for target testnet
 - [ ] Invoice, payroll, and negative-path transactions mined
-- [ ] `deployments/testnet.json` and `evidence/live-testnet.json` changed from `not-run` by scripts
+- [x] `deployments/testnet.json` changed to `complete` by deployment scripts
+- [ ] `evidence/live-testnet.json` changed from `not-run` by rehearsal scripts
 - [ ] Explorer links and five-minute demo rerun from a clean checkout

@@ -48,6 +48,11 @@ Database suites run serially because they share one test database.
 
 ## Testnet release
 
+Deployed contracts:
+
+- Ethereum Sepolia `BatchPay`: [`0x5c042c3d0b69ab95d7427175117c75218c6efd6b`](https://sepolia.etherscan.io/address/0x5c042c3d0b69ab95d7427175117c75218c6efd6b)
+- Creditcoin CC3 `ProofPaySettlement`: [`0xff70c845295dbda896207a56e143c4677588b311`](https://creditcoin-testnet.blockscout.com/address/0xff70c845295dbda896207a56e143c4677588b311)
+
 Fill the variables documented in `.env.example`, then run:
 
 ```sh
@@ -57,6 +62,6 @@ pnpm seed:demo
 pnpm rehearse:live
 ```
 
-Deployment scripts call `forge create`; rehearsal uses `viem` to fetch real receipts. Files under `deployments/` and `evidence/` remain `not-run` until valid addresses, funded deployers, and mined transaction hashes are supplied. No script invents evidence.
+Deployment scripts call `forge create`; rehearsal uses `viem` to fetch real receipts. Live workflow evidence remains `not-run` until mined invoice, payroll, and negative-path transaction hashes are supplied. No script invents evidence.
 
 See [architecture](docs/architecture.md), [Attestcoin integration](docs/attestcoin-integration.md), [threat model](docs/threat-model.md), [API](docs/api.md), and [demo script](docs/submission/demo-script.md).
