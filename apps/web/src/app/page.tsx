@@ -1,8 +1,10 @@
 import { Badge, ButtonLink, Card } from "@proofpay/ui";
+import deployment from "../../../../deployments/testnet.json";
+import evidence from "../../../../evidence/live-testnet.json";
 
-const SEPOLIA_CONTRACT = "0x5c042c3d0b69ab95d7427175117c75218c6efd6b";
-const CREDITCOIN_CONTRACT = "0xff70c845295dbda896207a56e143c4677588b311";
-const INVOICE_TX = "0x232c0029c9fe8c9d6abece160c0ae024dc3290a9c47ff84dac4e37bbba4cf11c";
+const SEPOLIA_CONTRACT = deployment.source.address;
+const CREDITCOIN_CONTRACT = deployment.creditcoin.address;
+const INVOICE_TX = evidence.invoice.sourceTxHash;
 const workflows = [
   ["01", "Invoice settlement", "Bind every invoice to its exact token, receiver, amount, and source-chain payment."],
   ["02", "Atomic payroll", "Execute one batch and preserve independently verifiable evidence for every recipient."],

@@ -1,25 +1,42 @@
-import { Badge, ButtonLink, Card, ProofTimeline, Table } from "@proofpay/ui";
+"use client";
 
-const activities = [
-  ["INV-LIVE-01", "Invoice", "20.00 USDC", "0x232c…f11c", "Settled"],
-  ["PAY-LIVE-01", "Payroll", "Batch", "0xab7d…e8af", "Settled"],
-  ["INV-NEG-01", "Invoice", "Underpaid", "0x1004…5924", "Rejected"],
-];
+import { Badge, ButtonLink, Card, Table } from "@proofpay/ui";
+import { useEffect, useState } from "react";
+
+type Obligation = { id: string; status: string; amountAtomic?: string; totalAmountAtomic?: string; createdAt: string };
+type Overview = { invoices: Obligation[]; payRuns: Obligation[]; exceptions: { id: string; code: string; resolvedAt?: string | null }[]; healthy: boolean };
+
+export function summarize(data: Overview) {
+  const obligations = [...data.invoices.map((item) => ({ ...item, kind: "Invoice" })), ...data.payRuns.map((item) => ({ ...item, kind: "Payroll" }))];
+  return { obligations, settled: obligations.filter((item) => item.status === "SETTLED").length, unresolved: data.exceptions.filter((item) => !item.resolvedAt).length };
+}
 
 export default function OverviewPage() {
-  return (
-    <main className="dashboard" id="main-content">
-      <header className="page-heading"><div><p className="eyebrow">PROTOCOL CONSOLE / OVERVIEW</p><h1>Settlement operations</h1><p>Observe every obligation from source payment to finalized accounting evidence.</p></div><ButtonLink href="/invoices/new">Create invoice <span aria-hidden="true">+</span></ButtonLink></header>
-      <div className="metric-grid">
-        <Card><div><small>LIVE WORKFLOWS</small><Badge tone="success">Verified</Badge></div><strong>2<span>/2</span></strong><p>Invoice and payroll settled end to end.</p></Card>
-        <Card><div><small>PROOF COVERAGE</small><span className="metric-spark" aria-hidden="true"><i /><i /><i /><i /></span></div><strong>100<span>%</span></strong><p>All rehearsed paths have public evidence.</p></Card>
-        <Card><div><small>CUSTODIAL EXPOSURE</small><Badge>Protocol</Badge></div><strong>$0</strong><p>ProofPay never takes custody of user funds.</p></Card>
-      </div>
-      <div className="dashboard-grid">
-        <Card className="proof-card"><div className="card-heading"><div><p className="eyebrow">LATEST SETTLEMENT</p><h2>Invoice · 20.00 USDC</h2></div><Badge tone="success">Finalized</Badge></div><ProofTimeline current={6} /><footer><span>Source <code>0x232c…f11c</code></span><span>Receipt <code>0x88cb…d59f</code></span></footer></Card>
-        <Card className="network-card"><div className="card-heading"><p className="eyebrow">NETWORK HEALTH</p><span className="live-dot" aria-hidden="true" /></div><div className="network-ring"><strong>2</strong><span>chains<br />online</span></div><dl><div><dt>Ethereum Sepolia</dt><dd>Source</dd></div><div><dt>Creditcoin CC3</dt><dd>Authority</dd></div><div><dt>Attestcoin</dt><dd>Proof layer</dd></div></dl></Card>
-      </div>
-      <Card className="activity-card"><div className="card-heading"><div><p className="eyebrow">TESTNET EVIDENCE</p><h2>Recent protocol activity</h2></div><a href="/ledger">Open ledger <span aria-hidden="true">↗</span></a></div><Table><thead><tr><th>Reference</th><th>Workflow</th><th>Value</th><th>Source tx</th><th>Status</th></tr></thead><tbody>{activities.map(([reference, workflow, value, tx, status]) => <tr key={reference}><td><strong>{reference}</strong></td><td>{workflow}</td><td>{value}</td><td><code>{tx}</code></td><td><Badge tone={status === "Settled" ? "success" : "danger"}>{status}</Badge></td></tr>)}</tbody></Table></Card>
-    </main>
-  );
+  const [data, setData] = useState<Overview>();
+  const [error, setError] = useState("");
+  useEffect(() => {
+    Promise.all([fetch("/api/invoices"), fetch("/api/payruns"), fetch("/api/reconciliation"), fetch("/api/health")])
+      .then(async ([invoices, payRuns, exceptions, health]) => {
+        if ([invoices, payRuns, exceptions].some((response) => !response.ok)) throw new Error("Connect wallet to load workspace activity.");
+        setData({ invoices: (await invoices.json()).invoices, payRuns: (await payRuns.json()).payRuns, exceptions: (await exceptions.json()).exceptions, healthy: health.ok });
+      })
+      .catch((reason) => setError(reason.message));
+  }, []);
+  const summary = data && summarize(data);
+  const recent = summary?.obligations.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 5) ?? [];
+
+  return <main className="dashboard" id="main-content">
+    <header className="page-heading"><div><p className="eyebrow">PROTOCOL CONSOLE / OVERVIEW</p><h1>Settlement operations</h1><p>Live workspace data from obligations, settlement state, and reconciliation.</p></div><ButtonLink href="/invoices/new">Create invoice <span aria-hidden="true">+</span></ButtonLink></header>
+    {error && <p role="alert">{error}</p>}
+    <div className="metric-grid">
+      <Card><div><small>OBLIGATIONS</small><Badge>Workspace</Badge></div><strong>{summary?.obligations.length ?? "—"}</strong><p>Invoices and payroll batches created by this organization.</p></Card>
+      <Card><div><small>FINALIZED</small><Badge tone="success">Onchain</Badge></div><strong>{summary?.settled ?? "—"}</strong><p>Obligations with finalized settlement and accounting evidence.</p></Card>
+      <Card><div><small>OPEN EXCEPTIONS</small><Badge tone={summary?.unresolved ? "danger" : "success"}>Reconciliation</Badge></div><strong>{summary?.unresolved ?? "—"}</strong><p>Items requiring operational review.</p></Card>
+    </div>
+    <div className="dashboard-grid">
+      <Card className="proof-card"><div className="card-heading"><div><p className="eyebrow">SETTLEMENT COVERAGE</p><h2>{summary?.settled ?? 0} of {summary?.obligations.length ?? 0} finalized</h2></div><Badge tone={summary?.settled ? "success" : "neutral"}>{summary?.settled ? "Active" : "Waiting"}</Badge></div><p>No demo totals: this view is calculated from the connected organization.</p></Card>
+      <Card className="network-card"><div className="card-heading"><p className="eyebrow">SERVICE HEALTH</p><span className="live-dot" aria-hidden="true" /></div><div className="network-ring"><strong>{data?.healthy ? "OK" : "—"}</strong><span>database<br />and API</span></div><dl><div><dt>Ethereum Sepolia</dt><dd>Source</dd></div><div><dt>Creditcoin CC3</dt><dd>Authority</dd></div><div><dt>Attestcoin</dt><dd>Proof layer</dd></div></dl></Card>
+    </div>
+    <Card className="activity-card"><div className="card-heading"><div><p className="eyebrow">WORKSPACE ACTIVITY</p><h2>Recent obligations</h2></div><a href="/ledger">Open ledger <span aria-hidden="true">↗</span></a></div><Table><thead><tr><th>Reference</th><th>Workflow</th><th>Atomic amount</th><th>Created</th><th>Status</th></tr></thead><tbody>{recent.map((item) => <tr key={item.id}><td><strong>{item.id.slice(0, 12)}</strong></td><td>{item.kind}</td><td>{item.amountAtomic ?? item.totalAmountAtomic}</td><td>{new Date(item.createdAt).toLocaleDateString()}</td><td><Badge tone={item.status === "SETTLED" ? "success" : "neutral"}>{item.status}</Badge></td></tr>)}</tbody></Table>{data && recent.length === 0 && <p className="muted">No obligations yet. Create the first invoice or payroll batch.</p>}</Card>
+  </main>;
 }
