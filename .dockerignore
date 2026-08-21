@@ -1,9 +1,11 @@
-.git
 .env
-node_modules
-**/node_modules
+.git
+.github
+.next
 **/.next
 **/dist
+node_modules
+**/node_modules
+.worktrees
 cache
 out
-*.tsbuildinfo

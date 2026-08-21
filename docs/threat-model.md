@@ -11,4 +11,4 @@
 | Key disclosure | Secrets only through environment; health and evidence omit them |
 | Extension overreach | Only `activeTab`, `contextMenus`, `sidePanel`, and `storage` permissions |
 
-Owner, registrar, and relayer keys remain operational trust points. Compromise can pause/register/submit but cannot forge a valid source proof or redirect an already registered obligation. Alpha has no custody, upgrade proxy, fiat, KYC, or autonomous financial decisions.
+Owner, registrar, and relayer keys remain operational trust points. Compromise can pause/register/submit but cannot forge a valid source proof or redirect an already registered obligation. Beta has no custody, upgrade proxy, fiat, KYC, or autonomous financial decisions.

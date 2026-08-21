@@ -1,4 +1,4 @@
-# ProofPay Alpha
+# ProofPay Beta
 
 Non-custodial payment operations for invoices and payroll. Payments happen on Ethereum Sepolia; Attestcoin proofs are verified by `ProofPaySettlement` on Creditcoin; PostgreSQL stores the operational read model and balanced ledger.
 
@@ -29,6 +29,15 @@ APP_BASE_URL=http://127.0.0.1:3000 pnpm --filter @proofpay/extension build
 ```
 
 Health checks: `GET /api/health` and `node apps/worker/dist/health.js`. Neither returns secrets.
+
+Build the production web image with the public Sepolia token address, then provide the remaining variables only at runtime:
+
+```sh
+docker build --build-arg SOURCE_USDC_ADDRESS=0x... -f Dockerfile.web -t proofpay-web:beta .
+docker run --env-file .env -p 3000:3000 proofpay-web:beta
+```
+
+CI runs application tests, type checks, production builds, and Foundry contract tests on every push and pull request.
 
 ## Verify
 

@@ -61,7 +61,7 @@ export default function Home() {
         <div className="security-list"><div><span>01</span><p><strong>Non-custodial by design</strong>Funds move from the payer wallet directly to intended recipients.</p></div><div><span>02</span><p><strong>Deterministic semantics</strong>Token, receiver, amount, expiry, and replay identity are checked onchain.</p></div><div><span>03</span><p><strong>Events over promises</strong>Only finalized Creditcoin events can authorize settlement and ledger posting.</p></div></div>
       </section>
 
-      <section className="final-cta"><Badge>PUBLIC TESTNET ALPHA</Badge><h2>Make every payment<br />accountable by default.</h2><p>Run the working product, inspect the evidence, and follow each payment from intent to final receipt.</p><div className="actions"><ButtonLink href="/overview">Launch ProofPay</ButtonLink><a href="#proof" className="text-link">Review architecture <span aria-hidden="true">↗</span></a></div></section>
+      <section className="final-cta"><Badge>PUBLIC TESTNET BETA</Badge><h2>Make every payment<br />accountable by default.</h2><p>Run the working product, inspect the evidence, and follow each payment from intent to final receipt.</p><div className="actions"><ButtonLink href="/overview">Launch ProofPay</ButtonLink><a href="#proof" className="text-link">Review architecture <span aria-hidden="true">↗</span></a></div></section>
       <footer className="footer"><a className="brand" href="#top"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span><span>ProofPay<small>SETTLEMENT OS</small></span></a><p>Verifiable payment operations for the real world.</p><div><span>Ethereum Sepolia</span><span>Creditcoin CC3</span><small>© 2026</small></div></footer>
     </main>
   );

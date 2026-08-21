@@ -2,21 +2,25 @@ import { db } from "../../../lib/db";
 
 type HealthDb = {
   $queryRawUnsafe(query: string): Promise<unknown>;
-  verificationJob: { findFirst(args: object): Promise<{ updatedAt: Date } | null> };
+  verificationJob: { count(args: object): Promise<number>; findFirst(args: object): Promise<{ updatedAt: Date } | null> };
+  settlement: { findFirst(args: object): Promise<{ finalizedAt: Date } | null> };
 };
 
 export async function health(database: HealthDb) {
   await database.$queryRawUnsafe("SELECT 1");
-  const last = await database.verificationJob.findFirst({
-    where: { creditcoinTxHash: { not: null } },
-    orderBy: { updatedAt: "desc" },
-    select: { updatedAt: true },
-  });
+  const [activeVerificationJobs, terminalFailures, last, settlement] = await Promise.all([
+    database.verificationJob.count({ where: { status: { in: ["QUEUED", "WAITING_ATTESTATION", "PROOF_READY", "SUBMITTED_TO_CREDITCOIN", "RETRYABLE_FAILED"] } } }),
+    database.verificationJob.count({ where: { status: "TERMINAL_FAILED" } }),
+    database.verificationJob.findFirst({ where: { creditcoinTxHash: { not: null } }, orderBy: { updatedAt: "desc" }, select: { updatedAt: true } }),
+    database.settlement.findFirst({ orderBy: { finalizedAt: "desc" }, select: { finalizedAt: true } }),
+  ]);
   return {
     status: "ok",
     database: "ok",
-    lastIndexedCreditcoinBlock: null,
+    activeVerificationJobs,
+    terminalFailures,
     lastSuccessfulProofSubmissionAt: last?.updatedAt.toISOString() ?? null,
+    lastFinalizedSettlementAt: settlement?.finalizedAt.toISOString() ?? null,
   } as const;
 }
 

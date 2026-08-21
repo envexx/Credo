@@ -15,7 +15,7 @@ describe("auth persistence constraints", () => {
   beforeEach(cleanDatabase);
   afterAll(() => db.$disconnect());
 
-  it("allows only one Alpha membership in a concurrent checksum/lowercase wallet race", async () => {
+  it("allows only one membership in a concurrent checksum/lowercase wallet race", async () => {
     const [first, second] = await Promise.all([
       db.organization.create({
         data: { name: "First", receiverAddress: "0x0000000000000000000000000000000000000001" },
