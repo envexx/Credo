@@ -4,7 +4,7 @@ import { Badge, ButtonLink, Card, Table } from "@proofpay/ui";
 import { useEffect, useState } from "react";
 
 type Obligation = { id: string; status: string; amountAtomic?: string; totalAmountAtomic?: string; createdAt: string };
-type Overview = { invoices: Obligation[]; payRuns: Obligation[]; exceptions: { id: string; code: string; resolvedAt?: string | null }[]; healthy: boolean };
+type Overview = { invoices: Obligation[]; payRuns: Obligation[]; exceptions: { id: string; code: string; resolvedAt?: string | null }[]; healthy: boolean; worker: string; stalledJobs: number };
 
 export function summarize(data: Overview) {
   const obligations = [...data.invoices.map((item) => ({ ...item, kind: "Invoice" })), ...data.payRuns.map((item) => ({ ...item, kind: "Payroll" }))];
@@ -18,7 +18,8 @@ export default function OverviewPage() {
     Promise.all([fetch("/api/invoices"), fetch("/api/payruns"), fetch("/api/reconciliation"), fetch("/api/health")])
       .then(async ([invoices, payRuns, exceptions, health]) => {
         if ([invoices, payRuns, exceptions].some((response) => !response.ok)) throw new Error("Connect wallet to load workspace activity.");
-        setData({ invoices: (await invoices.json()).invoices, payRuns: (await payRuns.json()).payRuns, exceptions: (await exceptions.json()).exceptions, healthy: health.ok });
+        const healthBody = await health.json();
+        setData({ invoices: (await invoices.json()).invoices, payRuns: (await payRuns.json()).payRuns, exceptions: (await exceptions.json()).exceptions, healthy: health.ok && healthBody.status === "ok", worker: healthBody.worker ?? "missing", stalledJobs: healthBody.stalledVerificationJobs ?? 0 });
       })
       .catch((reason) => setError(reason.message));
   }, []);
@@ -35,7 +36,7 @@ export default function OverviewPage() {
     </div>
     <div className="dashboard-grid">
       <Card className="proof-card"><div className="card-heading"><div><p className="eyebrow">SETTLEMENT COVERAGE</p><h2>{summary?.settled ?? 0} of {summary?.obligations.length ?? 0} finalized</h2></div><Badge tone={summary?.settled ? "success" : "neutral"}>{summary?.settled ? "Active" : "Waiting"}</Badge></div><p>No demo totals: this view is calculated from the connected organization.</p></Card>
-      <Card className="network-card"><div className="card-heading"><p className="eyebrow">SERVICE HEALTH</p><span className="live-dot" aria-hidden="true" /></div><div className="network-ring"><strong>{data?.healthy ? "OK" : "—"}</strong><span>database<br />and API</span></div><dl><div><dt>Ethereum Sepolia</dt><dd>Source</dd></div><div><dt>Creditcoin CC3</dt><dd>Authority</dd></div><div><dt>Attestcoin</dt><dd>Proof layer</dd></div></dl></Card>
+      <Card className="network-card"><div className="card-heading"><p className="eyebrow">SERVICE HEALTH</p><span className="live-dot" aria-hidden="true" /></div><div className="network-ring"><strong>{data?.healthy ? "OK" : "—"}</strong><span>API +<br />worker</span></div><dl><div><dt>Settlement worker</dt><dd>{data?.worker ?? "checking"}</dd></div><div><dt>Stalled jobs</dt><dd>{data?.stalledJobs ?? "—"}</dd></div><div><dt>Database</dt><dd>{data ? "connected" : "checking"}</dd></div></dl></Card>
     </div>
     <Card className="activity-card"><div className="card-heading"><div><p className="eyebrow">WORKSPACE ACTIVITY</p><h2>Recent obligations</h2></div><a href="/ledger">Open ledger <span aria-hidden="true">↗</span></a></div><Table><thead><tr><th>Reference</th><th>Workflow</th><th>Atomic amount</th><th>Created</th><th>Status</th></tr></thead><tbody>{recent.map((item) => <tr key={item.id}><td><strong>{item.id.slice(0, 12)}</strong></td><td>{item.kind}</td><td>{item.amountAtomic ?? item.totalAmountAtomic}</td><td>{new Date(item.createdAt).toLocaleDateString()}</td><td><Badge tone={item.status === "SETTLED" ? "success" : "neutral"}>{item.status}</Badge></td></tr>)}</tbody></Table>{data && recent.length === 0 && <p className="muted">No obligations yet. Create the first invoice or payroll batch.</p>}</Card>
   </main>;

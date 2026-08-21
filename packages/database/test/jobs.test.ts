@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { PrismaClient } from "../src/client";
-import { leaseNextJob } from "../src/jobs";
+import { heartbeatWorker, leaseNextJob } from "../src/jobs";
 
 const TEST_DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? "postgresql://postgres@127.0.0.1:5433/proofpay_test?schema=public";
@@ -102,5 +102,12 @@ describe("leaseNextJob", () => {
     const submitted = await db.verificationJob.create({ data: { organizationId: organization.id, invoiceId: invoice.id, status: "SUBMITTED_TO_CREDITCOIN", sourceChainKey: 1n, sourceTxHash: "0xsubmitted", creditcoinTxHash: "0xcreditcoin", idempotencyKey: "confirmation", attempts: 3, availableAt: new Date("2000-01-01") } });
     const leased = await leaseNextJob(db, "worker", new Date());
     expect(leased).toMatchObject({ id: submitted.id, status: "SUBMITTED_TO_CREDITCOIN", attempts: 3, leasedBy: "worker" });
+  });
+
+  it("persists worker heartbeat without creating duplicate worker rows", async () => {
+    await heartbeatWorker(db, "worker-restart", new Date("2026-08-21T01:00:00Z"));
+    const heartbeat = await heartbeatWorker(db, "worker-restart", new Date("2026-08-21T01:00:15Z"));
+    expect(heartbeat.heartbeatAt).toEqual(new Date("2026-08-21T01:00:15Z"));
+    expect(await db.workerHeartbeat.count({ where: { workerId: "worker-restart" } })).toBe(1);
   });
 });

@@ -33,13 +33,13 @@ Delivered:
 Target: 22 August–4 September 2026  
 Owner: Engineering
 
-Status: **In progress** — managed PostgreSQL, migration deployment, health `200`, security headers, auth throttling, session revocation, and CI security scans are complete. Public hosting, monitoring, backup drill, and failure exercises remain.
+Status: **In progress** — managed PostgreSQL, migration deployment, heartbeat/backlog health, restart-safe leases, security headers, auth throttling, session revocation, and CI security scans are complete. Public hosting, external alert delivery, backup drill, and hosted failure exercises remain.
 
 Work:
 
 - Restore healthy PostgreSQL runtime and validate the web/worker Docker images.
 - Deploy web, worker, and managed PostgreSQL to a public staging environment.
-- Add error tracking, uptime checks, worker backlog alerts, and RPC failure alerts.
+- Connect the existing health `503`, worker heartbeat, and stalled-job metrics to hosted uptime/error alert delivery.
 - Add automated database backups and complete one restore drill.
 - Exercise worker restart, duplicate delivery, delayed confirmations, and RPC outage recovery.
 - Record a remote green CI run and clean-checkout deployment.

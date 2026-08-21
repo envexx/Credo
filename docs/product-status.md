@@ -22,13 +22,13 @@ The next milestone is a production candidate with reliable infrastructure, secur
 | Browser companion | Beta complete | Reads explorer transactions and hands payment evidence to the authenticated web app |
 | Smart contracts | Deployed on testnet | `BatchPay` on Sepolia and `ProofPaySettlement` on Creditcoin CC3 |
 | Live evidence | Complete | Real invoice, payroll, and underpayment transaction hashes in `evidence/live-testnet.json` |
-| Automated verification | Complete locally | 137 tests, typecheck, production build, and dependency audit passed |
+| Automated verification | Complete locally | 148 tests, typecheck, production build, and dependency audit passed |
 | CI | Configured | Application and Foundry jobs exist; remote green run still needs to be recorded |
 | Deployment packaging | Partial | Web and worker Dockerfiles exist; registry interruption prevented final web-image validation |
-| Runtime health | Staging database ready | Managed PostgreSQL has all 15 migrations and `/api/health` returns `200` |
+| Runtime health | Staging database ready | Managed PostgreSQL has all 21 migrations; health reports worker heartbeat and stalled jobs |
 | Security baseline | Complete in app | Origin enforcement, auth rate limit, security headers, session revocation, dependency audit, secret scan, and Dependabot |
 | Security audit | Not started | Internal threat model exists; no independent contract/application audit |
-| Production operations | Not started | No hosted staging, backup drill, incident runbook, or alert delivery |
+| Production operations | In progress | Restart-safe leases, worker heartbeat, backlog detection, and optional health `503` exist; hosted alert delivery, backup drill, and incident runbook remain |
 | Customer validation | Not started | No documented design partner, production pilot, or willingness-to-pay evidence |
 | Compliance | Not started | Non-custodial scope is defined; jurisdiction, KYB/KYC, privacy, and legal review remain open |
 

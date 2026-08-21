@@ -2,6 +2,14 @@ import { Prisma, type PrismaClient, type VerificationJob } from "@prisma/client"
 
 const LEASE_DURATION_MS = 30_000;
 
+export async function heartbeatWorker(db: PrismaClient, workerId: string, now = new Date()) {
+  if (!workerId || Number.isNaN(now.getTime())) throw new Error("Invalid worker heartbeat");
+  return db.$transaction(async (tx) => {
+    await tx.workerHeartbeat.deleteMany({ where: { heartbeatAt: { lt: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1_000) } } });
+    return tx.workerHeartbeat.upsert({ where: { workerId }, update: { heartbeatAt: now }, create: { workerId, heartbeatAt: now } });
+  });
+}
+
 export async function leaseNextJob(db: PrismaClient, workerId: string, now: Date): Promise<VerificationJob | null> {
   if (!workerId) throw new Error("Worker id is required");
   if (Number.isNaN(now.getTime())) throw new Error("Lease time must be valid");

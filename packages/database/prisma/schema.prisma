@@ -454,6 +454,15 @@ model AccountingPeriod {
   @@index([organizationId, periodStart, periodEnd])
 }
 
+model WorkerHeartbeat {
+  workerId    String   @id
+  startedAt   DateTime @default(now())
+  heartbeatAt DateTime
+  updatedAt   DateTime @updatedAt
+
+  @@index([heartbeatAt])
+}
+
 model Report {
   id             String   @id @default(cuid())
   organizationId String

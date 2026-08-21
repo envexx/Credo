@@ -8,4 +8,4 @@
 
 Components are a Next.js web/API app, Manifest V3 companion, TypeScript worker, PostgreSQL, Attestcoin boundary package, and two non-upgradeable Solidity contracts. Creditcoin events—not API responses—are settlement authority.
 
-Submitted verification jobs are the recovery cursor for known obligations; settlement events remain authoritative and are applied idempotently after the configured Creditcoin confirmations. A chain-wide discovery cursor is deferred until ProofPay indexes obligations created outside its own API. Web and worker health report active jobs, terminal failures, recent proof submission, and finalized settlement timestamps.
+Submitted verification jobs are the recovery cursor for known obligations; expired PostgreSQL leases are reclaimed after worker restarts, while settlement events remain authoritative and idempotent after the configured Creditcoin confirmations. A persistent worker heartbeat and stale-backlog query drive health degradation and optional production `503` responses. A chain-wide discovery cursor is deferred until ProofPay indexes obligations created outside its own API.

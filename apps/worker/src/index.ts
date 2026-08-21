@@ -1,5 +1,5 @@
 import { AttestcoinClient, type ProofBundle } from "@proofpay/attestcoin";
-import { db, leaseNextJob } from "@proofpay/database";
+import { db, heartbeatWorker, leaseNextJob } from "@proofpay/database";
 import { createPublicClient, createWalletClient, defineChain, http, type Address, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { processVerificationJob } from "./process-verification-job";
@@ -43,9 +43,11 @@ function environment() {
 const proofArgument = (proof: ProofBundle) => ({ chainKey: proof.chainKey, height: proof.blockHeight, encodedTransaction: proof.encodedTransaction, merkleProof: { root: proof.merkleRoot, siblings: proof.siblings }, continuityProof: { lowerEndpointDigest: proof.lowerEndpointDigest, roots: proof.continuityRoots } });
 
 async function main() {
-  const workerId = `worker-${process.pid}`;
+  const workerId = process.env.WORKER_ID ?? `worker-${process.pid}-${Date.now()}`;
   const deps = environment();
+  let lastHeartbeat = 0;
   for (;;) {
+    if (Date.now() - lastHeartbeat >= 15_000) { await heartbeatWorker(db, workerId); lastHeartbeat = Date.now(); }
     const job = await leaseNextJob(db, workerId, new Date());
     if (job) await processVerificationJob(job.id, { db, workerId, ...deps });
     else await new Promise((resolve) => setTimeout(resolve, 2_000));
