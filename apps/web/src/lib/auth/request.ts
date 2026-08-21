@@ -28,6 +28,6 @@ export async function requireRequestMembership(request: Request, now = new Date(
   return { config, session, membership: await requireCurrentMembership(db, session) };
 }
 
-export function sessionCookie(token: string) {
-  return `${SESSION_COOKIE}=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${SESSION_MAX_AGE_SECONDS}`;
+export function sessionCookie(token: string, secure = true) {
+  return `${SESSION_COOKIE}=${token}; HttpOnly; ${secure ? "Secure; " : ""}SameSite=Lax; Path=/; Max-Age=${SESSION_MAX_AGE_SECONDS}`;
 }

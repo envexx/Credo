@@ -1,3 +1,5 @@
+import { WalletSession } from "./wallet-session";
+
 const destinations = ["Overview", "Invoices", "Payroll", "Reconciliation", "Ledger", "Reports", "Settings"];
 
 export function AppSidebar() {
@@ -8,7 +10,7 @@ export function AppSidebar() {
       <nav aria-label="Workspace">
         {destinations.map((name, index) => <a href={`/${name.toLowerCase()}`} key={name}><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>{name}</a>)}
       </nav>
-      <div className="sidebar__org"><small>CONNECTED WORKSPACE</small><strong>Acme Operations</strong><span><i aria-hidden="true" />0x7A2…91F</span></div>
+      <WalletSession />
     </aside>
   );
 }

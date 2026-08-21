@@ -47,7 +47,7 @@ export async function POST(request: Request) {
         member: { id: membership.id, walletAddress: membership.walletAddress, role: membership.role },
       },
       200,
-      { "set-cookie": sessionCookie(token) },
+      { "set-cookie": sessionCookie(token, config.context.origin.startsWith("https://")) },
     );
   } catch (error) {
     return errorResponse(error);
