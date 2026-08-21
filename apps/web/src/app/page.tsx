@@ -8,31 +8,27 @@ const workflows = [
   ["02", "Atomic payroll", "Execute one batch and preserve independently verifiable evidence for every recipient."],
   ["03", "Auto-reconciliation", "Turn finalized contract events into balanced ledger entries and public receipts."],
 ];
-const proofSteps = ["USDC transfer found", "Source block confirmed", "Attestcoin proof verified", "Creditcoin receipt finalized"];
-
 export default function Home() {
   return (
     <main className="landing" id="main-content">
       <nav className="topbar" aria-label="Primary navigation">
         <a className="brand" href="#top" aria-label="ProofPay home"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span><span>ProofPay<small>SETTLEMENT OS</small></span></a>
-        <div className="topbar__links"><a href="#product">Product</a><a href="#proof">Live proof</a><a href="#security">Security</a></div>
+        <div className="topbar__links"><a href="#top">About</a><a href="#product">Product</a><a href="#proof">Proof</a><a href="#security">Security</a></div>
+        <span className="topbar__network"><i aria-hidden="true" /> Sepolia + CC3</span>
         <ButtonLink href="/overview">Open console <span aria-hidden="true">↗</span></ButtonLink>
       </nav>
 
-      <section className="hero" id="top">
+      <section className="hero hero--orbital" id="top">
+        <div className="orbit orbit--left" aria-hidden="true" /><div className="orbit orbit--center" aria-hidden="true" /><div className="orbit orbit--right" aria-hidden="true" />
+        <dl className="orbital-stats orbital-stats--left"><div><dt>2</dt><dd>Live contracts</dd></div><div><dt>$0</dt><dd>Funds held</dd></div></dl>
         <div className="hero__copy">
-          <Badge tone="success">Live on public testnets</Badge>
-          <h1>Stablecoin payments, with proof your finance team can trust.</h1>
-          <p>ProofPay turns Ethereum payments into Creditcoin-finalized receipts, reconciled records, and an audit trail that anyone can verify.</p>
-          <div className="actions"><ButtonLink href="/overview">Explore the console</ButtonLink><ButtonLink href="#proof" tone="quiet">Inspect live evidence <span aria-hidden="true">↓</span></ButtonLink></div>
-          <dl className="hero__facts"><div><dt>Custody</dt><dd>Never</dd></div><div><dt>Payment rail</dt><dd>Ethereum</dd></div><div><dt>Proof finality</dt><dd>Creditcoin</dd></div></dl>
+          <Badge tone="success">Live proof infrastructure</Badge>
+          <h1>Next level of <em>stablecoin</em> payment operations.</h1>
+          <p>ProofPay turns Ethereum transfers into Creditcoin-finalized business receipts.</p>
+          <a className="orbital-cta" href="#product" aria-label="Explore ProofPay"><span aria-hidden="true">↘</span></a>
         </div>
-        <Card className="proof-console">
-          <header><div><span className="live-dot" aria-hidden="true" />VERIFICATION RUN</div><code>#00021</code></header>
-          <div className="proof-console__amount"><small>INVOICE SETTLED</small><strong>20.00 <span>USDC</span></strong><p>Ethereum Sepolia → Creditcoin CC3</p></div>
-          <ol>{proofSteps.map((step, index) => <li key={step}><span>{String(index + 1).padStart(2, "0")}</span><b>{step}</b><i aria-label="Complete">✓</i></li>)}</ol>
-          <footer><span>Source transaction</span><a href={`https://sepolia.etherscan.io/tx/${INVOICE_TX}`} target="_blank" rel="noreferrer">{INVOICE_TX.slice(0, 10)}…{INVOICE_TX.slice(-6)} ↗</a></footer>
-        </Card>
+        <dl className="orbital-stats orbital-stats--right"><div><dt>3/3</dt><dd>Rehearsed paths</dd></div><div><dt>2</dt><dd>Public networks</dd></div></dl>
+        <div className="proof-ribbon"><div className="proof-ribbon__steps" aria-label="Settlement stages"><span className="is-active">1</span><span>2</span><span>3</span></div><p><strong>20 USDC settled.</strong> Ethereum payment verified through Attestcoin and finalized on Creditcoin.</p><a href={`https://sepolia.etherscan.io/tx/${INVOICE_TX}`} target="_blank" rel="noreferrer" aria-label="View settled transaction">↗</a></div>
       </section>
 
       <section className="trust-bar" aria-label="Protocol facts"><span>NON-CUSTODIAL</span><span>REAL TESTNET TRANSACTIONS</span><span>REPLAY PROTECTED</span><span>DOUBLE-ENTRY LEDGER</span></section>
