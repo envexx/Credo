@@ -1,8 +1,9 @@
 import { AttestcoinClient, type ProofBundle } from "@proofpay/attestcoin";
 import { db, leaseNextJob } from "@proofpay/database";
-import { createWalletClient, defineChain, http, type Address, type Hex } from "viem";
+import { createPublicClient, createWalletClient, defineChain, http, type Address, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { processVerificationJob } from "./process-verification-job";
+import { settlementConfirmer } from "./settlement-receipt";
 
 const proofInput = {
   type: "tuple",
@@ -22,15 +23,19 @@ function environment() {
   const privateKey = process.env.CREDITCOIN_RELAYER_PRIVATE_KEY as Hex | undefined;
   const contract = process.env.PROOFPAY_SETTLEMENT_ADDRESS as Address | undefined;
   const proofUrl = process.env.PROOF_API_BASE_URL;
+  const sourceRpcUrl = process.env.SOURCE_RPC_URL;
   const chainId = Number(process.env.CHAIN_ID);
-  if (!rpcUrl || !privateKey || !contract || !proofUrl || !Number.isSafeInteger(chainId)) throw new Error("Worker is not configured");
+  const confirmations = BigInt(process.env.CREDITCOIN_CONFIRMATIONS ?? "3");
+  if (!rpcUrl || !sourceRpcUrl || !privateKey || !contract || !proofUrl || !Number.isSafeInteger(chainId) || confirmations <= 0n) throw new Error("Worker is not configured");
   const chain = defineChain({ id: chainId, name: "Creditcoin", nativeCurrency: { name: "CTC", symbol: "CTC", decimals: 18 }, rpcUrls: { default: { http: [rpcUrl] } } });
+  const creditcoin = createPublicClient({ chain, transport: http(rpcUrl) });
   const wallet = createWalletClient({ account: privateKeyToAccount(privateKey), chain, transport: http(rpcUrl) });
   return {
     attestcoin: new AttestcoinClient(proofUrl),
     settlement: {
       submitInvoice: (onchainId: Hex, proof: ProofBundle) => wallet.writeContract({ abi, address: contract, functionName: "settleInvoice", args: [onchainId, proofArgument(proof)] }),
       submitPayRun: (onchainId: Hex, proof: ProofBundle) => wallet.writeContract({ abi, address: contract, functionName: "settlePayRun", args: [onchainId, proofArgument(proof)] }),
+      confirm: settlementConfirmer({ creditcoin, source: createPublicClient({ transport: http(sourceRpcUrl) }), contract, confirmations }),
     },
   };
 }

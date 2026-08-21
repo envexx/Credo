@@ -95,4 +95,12 @@ describe("leaseNextJob", () => {
     });
     expect(reclaimed!.leaseExpiresAt!.getTime()).toBeGreaterThanOrEqual(before!.now.getTime() + 29_000);
   });
+
+  it("releases submitted jobs for confirmation without consuming proof attempts", async () => {
+    const organization = await db.organization.create({ data: { name: "Confirmation lease", receiverAddress: "0x0000000000000000000000000000000000000001" } });
+    const invoice = await db.invoice.create({ data: { organizationId: organization.id, status: "PROOF_PENDING", token: "0xtoken", receiver: "0xreceiver", amountAtomic: 500n, expiresAt: new Date("2030-01-01") } });
+    const submitted = await db.verificationJob.create({ data: { organizationId: organization.id, invoiceId: invoice.id, status: "SUBMITTED_TO_CREDITCOIN", sourceChainKey: 1n, sourceTxHash: "0xsubmitted", creditcoinTxHash: "0xcreditcoin", idempotencyKey: "confirmation", attempts: 3, availableAt: new Date("2000-01-01") } });
+    const leased = await leaseNextJob(db, "worker", new Date());
+    expect(leased).toMatchObject({ id: submitted.id, status: "SUBMITTED_TO_CREDITCOIN", attempts: 3, leasedBy: "worker" });
+  });
 });

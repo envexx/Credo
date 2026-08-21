@@ -1,12 +1,19 @@
 import { ProofNotReadyError, type ProofBundle } from "@proofpay/attestcoin";
 import type { PrismaClient } from "@prisma/client";
 import type { Hex } from "viem";
+import { indexSettlementEvents, type SettlementEvent } from "./index-settlement-events";
+
+type SubmittedPayment = { onchainId: Hex; sourceChainKey: bigint; sourceTxHash: Hex; creditcoinTxHash: Hex; token: string };
 
 export type VerificationWorkerDeps = {
   db: PrismaClient;
   workerId: string;
   attestcoin: { getProof(request: { chainKey: bigint; txHash: Hex }): Promise<ProofBundle> };
-  settlement: { submitInvoice(onchainId: Hex, proof: ProofBundle): Promise<Hex>; submitPayRun(onchainId: Hex, proof: ProofBundle): Promise<Hex> };
+  settlement: {
+    submitInvoice(onchainId: Hex, proof: ProofBundle): Promise<Hex>;
+    submitPayRun(onchainId: Hex, proof: ProofBundle): Promise<Hex>;
+    confirm?(payment: SubmittedPayment): Promise<SettlementEvent | null>;
+  };
   now?: () => Date;
 };
 
@@ -18,7 +25,23 @@ export async function processVerificationJob(jobId: string, deps: VerificationWo
   });
   const obligation = job?.invoice ?? job?.payRun;
   if (!job || !obligation?.onchainId || (job.invoiceId === null) === (job.payRunId === null)) throw new Error("Verification job is not leased for an obligation");
-  if (job.creditcoinTxHash) return job;
+  if (job.creditcoinTxHash) {
+    try {
+      if (!deps.settlement.confirm) throw new Error("Settlement confirmation is not configured");
+      const event = await deps.settlement.confirm({
+        onchainId: obligation.onchainId as Hex,
+        sourceChainKey: job.sourceChainKey,
+        sourceTxHash: job.sourceTxHash as Hex,
+        creditcoinTxHash: job.creditcoinTxHash as Hex,
+        token: obligation.token,
+      });
+      if (!event) return deps.db.verificationJob.update({ where: { id: job.id }, data: { availableAt: new Date(now.getTime() + 15_000), leasedBy: null, leaseExpiresAt: null } });
+      await indexSettlementEvents(deps.db, [event]);
+      return deps.db.verificationJob.findUniqueOrThrow({ where: { id: job.id } });
+    } catch (error) {
+      return deps.db.verificationJob.update({ where: { id: job.id }, data: { status: job.attempts >= job.maxAttempts ? "TERMINAL_FAILED" : "RETRYABLE_FAILED", availableAt: new Date(now.getTime() + 30_000), leasedBy: null, leaseExpiresAt: null, lastError: error instanceof Error ? error.message : "Settlement confirmation failed" } });
+    }
+  }
 
   try {
     const proof = await deps.attestcoin.getProof({ chainKey: job.sourceChainKey, txHash: job.sourceTxHash as Hex });

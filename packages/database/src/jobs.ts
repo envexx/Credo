@@ -15,7 +15,8 @@ export async function leaseNextJob(db: PrismaClient, workerId: string, now: Date
           'QUEUED'::"VerificationJobStatus",
           'WAITING_ATTESTATION'::"VerificationJobStatus",
           'PROOF_READY'::"VerificationJobStatus",
-          'RETRYABLE_FAILED'::"VerificationJobStatus"
+          'RETRYABLE_FAILED'::"VerificationJobStatus",
+          'SUBMITTED_TO_CREDITCOIN'::"VerificationJobStatus"
         )
           AND "availableAt" <= CURRENT_TIMESTAMP
           AND attempts < "maxAttempts"
@@ -27,7 +28,7 @@ export async function leaseNextJob(db: PrismaClient, workerId: string, now: Date
       UPDATE "VerificationJob" AS job
       SET "leasedBy" = ${workerId},
           "leaseExpiresAt" = CURRENT_TIMESTAMP + (${LEASE_DURATION_MS} * INTERVAL '1 millisecond'),
-          attempts = job.attempts + 1,
+          attempts = job.attempts + CASE WHEN job.status = 'SUBMITTED_TO_CREDITCOIN'::"VerificationJobStatus" THEN 0 ELSE 1 END,
           "updatedAt" = CURRENT_TIMESTAMP
       FROM candidate
       WHERE job.id = candidate.id
