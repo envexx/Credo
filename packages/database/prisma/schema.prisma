@@ -114,6 +114,7 @@ model Member {
   walletAddress    String     @unique
   walletAddressKey String     @unique
   role             MemberRole
+  sessionVersion   Int        @default(0)
   createdAt        DateTime   @default(now())
   updatedAt        DateTime   @updatedAt
 

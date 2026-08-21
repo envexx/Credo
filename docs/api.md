@@ -6,6 +6,7 @@ All organization routes require the `proofpay_session` wallet session cookie. Fi
 |---|---|---|
 | POST | `/api/auth/challenge` | Issue sign-in or receiver-change challenge |
 | POST | `/api/auth/verify` | Verify signature and create session |
+| POST | `/api/auth/logout` | Revoke current session and expire its cookie |
 | GET | `/api/organizations/current` | Current organization |
 | PUT | `/api/organizations/current/wallet` | Owner-audited receiver change |
 | GET/POST | `/api/invoices` | List/create invoices |

@@ -18,14 +18,15 @@ The next milestone is a production candidate with reliable infrastructure, secur
 | Payroll workflow | Complete on testnet | Multi-recipient `BatchPay`, proof, atomic settlement |
 | Reconciliation and ledger | Complete locally | Finalized events create balanced accounting records |
 | Reports | Complete locally | Summary, ledger, and CSV routes |
-| Wallet authentication | Beta complete | Challenge, signature verification, session cookie |
+| Wallet authentication | Beta complete | Challenge, signature verification, server-side session revocation |
 | Browser companion | Beta complete | Reads explorer transactions and hands payment evidence to the authenticated web app |
 | Smart contracts | Deployed on testnet | `BatchPay` on Sepolia and `ProofPaySettlement` on Creditcoin CC3 |
 | Live evidence | Complete | Real invoice, payroll, and underpayment transaction hashes in `evidence/live-testnet.json` |
-| Automated verification | Complete locally | 133 tests, typecheck, and production build passed |
+| Automated verification | Complete locally | 137 tests, typecheck, production build, and dependency audit passed |
 | CI | Configured | Application and Foundry jobs exist; remote green run still needs to be recorded |
 | Deployment packaging | Partial | Web and worker Dockerfiles exist; registry interruption prevented final web-image validation |
-| Runtime health | Blocked locally | Web responds, but local PostgreSQL currently causes `/api/health` to return `503` after the three-second safety timeout |
+| Runtime health | Staging database ready | Managed PostgreSQL has all 15 migrations and `/api/health` returns `200` |
+| Security baseline | Complete in app | Origin enforcement, auth rate limit, security headers, session revocation, dependency audit, secret scan, and Dependabot |
 | Security audit | Not started | Internal threat model exists; no independent contract/application audit |
 | Production operations | Not started | No hosted staging, backup drill, incident runbook, or alert delivery |
 | Customer validation | Not started | No documented design partner, production pilot, or willingness-to-pay evidence |

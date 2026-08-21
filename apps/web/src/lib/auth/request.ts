@@ -29,5 +29,9 @@ export async function requireRequestMembership(request: Request, now = new Date(
 }
 
 export function sessionCookie(token: string, secure = true) {
-  return `${SESSION_COOKIE}=${token}; HttpOnly; ${secure ? "Secure; " : ""}SameSite=Lax; Path=/; Max-Age=${SESSION_MAX_AGE_SECONDS}`;
+  return `${SESSION_COOKIE}=${token}; HttpOnly; ${secure ? "Secure; " : ""}SameSite=Strict; Path=/; Max-Age=${SESSION_MAX_AGE_SECONDS}`;
+}
+
+export function clearSessionCookie(secure = true) {
+  return `${SESSION_COOKIE}=; HttpOnly; ${secure ? "Secure; " : ""}SameSite=Strict; Path=/; Max-Age=0`;
 }

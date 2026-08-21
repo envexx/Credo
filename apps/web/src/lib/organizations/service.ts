@@ -51,6 +51,7 @@ export async function requireCurrentMembership(db: MembershipDatabase, session: 
     where: {
       id: session.memberId,
       organizationId: session.organizationId,
+      sessionVersion: session.sessionVersion,
       ...wallet,
     },
     include: membership,

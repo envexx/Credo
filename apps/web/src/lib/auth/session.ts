@@ -9,6 +9,7 @@ export type SessionPayload = {
   organizationId: string;
   memberId: string;
   role: SessionRole;
+  sessionVersion: number;
   issuedAt: number;
   expiresAt: number;
 };
@@ -16,7 +17,7 @@ export type SessionPayload = {
 const VERSION = "v1";
 const MIN_SECRET_BYTES = 32;
 const CLOCK_TOLERANCE_SECONDS = 30;
-const PAYLOAD_KEYS = ["expiresAt", "issuedAt", "memberId", "organizationId", "role", "walletAddress"];
+const PAYLOAD_KEYS = ["expiresAt", "issuedAt", "memberId", "organizationId", "role", "sessionVersion", "walletAddress"];
 
 function requireSecret(secret: string) {
   if (Buffer.byteLength(secret, "utf8") < MIN_SECRET_BYTES) {
@@ -46,6 +47,8 @@ function validatePayload(value: unknown): SessionPayload {
     !payload.memberId.trim() ||
     typeof payload.role !== "string" ||
     !SESSION_ROLES.includes(payload.role as SessionRole) ||
+    !Number.isInteger(payload.sessionVersion) ||
+    (payload.sessionVersion as number) < 0 ||
     !Number.isInteger(payload.issuedAt) ||
     !Number.isInteger(payload.expiresAt) ||
     (payload.issuedAt as number) < 0 ||
@@ -67,6 +70,7 @@ function validatePayload(value: unknown): SessionPayload {
     organizationId: payload.organizationId,
     memberId: payload.memberId,
     role: payload.role as SessionRole,
+    sessionVersion: payload.sessionVersion as number,
     issuedAt: payload.issuedAt as number,
     expiresAt: payload.expiresAt as number,
   };

@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@prisma/client": "6.19.0",
+    "@prisma/client": "6.19.3",
     "@proofpay/attestcoin": "workspace:*",
     "@proofpay/database": "workspace:*",
     "viem": "^2.55.0"

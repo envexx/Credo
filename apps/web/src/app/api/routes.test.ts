@@ -5,6 +5,7 @@ import { privateKeyToAccount } from "viem/accounts";
 import { createSessionToken } from "../../lib/auth/session";
 import { ensureOrganizationForWallet } from "../../lib/organizations/service";
 import { POST as challengeRoute } from "./auth/challenge/route";
+import { POST as logoutRoute } from "./auth/logout/route";
 import { POST as verifyRoute } from "./auth/verify/route";
 import { GET as currentOrganizationRoute } from "./organizations/current/route";
 import { PATCH as receiverWalletRoute } from "./organizations/current/wallet/route";
@@ -110,7 +111,7 @@ describe("auth and private routes", () => {
     expect(cookie).toMatch(/^proofpay_session=v1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+;/);
     expect(cookie).toContain("HttpOnly");
     expect(cookie).toContain("Secure");
-    expect(cookie).toContain("SameSite=Lax");
+    expect(cookie).toContain("SameSite=Strict");
     expect(cookie).toContain("Path=/");
     expect(cookie).toContain("Max-Age=604800");
     expect(JSON.stringify(body)).not.toMatch(/secret|signature|message|nonce|session/i);
@@ -124,6 +125,16 @@ describe("auth and private routes", () => {
     expect(replay.status).toBe(409);
     expect(replay.headers.get("cache-control")).toBe("no-store");
     expect(await db.organization.count()).toBe(1);
+  });
+
+  it("revokes the current session server-side on logout", async () => {
+    const { cookie } = await signIn();
+    const response = await logoutRoute(jsonRequest("https://proofpay.test/api/auth/logout", {}, cookie));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("set-cookie")).toContain("Max-Age=0");
+
+    const revoked = await currentOrganizationRoute(new Request("https://proofpay.test/api/organizations/current", { headers: { cookie } }));
+    expect(revoked.status).toBe(401);
   });
 
   it("binds receiver challenges to the current membership wallet and applies an owner change", async () => {
@@ -226,6 +237,7 @@ describe("auth and private routes", () => {
         organizationId: otherMembership.organizationId,
         memberId: membership.id,
         role: "OWNER",
+        sessionVersion: membership.sessionVersion,
         issuedAt,
         expiresAt: issuedAt + 3600,
       },

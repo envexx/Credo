@@ -33,6 +33,8 @@ Delivered:
 Target: 22 August–4 September 2026  
 Owner: Engineering
 
+Status: **In progress** — managed PostgreSQL, migration deployment, health `200`, security headers, auth throttling, session revocation, and CI security scans are complete. Public hosting, monitoring, backup drill, and failure exercises remain.
+
 Work:
 
 - Restore healthy PostgreSQL runtime and validate the web/worker Docker images.

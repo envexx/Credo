@@ -11,6 +11,7 @@ const payload = {
   organizationId: "organization-1",
   memberId: "member-1",
   role: "OWNER" as const,
+  sessionVersion: 0,
   issuedAt: Math.floor(now.getTime() / 1_000),
   expiresAt: Math.floor(now.getTime() / 1_000) + 3_600,
 };
@@ -28,7 +29,7 @@ describe("auth sessions", () => {
     expect(token).toMatch(/^v1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/);
     expect(readSession(token, secret, now)).toEqual(payload);
     expect(Object.keys(JSON.parse(Buffer.from(token.split(".")[1]!, "base64url").toString("utf8"))).sort()).toEqual(
-      ["expiresAt", "issuedAt", "memberId", "organizationId", "role", "walletAddress"],
+      ["expiresAt", "issuedAt", "memberId", "organizationId", "role", "sessionVersion", "walletAddress"],
     );
   });
 

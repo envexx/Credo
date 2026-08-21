@@ -43,7 +43,14 @@ export function WalletSession() {
     }
   }
 
-  if (session) return <div className="sidebar__org"><small>CONNECTED WORKSPACE</small><strong>{session.organization.name}</strong><span title={session.member.walletAddress}><i aria-hidden="true" />{shortAddress(session.member.walletAddress)} · {session.member.role}</span></div>;
+  async function disconnect() {
+    setBusy(true);
+    const response = await fetch("/api/auth/logout", { method: "POST" });
+    if (response.ok) window.location.reload();
+    else { setStatus("Could not revoke session"); setBusy(false); }
+  }
+
+  if (session) return <div className="sidebar__org"><small>CONNECTED WORKSPACE</small><strong>{session.organization.name}</strong><span title={session.member.walletAddress}><i aria-hidden="true" />{shortAddress(session.member.walletAddress)} · {session.member.role}</span><button className="wallet-connect" type="button" onClick={disconnect} disabled={busy}>{busy ? "Revoking…" : "Disconnect"}</button></div>;
 
   return <div className="sidebar__org sidebar__wallet"><small>WALLET ACCESS</small><strong>{status}</strong><button className="wallet-connect" type="button" onClick={connect} disabled={busy}>{busy ? "Awaiting signature…" : "Connect wallet"}<span aria-hidden="true">↗</span></button></div>;
 }

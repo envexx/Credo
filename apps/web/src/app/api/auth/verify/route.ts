@@ -32,6 +32,7 @@ export async function POST(request: Request) {
         organizationId: membership.organizationId,
         memberId: membership.id,
         role: membership.role,
+        sessionVersion: membership.sessionVersion,
         issuedAt,
         expiresAt: issuedAt + SESSION_MAX_AGE_SECONDS,
       },

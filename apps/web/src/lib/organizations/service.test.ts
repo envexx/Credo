@@ -21,6 +21,7 @@ function sessionFor(membership: Awaited<ReturnType<typeof ensureOrganizationForW
     organizationId: membership.organizationId,
     memberId: membership.id,
     role: membership.role,
+    sessionVersion: membership.sessionVersion,
     issuedAt: Math.floor(now.getTime() / 1_000),
     expiresAt: Math.floor(now.getTime() / 1_000) + 3_600,
   };
