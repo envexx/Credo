@@ -17,8 +17,8 @@ it("creates, approves, and submits one deterministic pay run idempotently", asyn
   await expect(createPayRun(db, { ...command, items: [{ ...items[0]!, amountAtomic: 101n }] }, "create-payroll", new Date("2029-01-01"))).rejects.toThrow("conflict");
 
   const relayer = { registerPayRun: vi.fn().mockResolvedValue(`0x${"ab".repeat(32)}`), waitForReceipt: vi.fn().mockResolvedValue("success" as const) };
-  await expect(approvePayRun(db, relayer, organization.id, first.id, { role: "OPERATOR" })).rejects.toThrow("Forbidden");
-  const approved = await approvePayRun(db, relayer, organization.id, first.id, { role: "OWNER" });
+  await expect(approvePayRun(db, relayer, organization.id, first.id, { role: "ADMIN" })).rejects.toThrow("Forbidden");
+  const approved = await approvePayRun(db, relayer, organization.id, first.id, { role: "APPROVER" });
   expect(approved.status).toBe("APPROVED"); expect(relayer.registerPayRun).toHaveBeenCalledOnce();
   expect(buildBatchPayRequest(approved, "0x0000000000000000000000000000000000000004").args[3]).toEqual([100n, 200n]);
 

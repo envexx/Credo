@@ -4,7 +4,7 @@ import { getAddress, keccak256, stringToHex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { issueChallenge } from "../auth/challenge";
 import type { SessionPayload } from "../auth/session";
-import { changeReceiverWallet, ensureOrganizationForWallet } from "./service";
+import { addMember, changeMemberRole, changeReceiverWallet, ensureOrganizationForWallet } from "./service";
 
 const TEST_DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? "postgresql://postgres@127.0.0.1:5433/proofpay_test?schema=public";
@@ -149,10 +149,10 @@ describe("receiver wallet control", () => {
     expect(await db.auditLog.count({ where: { action: "RECEIVER_WALLET_CHANGED" } })).toBe(0);
   });
 
-  it("rechecks the current database role and denies an operator despite an OWNER cookie claim", async () => {
+  it("rechecks the current database role and denies an admin despite an OWNER cookie claim", async () => {
     const membership = await ensureOrganizationForWallet(db, owner.address);
     const staleOwnerSession = sessionFor(membership);
-    await db.member.update({ where: { id: membership.id }, data: { role: "OPERATOR" } });
+    await db.member.update({ where: { id: membership.id }, data: { role: "ADMIN" } });
     const challenge = await issueChallenge(
       db,
       context,
@@ -328,5 +328,55 @@ describe("receiver wallet control", () => {
     );
     expect((await db.authChallenge.findUniqueOrThrow({ where: { id: challenge.id } })).consumedAt).toBeNull();
     expect(await db.auditLog.count({ where: { action: "RECEIVER_WALLET_CHANGED" } })).toBe(0);
+  });
+});
+
+describe("workspace member control", () => {
+  beforeEach(cleanDatabase);
+
+  it("lets an owner add a member and records the audit", async () => {
+    const membership = await ensureOrganizationForWallet(db, owner.address);
+    const approver = privateKeyToAccount(keccak256(stringToHex("ProofPay approver")));
+
+    const member = await addMember(db, membership.id, membership.organizationId, approver.address, "APPROVER");
+
+    expect(member).toMatchObject({ organizationId: membership.organizationId, walletAddress: approver.address, role: "APPROVER" });
+    await expect(db.auditLog.findFirstOrThrow({ where: { action: "MEMBER_ADDED" } })).resolves.toMatchObject({
+      actorMemberId: membership.id,
+      organizationId: membership.organizationId,
+      nextValue: `${approver.address.toLowerCase()}:APPROVER`,
+    });
+  });
+
+  it("revokes sessions and audits a role change", async () => {
+    const membership = await ensureOrganizationForWallet(db, owner.address);
+    const accountant = privateKeyToAccount(keccak256(stringToHex("ProofPay accountant")));
+    const member = await addMember(db, membership.id, membership.organizationId, accountant.address, "VIEWER");
+
+    const changed = await changeMemberRole(db, membership.id, membership.organizationId, member.id, "ACCOUNTANT");
+
+    expect(changed).toMatchObject({ role: "ACCOUNTANT", sessionVersion: 1 });
+    await expect(db.auditLog.findFirstOrThrow({ where: { action: "MEMBER_ROLE_CHANGED" } })).resolves.toMatchObject({
+      previousValue: `${accountant.address.toLowerCase()}:VIEWER`,
+      nextValue: `${accountant.address.toLowerCase()}:ACCOUNTANT`,
+    });
+  });
+
+  it("denies admins and protects the last owner", async () => {
+    const membership = await ensureOrganizationForWallet(db, owner.address);
+    const adminWallet = privateKeyToAccount(keccak256(stringToHex("ProofPay admin")));
+    const admin = await addMember(db, membership.id, membership.organizationId, adminWallet.address, "ADMIN");
+
+    await expect(addMember(db, admin.id, membership.organizationId, nextReceiver, "VIEWER")).rejects.toThrow("Forbidden");
+    await expect(changeMemberRole(db, membership.id, membership.organizationId, membership.id, "ADMIN")).rejects.toThrow("Organization must keep an owner");
+  });
+
+  it("rejects cross-workspace targets and duplicate wallets", async () => {
+    const membership = await ensureOrganizationForWallet(db, owner.address);
+    const otherOwner = privateKeyToAccount(keccak256(stringToHex("ProofPay isolated owner")));
+    const other = await ensureOrganizationForWallet(db, otherOwner.address);
+
+    await expect(changeMemberRole(db, membership.id, membership.organizationId, other.id, "VIEWER")).rejects.toThrow("Member not found");
+    await expect(addMember(db, membership.id, membership.organizationId, otherOwner.address, "VIEWER")).rejects.toThrow("Member already belongs to a workspace");
   });
 });

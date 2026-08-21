@@ -1,8 +1,9 @@
 import { Prisma, type PrismaClient } from "@prisma/client";
 import type { Hex } from "viem";
-import { requireRole } from "../auth/authorize";
+import { requireCapability } from "../auth/authorize";
 import { canonicalizeAddress, normalizeWalletAddress, verifyChallenge, type ChallengeContext } from "../auth/challenge";
 import type { SessionPayload } from "../auth/session";
+import { SESSION_ROLES, type SessionRole } from "../auth/session";
 
 const membership = { organization: true } as const;
 
@@ -60,6 +61,41 @@ export async function requireCurrentMembership(db: MembershipDatabase, session: 
   return current;
 }
 
+export async function listMembers(db: PrismaClient, organizationId: string) {
+  return db.member.findMany({ where: { organizationId }, orderBy: { createdAt: "asc" }, select: { id: true, walletAddress: true, role: true, createdAt: true } });
+}
+
+export async function addMember(db: PrismaClient, actorId: string, organizationId: string, address: string, role: SessionRole) {
+  if (!SESSION_ROLES.includes(role)) throw new Error("Invalid member role");
+  const wallet = normalizeWalletAddress(address);
+  try {
+    return await db.$transaction(async (tx) => {
+      const actor = requireCapability(await tx.member.findFirst({ where: { id: actorId, organizationId } }), "MANAGE_ORGANIZATION");
+      const member = await tx.member.create({ data: { organizationId, ...wallet, role } });
+      await tx.auditLog.create({ data: { organizationId, actorMemberId: actor.id, action: "MEMBER_ADDED", nextValue: `${member.walletAddressKey}:${role}` } });
+      return member;
+    });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") throw new Error("Member already belongs to a workspace");
+    throw error;
+  }
+}
+
+export async function changeMemberRole(db: PrismaClient, actorId: string, organizationId: string, memberId: string, role: SessionRole) {
+  if (!SESSION_ROLES.includes(role)) throw new Error("Invalid member role");
+  return db.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${organizationId}, 0))`;
+    const actor = requireCapability(await tx.member.findFirst({ where: { id: actorId, organizationId } }), "MANAGE_ORGANIZATION");
+    const member = await tx.member.findFirst({ where: { id: memberId, organizationId } });
+    if (!member) throw new Error("Member not found");
+    if (member.role === role) return member;
+    if (member.role === "OWNER" && role !== "OWNER" && await tx.member.count({ where: { organizationId, role: "OWNER" } }) <= 1) throw new Error("Organization must keep an owner");
+    const updated = await tx.member.update({ where: { id: member.id }, data: { role, sessionVersion: { increment: 1 } } });
+    await tx.auditLog.create({ data: { organizationId, actorMemberId: actor.id, action: "MEMBER_ROLE_CHANGED", previousValue: `${member.walletAddressKey}:${member.role}`, nextValue: `${member.walletAddressKey}:${role}` } });
+    return updated;
+  });
+}
+
 export type ReceiverWalletChange = {
   receiverAddress: string;
   message: string;
@@ -76,7 +112,7 @@ export async function changeReceiverWallet(
   const receiverAddress = canonicalizeAddress(input.receiverAddress).toLowerCase();
 
   return db.$transaction(async (tx) => {
-    const actor = requireRole(await requireCurrentMembership(tx, session), "OWNER");
+    const actor = requireCapability(await requireCurrentMembership(tx, session), "MANAGE_ORGANIZATION");
     const previousValue = actor.organization.receiverAddress;
     if (receiverAddress === previousValue) throw new Error("Receiver wallet unchanged");
 

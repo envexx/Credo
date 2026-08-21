@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Prisma, type PayItem, type PayRun, type PrismaClient, type VerificationJob } from "@prisma/client";
 import { encodeAbiParameters, isAddress, keccak256, parseAbiParameters, stringToHex, type Address, type Hex } from "viem";
+import { requireCapability } from "../auth/authorize";
 
 export type PayItemInput = Readonly<{ receiver: string; amountAtomic: bigint }>;
 export type CreatePayRunCommand = Readonly<{ organizationId: string; token: string; expiresAt: Date; items: readonly PayItemInput[] }>;
@@ -71,7 +72,7 @@ export async function createPayRun(db: PrismaClient, raw: CreatePayRunCommand, i
 }
 
 export async function approvePayRun(db: PrismaClient, relayer: PayRunRelayer, organizationId: string, payRunId: string, membership: { role: unknown }) {
-  if (membership.role !== "OWNER") throw new Error("Forbidden");
+  requireCapability(membership, "APPROVE_PAYMENTS");
   const payRun = await db.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${payRunId}, 0))`;
     const current = await tx.payRun.findFirst({ where: { id: payRunId, organizationId }, include: { items: { orderBy: { position: "asc" } } } });

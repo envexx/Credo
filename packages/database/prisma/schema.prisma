@@ -72,7 +72,9 @@ enum JournalSide {
 
 enum MemberRole {
   OWNER
-  OPERATOR
+  ADMIN
+  APPROVER
+  ACCOUNTANT
   VIEWER
 }
 
@@ -85,6 +87,8 @@ enum AuditAction {
   ORGANIZATION_CREATED
   RECEIVER_WALLET_CHANGED
   RECONCILIATION_RESOLVED
+  MEMBER_ADDED
+  MEMBER_ROLE_CHANGED
 }
 
 model Organization {

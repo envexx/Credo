@@ -192,13 +192,13 @@ describe("auth and private routes", () => {
   it("reloads current membership role and denies receiver changes after an owner is demoted", async () => {
     const { cookie } = await signIn();
     const membership = await db.member.findUniqueOrThrow({ where: { walletAddressKey: owner.address.toLowerCase() } });
-    await db.member.update({ where: { id: membership.id }, data: { role: "OPERATOR" } });
+    await db.member.update({ where: { id: membership.id }, data: { role: "ADMIN" } });
 
     const current = await currentOrganizationRoute(
       new Request("https://proofpay.test/api/organizations/current", { headers: { cookie } }),
     );
     expect(current.status).toBe(200);
-    expect(await current.json()).toMatchObject({ member: { role: "OPERATOR" } });
+    expect(await current.json()).toMatchObject({ member: { role: "ADMIN" } });
 
     const challengeResponse = await challengeRoute(
       jsonRequest(

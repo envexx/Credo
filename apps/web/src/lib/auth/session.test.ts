@@ -52,7 +52,7 @@ describe("auth sessions", () => {
   });
 
   it("rejects malformed claims and roles even when correctly signed", () => {
-    expect(() => readSession(signed({ ...payload, role: "ADMIN" }), secret, now)).toThrow("Invalid session token");
+    expect(() => readSession(signed({ ...payload, role: "OPERATOR" }), secret, now)).toThrow("Invalid session token");
     expect(() => readSession(signed({ ...payload, extra: true }), secret, now)).toThrow("Invalid session token");
     expect(() => readSession(signed({ ...payload, issuedAt: payload.issuedAt + 0.5 }), secret, now)).toThrow(
       "Invalid session token",

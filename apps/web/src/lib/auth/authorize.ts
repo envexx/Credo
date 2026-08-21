@@ -1,22 +1,17 @@
 import type { SessionRole } from "./session";
 
-function roleRank(role: unknown) {
-  switch (role) {
-    case "OWNER":
-      return 3;
-    case "OPERATOR":
-      return 2;
-    case "VIEWER":
-      return 1;
-    default:
-      return 0;
-  }
-}
+export const CAPABILITIES = ["MANAGE_ORGANIZATION", "MANAGE_PAYMENTS", "APPROVE_PAYMENTS", "MANAGE_ACCOUNTING", "MANAGE_ADDRESS_BOOK"] as const;
+export type Capability = (typeof CAPABILITIES)[number];
 
-export function requireRole<T extends { role: unknown }>(session: T | null | undefined, required: SessionRole): T {
-  if (!session) throw new Error("Forbidden");
-  const currentRank = roleRank(session.role);
-  const requiredRank = roleRank(required);
-  if (currentRank === 0 || requiredRank === 0 || currentRank < requiredRank) throw new Error("Forbidden");
-  return session;
+const permissions: Record<SessionRole, readonly Capability[]> = {
+  OWNER: CAPABILITIES,
+  ADMIN: ["MANAGE_PAYMENTS", "MANAGE_ADDRESS_BOOK"],
+  APPROVER: ["APPROVE_PAYMENTS"],
+  ACCOUNTANT: ["MANAGE_ACCOUNTING"],
+  VIEWER: [],
+};
+
+export function requireCapability<T extends { role: unknown }>(member: T | null | undefined, capability: Capability): T {
+  if (!member || typeof member.role !== "string" || !Object.hasOwn(permissions, member.role) || !permissions[member.role as SessionRole].includes(capability)) throw new Error("Forbidden");
+  return member;
 }

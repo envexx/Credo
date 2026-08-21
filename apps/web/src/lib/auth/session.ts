@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { getAddress, type Address } from "viem";
 
-export const SESSION_ROLES = ["OWNER", "OPERATOR", "VIEWER"] as const;
+export const SESSION_ROLES = ["OWNER", "ADMIN", "APPROVER", "ACCOUNTANT", "VIEWER"] as const;
 export type SessionRole = (typeof SESSION_ROLES)[number];
 
 export type SessionPayload = {

@@ -1,26 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { requireRole } from "./authorize";
+import { CAPABILITIES, requireCapability } from "./authorize";
 
-describe("requireRole", () => {
-  it("enforces OWNER > OPERATOR > VIEWER", () => {
-    expect(requireRole({ role: "OWNER" }, "OWNER")).toEqual({ role: "OWNER" });
-    expect(requireRole({ role: "OWNER" }, "OPERATOR")).toEqual({ role: "OWNER" });
-    expect(requireRole({ role: "OWNER" }, "VIEWER")).toEqual({ role: "OWNER" });
-    expect(requireRole({ role: "OPERATOR" }, "OPERATOR")).toEqual({ role: "OPERATOR" });
-    expect(requireRole({ role: "OPERATOR" }, "VIEWER")).toEqual({ role: "OPERATOR" });
-    expect(requireRole({ role: "VIEWER" }, "VIEWER")).toEqual({ role: "VIEWER" });
-    expect(() => requireRole({ role: "OPERATOR" }, "OWNER")).toThrow("Forbidden");
-    expect(() => requireRole({ role: "VIEWER" }, "OPERATOR")).toThrow("Forbidden");
+describe("organization capabilities", () => {
+  it("allows owners to perform every operation", () => {
+    for (const capability of CAPABILITIES) expect(requireCapability({ role: "OWNER" }, capability)).toEqual({ role: "OWNER" });
   });
 
-  it("fails closed for missing or malformed roles", () => {
-    expect(() => requireRole(null, "VIEWER")).toThrow("Forbidden");
-    expect(() => requireRole({ role: "ADMIN" }, "VIEWER")).toThrow("Forbidden");
-    expect(() => requireRole({ role: "OWNER" }, "ADMIN" as "OWNER")).toThrow("Forbidden");
+  it("keeps admin, approver, accountant, and viewer duties separated", () => {
+    expect(requireCapability({ role: "ADMIN" }, "MANAGE_PAYMENTS").role).toBe("ADMIN");
+    expect(requireCapability({ role: "APPROVER" }, "APPROVE_PAYMENTS").role).toBe("APPROVER");
+    expect(requireCapability({ role: "ACCOUNTANT" }, "MANAGE_ACCOUNTING").role).toBe("ACCOUNTANT");
+    expect(() => requireCapability({ role: "ADMIN" }, "APPROVE_PAYMENTS")).toThrow("Forbidden");
+    expect(() => requireCapability({ role: "APPROVER" }, "MANAGE_ACCOUNTING")).toThrow("Forbidden");
+    expect(() => requireCapability({ role: "ACCOUNTANT" }, "MANAGE_PAYMENTS")).toThrow("Forbidden");
+    expect(() => requireCapability({ role: "VIEWER" }, "MANAGE_ADDRESS_BOOK")).toThrow("Forbidden");
   });
 
-  it.each(["toString", "constructor", "__proto__"])("rejects inherited role key %s", (role) => {
-    expect(() => requireRole({ role }, "VIEWER")).toThrow("Forbidden");
-    expect(() => requireRole({ role: "OWNER" }, role as "OWNER")).toThrow("Forbidden");
+  it.each([null, { role: "OPERATOR" }, { role: "__proto__" }])("fails closed for %j", (member) => {
+    expect(() => requireCapability(member, "MANAGE_PAYMENTS")).toThrow("Forbidden");
   });
 });
