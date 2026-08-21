@@ -1,6 +1,5 @@
 const SOURCES = new Map([
-  ["sepolia.etherscan.io", "11155111"],
-  ["creditcoin-testnet.blockscout.com", "102031"]
+  ["sepolia.etherscan.io", "1"]
 ]);
 const TX = /(?:^|\/tx\/|\b)(0x[0-9a-f]{64})(?:\b|$)/i;
 
