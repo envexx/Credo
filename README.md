@@ -73,4 +73,4 @@ pnpm rehearse:live
 
 Deployment scripts call `forge create`; rehearsal uses `viem` to fetch real receipts. Live workflow evidence remains `not-run` until mined invoice, payroll, and negative-path transaction hashes are supplied. No script invents evidence.
 
-See [architecture](docs/architecture.md), [Attestcoin integration](docs/attestcoin-integration.md), [threat model](docs/threat-model.md), [API](docs/api.md), and [demo script](docs/submission/demo-script.md).
+See [product status](docs/product-status.md), [pitch deck](docs/pitch-deck.md), [roadmap](docs/roadmap.md), [architecture](docs/architecture.md), [Attestcoin integration](docs/attestcoin-integration.md), [threat model](docs/threat-model.md), [API](docs/api.md), and [demo script](docs/submission/demo-script.md).
