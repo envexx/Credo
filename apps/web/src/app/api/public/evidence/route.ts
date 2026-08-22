@@ -1,3 +1,14 @@
+const corsHeaders = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "GET, HEAD, OPTIONS",
+  "access-control-allow-headers": "Content-Type, Idempotency-Key",
+  "access-control-max-age": "86400",
+};
+
+export async function OPTIONS() {
+  return new Response(null, { status: 204, headers: corsHeaders });
+}
+
 export async function GET() {
   return Response.json(
     {
@@ -31,7 +42,7 @@ export async function GET() {
       status: 200,
       headers: {
         "cache-control": "public, max-age=300",
-        "access-control-allow-origin": "*",
+        ...corsHeaders,
       },
     },
   );
