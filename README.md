@@ -921,6 +921,7 @@ to verifiable blockchain settlement.
 | [`docs/api.md`](docs/api.md)                                                       | API and contract reference                            |
 | [`docs/whitepaper.md`](docs/whitepaper.md)                                           | Technical paper: architecture, settlement, security, evidence  |
 | [`docs/market-validation.md`](docs/market-validation.md)                           | Market landscape, competitors and business model      |
+| [`docs/win-pattern-review.md`](docs/win-pattern-review.md)                         | 20-hackathon winner-pattern review and repositioning  |
 | [`docs/qa-report-2026-08-21.md`](docs/qa-report-2026-08-21.md)                     | Adversarial QA and on-chain ground truth              |
 | [`docs/submission/demo-script.md`](docs/submission/demo-script.md)                 | Hackathon demonstration sequence                      |
 | [`docs/submission/voiceover-script-en.md`](docs/submission/voiceover-script-en.md) | English submission video voice-over                   |

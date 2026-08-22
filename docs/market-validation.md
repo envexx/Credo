@@ -65,3 +65,12 @@ Gap statement (INFERENCE): *Businesses do not only need payment execution; they 
 ## Verdict
 
 **GO for hackathon** (RWA alignment strong, working product, real evidence). Business position: strong infrastructure wedge, weak go-to-market evidence. Next: design-partner interviews + pilot (roadmap Phase 2), not new features.
+
+## Win-pattern review (2026-08-22)
+
+Applied the 20-hackathon winner-pattern analysis (`docs/win-pattern-review.md`):
+
+- **Sponsor dependency test — PASS:** remove Attestcoin and the core product breaks (no proof, no native verification, no on-chain settlement). Attestcoin is architectural, not decorative.
+- **Archetype:** Credo holds a *primitive* (obligation → proof → on-chain settlement → evidence) but only surfaced it as internal features. Repositioned as **Archetype A — verifiable settlement evidence layer** that lending protocols, AI financial agents, auditors, and accounting systems can consume.
+- **Mainnet rail:** USC/Attestcoin readability is live on Creditcoin mainnet since 18 Jun 2026 (verified 2026-08-22). Gate to mainnet is product readiness, not sponsor infrastructure.
+- **Hackathon Win Score: 81/100** — passes the 80 threshold; weak factors (problem clarity 6/10, UX/aha moment 6/10) are exactly the areas corrected by the repositioning.

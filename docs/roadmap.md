@@ -6,6 +6,10 @@ Proposed planning window: 22 August 2026–31 March 2027. Dates are targets; exi
 
 Move Credo from a verified public testnet Beta to a secure, observable, and commercially validated non-custodial payment operations product.
 
+## Sponsor mainnet status (FACT, verified 2026-08-22)
+
+The sponsor's mainnet rail is already live: USC/Attestcoin readability has run on **Creditcoin mainnet since 18 June 2026** (mainnet Attestors produce proofs for Ethereum mainnet transactions; verification is mathematical, no trusted intermediary). This means Credo's gate to mainnet is **product readiness** — audit, operations, legal, and a guarded pilot — not waiting on the sponsor's infrastructure. Each phase below therefore treats mainnet as an engineering + governance milestone, not a dependency on external roadmap.
+
 ## Product principles
 
 1. Reliability before feature breadth.
