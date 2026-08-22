@@ -1,6 +1,30 @@
+import type { Metadata } from "next";
 import { Badge, ButtonLink, Card } from "@credo/ui";
 import deployment from "../../../../deployments/testnet.json";
 import evidence from "../../../../evidence/live-testnet.json";
+
+export const metadata: Metadata = {
+  title: "The Settlement Operating System for Stablecoin Business Payments",
+  description:
+    "Invoice, payroll, reconciliation, and accounting evidence connected by verifiable cross-chain settlement through Attestcoin on Creditcoin. Non-custodial and provable on-chain.",
+};
+
+const SITE_URL = process.env.APP_BASE_URL ?? "https://credo.coresolution.digital";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", name: "Credo", url: SITE_URL, logo: `${SITE_URL}/logo.png` },
+    {
+      "@type": "SoftwareApplication",
+      name: "Credo",
+      applicationCategory: "FinanceApplication",
+      operatingSystem: "Web",
+      url: SITE_URL,
+      description: "Non-custodial settlement operating system for stablecoin business payments with verifiable cross-chain settlement.",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    },
+  ],
+};
 
 const SEPOLIA_CONTRACT = deployment.source.address;
 const CREDITCOIN_CONTRACT = deployment.creditcoin.address;
@@ -13,6 +37,7 @@ const workflows = [
 export default function Home() {
   return (
     <main className="landing" id="main-content">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <nav className="topbar" aria-label="Primary navigation">
         <a className="brand" href="#top" aria-label="Credo home"><img className="brand-mark brand-mark-img" src="/logo.png" alt="Credo logo" width="36" height="36" /><span>Credo<small>VERIFIABLE SETTLEMENT</small></span></a>
         <div className="topbar__links"><a href="#top">About</a><a href="#product">Product</a><a href="#proof">Proof</a><a href="#security">Security</a></div>

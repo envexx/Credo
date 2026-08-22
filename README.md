@@ -918,6 +918,7 @@ to verifiable blockchain settlement.
 | [`docs/attestcoin-integration.md`](docs/attestcoin-integration.md)                 | Attestcoin proof lifecycle and replay identity        |
 | [`docs/threat-model.md`](docs/threat-model.md)                                     | Security assumptions, attack surfaces and mitigations |
 | [`docs/api.md`](docs/api.md)                                                       | API and contract reference                            |
+| [`docs/whitepaper.md`](docs/whitepaper.md)                                           | Technical paper: architecture, settlement, security, evidence  |
 | [`docs/market-validation.md`](docs/market-validation.md)                           | Market landscape, competitors and business model      |
 | [`docs/qa-report-2026-08-21.md`](docs/qa-report-2026-08-21.md)                     | Adversarial QA and on-chain ground truth              |
 | [`docs/submission/demo-script.md`](docs/submission/demo-script.md)                 | Hackathon demonstration sequence                      |
