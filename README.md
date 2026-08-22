@@ -924,6 +924,7 @@ to verifiable blockchain settlement.
 | [`docs/win-pattern-review.md`](docs/win-pattern-review.md)                         | 20-hackathon winner-pattern review and repositioning  |
 | [`docs/qa-report-2026-08-21.md`](docs/qa-report-2026-08-21.md)                     | Adversarial QA and on-chain ground truth              |
 | [`docs/submission/demo-script.md`](docs/submission/demo-script.md)                 | Hackathon demonstration sequence                      |
+| [`docs/submission/demo-runbook-id.md`](docs/submission/demo-runbook-id.md)         | Bahasa Indonesia demo runbook: preparation, steps, fallback |
 | [`docs/submission/voiceover-script-en.md`](docs/submission/voiceover-script-en.md) | English submission video voice-over                   |
 
 ---
