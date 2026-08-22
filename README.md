@@ -4,9 +4,9 @@
 
 # Credo
 
-### The Settlement Operating System for Stablecoin Business Payments
+### The Proof Layer for Stablecoin Business Payments
 
-**Invoice · Payroll · Reconciliation · Accounting Evidence**
+**One verifiable settlement primitive · Invoice · Payroll · Reconciliation · Accounting Evidence**
 
 Powered by **verifiable cross-chain settlement** through
 **Attestcoin Protocol × Creditcoin**
@@ -839,7 +839,7 @@ to:
 
 > **How do we operate a company whose payments happen on-chain?**
 
-Credo's long-term goal is to become the settlement operating system connecting:
+Credo's long-term goal is to become the verifiable settlement layer connecting:
 
 ```text
 Invoices
