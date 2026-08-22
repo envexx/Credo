@@ -33,7 +33,7 @@ Delivered:
 Target: 22 August–4 September 2026  
 Owner: Engineering
 
-Status: **In progress** — managed PostgreSQL, migration deployment, heartbeat/backlog health, restart-safe leases, security headers, auth throttling, session revocation, and CI security scans are complete. Public hosting, external alert delivery, backup drill, and hosted failure exercises remain.
+Status: **In progress** — managed PostgreSQL, migration deployment, heartbeat/backlog health, restart-safe leases, security headers, auth throttling, session revocation, CI security scans, public hosting (Vercel + VPS worker + VPS PostgreSQL), health watchdog, and operator runbook are complete. Automated DB backups, restore drill, hosted failure exercises, and a remote green CI run remain.
 
 Work:
 

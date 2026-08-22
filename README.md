@@ -914,6 +914,7 @@ to verifiable blockchain settlement.
 | [`docs/product-status.md`](docs/product-status.md)                                 | Current implementation, deployments and known risks   |
 | [`docs/pitch-deck.md`](docs/pitch-deck.md)                                         | 12-slide product and business narrative               |
 | [`docs/roadmap.md`](docs/roadmap.md)                                               | Phase 0–4 roadmap with measurable exit criteria       |
+| [`docs/runbook.md`](docs/runbook.md)                                               | Operator runbook: health, deploy, backup, incidents    |
 | [`docs/architecture.md`](docs/architecture.md)                                     | Architecture, system behavior and recovery            |
 | [`docs/attestcoin-integration.md`](docs/attestcoin-integration.md)                 | Attestcoin proof lifecycle and replay identity        |
 | [`docs/threat-model.md`](docs/threat-model.md)                                     | Security assumptions, attack surfaces and mitigations |
