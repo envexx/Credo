@@ -34,13 +34,15 @@ At this stage the invoice is still a draft. No transaction, no gas fees.
 
 When I press "Publish on Creditcoin", the obligation becomes immutable: token, receiver, amount, and expiry are registered on Creditcoin.
 
-## 01:10–01:30 — Invoice: pay + verify
+## 01:10–01:30 — Invoice: pay + verify (DEMO MOMENT)
 
-[Pick up the pace slightly when the wallet appears]
+[Pick up the pace slightly when the wallet appears — this is the moment]
 
 The invoice is now open for payment. Wallet A signs the transaction, and USDC moves straight to Wallet B.
 
-But a successful transaction isn't enough. Attestcoin proves the source transaction, then ProofPaySettlement validates it on Creditcoin. The timeline shows it live: payment captured, proof requested, submitted, settlement finalized.
+But a successful transaction isn't enough. Attestcoin proves the source transaction, then ProofPaySettlement validates it on Creditcoin. The timeline shows it live: payment captured, proof requested, submitted, settlement finalized — and the journal posts automatically.
+
+One payment. One proof. One on-chain settlement. One balanced ledger entry. Nothing trusted to us.
 
 ## 01:30–01:45 — Receipt + ledger
 
@@ -80,8 +82,8 @@ Paid less than the obligation? Rejected. The underpayment becomes a reconciliati
 
 From payment intent… to audit-ready evidence.
 
-Credo connects USDC payments, Attestcoin verification, Creditcoin settlement, reconciliation, and accounting — without taking control of user funds.
+Credo is one verifiable settlement primitive: USDC payments, Attestcoin verification, Creditcoin settlement, reconciliation, and accounting — connected without taking control of user funds. Any application that needs proven payment history — a lender, an auditor, an AI finance agent — can build on the same evidence.
 
 [Pause]
 
-Credo. Stablecoin payment operations you can prove.
+Credo. Payment operations you can prove. Built on Creditcoin.

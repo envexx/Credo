@@ -3,6 +3,7 @@
 **Target duration:** ~2:55 (11 balanced segments, 10–20s each, one hero shot)
 **Format:** SHOT / VO / TEXT columns — not prose narration.
 **Language:** English (VO + on-screen TEXT, UI is English).
+**Demo moment (30–90s):** Segment 5 is *the* moment — one payment → proof → on-chain settlement → automatic ledger posting, live. Everything else (segments 6–10) is the same primitive in different shapes. If time runs short, keep 1–5 intact and compress 6–10.
 
 ## Wallet cast
 
@@ -40,11 +41,11 @@ Invoice: A → B      Payroll: A → B + C (single BatchPay tx)
 |---|---|---|
 | Invoices → New invoice → select USDC → receiver B → amount → expiry → Create draft → Publish on Creditcoin. | We create an invoice for Wallet B: USDC, amount, expiry. Still a draft — no transaction yet. The moment we publish, this obligation becomes immutable on Creditcoin. | Draft → **Publish on Creditcoin** → immutable obligation |
 
-## Segment 5 — INVOICE: PAY + VERIFY · 20s (core)
+## Segment 5 — INVOICE: PAY + VERIFY · 20s (DEMO MOMENT · core)
 
 | SHOT | VO | TEXT |
 |---|---|---|
-| Invoice detail status OPEN → Pay with wallet → confirm with A → proof timeline: captured → proof requested → submitted → finalized → status SETTLED. | Wallet A pays USDC straight to Wallet B. The hash goes to the worker, Attestcoin proves the transaction, and ProofPaySettlement validates it on Creditcoin. The invoice turns settled — and the accounting journal posts automatically. | Pay with wallet → **proof timeline** → SETTLED |
+| Invoice detail status OPEN → Pay with wallet → confirm with A → proof timeline: captured → proof requested → submitted → finalized → status SETTLED → journal posts. | Wallet A pays USDC straight to Wallet B. The hash goes to the worker, Attestcoin proves the transaction, and ProofPaySettlement validates it on Creditcoin. The invoice turns settled — and the accounting journal posts automatically. One payment, one proof, one on-chain settlement, one balanced ledger entry — nothing trusted to us. | Pay with wallet → **proof timeline** → SETTLED → journal posted |
 
 ## Segment 6 — ATOMIC PAYROLL · 20s
 
@@ -80,7 +81,7 @@ Invoice: A → B      Payroll: A → B + C (single BatchPay tx)
 
 | SHOT | VO | TEXT |
 |---|---|---|
-| Back to landing / overview + contract evidence (explorer). Slow zoom out. | From payment intent to audit-ready evidence — without ever touching user funds. Credo: stablecoin payment operations you can prove. | **Credo** — *payment operations you can prove* |
+| Back to landing / overview + contract evidence (explorer). Slow zoom out. | From payment intent to audit-ready evidence — without ever touching user funds. One primitive that lenders, auditors, and AI finance agents can build on. Credo: payment operations you can prove, built on Creditcoin. | **Credo** — *payment operations you can prove* · *built on Creditcoin* |
 
 ---
 

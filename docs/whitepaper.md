@@ -34,17 +34,23 @@ The result is that a payment is "final" in the bank sense only if you trust the 
 
 ## 2. Solution
 
-Credo creates a verifiable chain:
+Credo exposes **one primitive** — *verifiable settlement evidence* — not a feature suite:
 
 ```text
 Business Obligation → Payment Intent → Stablecoin Transaction → Cross-Chain Proof
-        → On-Chain Settlement → Accounting Evidence
+        → On-Chain Settlement → Evidence (reconciliation · ledger · receipts)
 ```
 
 Every obligation is bound to its **token, receiver, expected amount, expiry, commitment,
 source chain, and source transaction**. Attestcoin proves the source payment; the
 `ProofPaySettlement` contract on Creditcoin verifies and finalizes it; PostgreSQL stores the
 operational read model and the balanced ledger.
+
+The primitive is designed to be **consumed by other systems**, not only by Credo's own
+console: lending protocols can treat a finalized settlement as repayment evidence, AI
+financial agents can read verified payment history, auditors can verify public receipts, and
+accounting systems can import the balanced journals. This is the same shape as other
+ecosystem primitives — one capability that many applications build on.
 
 ## 3. Architecture
 
@@ -81,6 +87,9 @@ leases, four focused packages, and two non-upgradeable Solidity contracts.
 Settlement authority is the **on-chain event**, not an API response, webhook, or database flag.
 
 ## 5. Product Workflows
+
+The workflows below are **consequences of the same primitive** — each one is a different way
+to reach the same end state: an obligation finalized as verifiable evidence on Creditcoin.
 
 | Workflow | Flow |
 |---|---|

@@ -61,7 +61,7 @@ export default function Home() {
       <section className="trust-bar" aria-label="Protocol facts"><span>NON-CUSTODIAL</span><span>REAL TESTNET TRANSACTIONS</span><span>REPLAY PROTECTED</span><span>DOUBLE-ENTRY LEDGER</span></section>
 
       <section className="workflow-section" id="product">
-        <header className="section-heading"><div><p className="eyebrow">REFERENCE CLIENT / 01</p><h2>One settlement layer.<br />Three working workflows.</h2></div><p>Invoice, payroll, and reconciliation demonstrate the same reusable primitive: a source-chain payment finalized as business evidence on Creditcoin.</p></header>
+        <header className="section-heading"><div><p className="eyebrow">REFERENCE CLIENT / 01</p><h2>One settlement primitive.<br />Three working workflows.</h2></div><p>Invoice, payroll, and reconciliation demonstrate the same reusable primitive: a source-chain payment finalized as verifiable business evidence on Creditcoin — a layer any application can build on.</p></header>
         <div className="workflow-grid">{workflows.map(([number, title, body]) => <Card key={title}><span>{number}</span><div className="workflow-icon" aria-hidden="true" /><h3>{title}</h3><p>{body}</p><a href="/overview">Open workflow <span aria-hidden="true">↗</span></a></Card>)}</div>
       </section>
 
