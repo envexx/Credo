@@ -1,201 +1,976 @@
+<div align="center">
+
 # Credo
 
-**The settlement operating system for stablecoin business payments.**
+### The Settlement Operating System for Stablecoin Business Payments
 
-Invoice, payroll, reconciliation, and accounting evidence — connected by **verifiable cross-chain settlement**.
+**Invoice · Payroll · Reconciliation · Accounting Evidence**
 
-![Status](https://img.shields.io/badge/status-public%20testnet%20beta-0ea5e9)
-![Hackathon](https://img.shields.io/badge/BUIDL%20CTC%202026%20Fall-RWA%20Track-312e81)
-![Protocol](https://img.shields.io/badge/Attestcoin%20on%20Creditcoin-4ade80)
-![Version](https://img.shields.io/badge/release-0.2.0--beta.1-64748b)
-![Tests](https://img.shields.io/badge/tests-150%2B%20green-22c55e)
+Powered by **verifiable cross-chain settlement** through
+**Attestcoin Protocol × Creditcoin**
 
-> **Non-custodial.** Credo never holds customer funds or private keys. Every payment is signed
-> from the payer's own wallet; every settlement is finalized by an on-chain event — never by an API response.
+<br />
 
----
+[![Status](https://img.shields.io/badge/status-Public_Testnet_Beta-0ea5e9?style=for-the-badge)](#live-testnet-evidence)
+[![BUIDL CTC](https://img.shields.io/badge/BUIDL_CTC_2026-RWA_Track-312e81?style=for-the-badge)](#built-for-buidl-ctc-2026)
+[![Attestcoin](https://img.shields.io/badge/Attestcoin-Creditcoin-22c55e?style=for-the-badge)](#attestcoin--creditcoin)
+[![Release](https://img.shields.io/badge/release-v0.2.0--beta.1-64748b?style=for-the-badge)](#)
+[![Tests](https://img.shields.io/badge/tests-150%2B_green-22c55e?style=for-the-badge)](#verification)
 
-## Why Credo
+<br />
 
-Businesses can send stablecoins in seconds — but running payments is still fragmented:
+> **Stablecoins already move money globally.
+> Credo makes those payments usable by businesses.**
 
-- A transaction hash does not explain **which invoice or payroll obligation** was paid.
-- Finance teams **manually match** wallets, amounts, recipients, and accounting records.
-- Screenshots and database flags are **weak evidence** for auditors and counterparties.
-
-Credo binds a business obligation to its **token, receiver, amount, expiry, and source transaction**,
-then finalizes settlement on-chain through Attestcoin on Creditcoin. The transaction **is** the proof.
-
-| Capability | What it means |
-|---|---|
-| 🧾 **Invoice settlement** | Publish immutable obligation → client pays USDC from any wallet → auto-settle |
-| 👥 **Atomic payroll** | One `BatchPay` transaction pays N contractors → all-or-nothing settlement |
-| 🔁 **Auto-reconciliation** | Payments matched to obligations by deterministic rules; mismatches become explicit exceptions |
-| 📒 **Double-entry ledger** | Balanced journals posted only from finalized on-chain events |
-| 🧾 **Public receipts** | Shareable, account-free proof of settlement |
-| 🧩 **Browser companion** | Manifest V3 extension captures explorer transactions into the workflow |
+</div>
 
 ---
 
-## Live evidence on testnet
+## The Problem
 
-Verified end-to-end on **Ethereum Sepolia → Attestcoin → Creditcoin CC3** (2026-08-21, via RPC).
+Stablecoins solved the **movement of money**.
 
-| Workflow | Sepolia source tx | Creditcoin settlement tx | Result |
-|---|---|---|---|
-| Invoice (5.0 USDC) | [`0x232c00…cf11c`](https://sepolia.etherscan.io/tx/0x232c0029c9fe8c9d6abece160c0ae024dc3290a9c47ff84dac4e37bbba4cf11c) | [`0x88cb6e…4cd59f`](https://creditcoin-testnet.blockscout.com/tx/0x88cb6e21169f1b80f043f66fbeff36c13ccdd2f95aaf34243295e7a08b4cd59f) | ✅ `SETTLED` |
-| Payroll (1.0 + 2.0 USDC, atomic) | [`0xab7d15…986e8af`](https://sepolia.etherscan.io/tx/0xab7d15355d60880211b572ff6cf1da49659eb9f04849072dded18edcf986e8af) | [`0xadeaef…5fe7fb67`](https://creditcoin-testnet.blockscout.com/tx/0xadeaefe997d3c215e9bfcf661455906cb1ae120ef6988837ed0ede235fe7fb67) | ✅ `SETTLED` |
-| Underpayment (1.0 vs 2.0 USDC) | [`0x1004a0…85f5924`](https://sepolia.etherscan.io/tx/0x1004a0932639f777c90deb1a437dd8036277f0e9915c4a03deaac535806f5924) | [`0x6aa3ae…92396650`](https://creditcoin-testnet.blockscout.com/tx/0x6aa3ae0746fba7265668857bea0aa61be7677e3d9095a6c92115a6e392396650) | ❌ `REJECTED` (`UNDERPAID`) |
+They did not solve the **operation of payments**.
 
-- Each Creditcoin settlement receipt contains an event from the **native USC v2 verifier precompile `0x0FD2`** — verification happens on-chain, not in a backend.
-- Canonical records: [`deployments/testnet.json`](deployments/testnet.json) · [`evidence/live-testnet.json`](evidence/live-testnet.json)
-- No script invents evidence; deployment and rehearsal scripts reject missing or malformed input.
+A business can send USDC globally in seconds, but finance teams still need to answer:
+
+> **What was this payment for?**
+
+> **Was the correct invoice actually paid?**
+
+> **Did every contractor receive the exact payroll amount?**
+
+> **Can accounting prove settlement without trusting our database?**
+
+> **Can an auditor verify the payment independently?**
+
+Today, those answers are often reconstructed manually from:
+
+* transaction hashes,
+* wallet addresses,
+* spreadsheets,
+* screenshots,
+* internal database flags,
+* accounting systems,
+* and human reconciliation.
+
+A transaction hash proves that **something happened**.
+
+It does not prove that a specific **business obligation was correctly settled**.
 
 ---
 
-## Architecture
+# Credo Changes That
+
+Credo creates a verifiable connection between:
+
+```text
+Business Obligation
+        ↓
+Payment Intent
+        ↓
+Stablecoin Transaction
+        ↓
+Cross-Chain Proof
+        ↓
+On-Chain Settlement
+        ↓
+Accounting Evidence
+```
+
+Every obligation is bound to its:
+
+* token,
+* receiver,
+* expected amount,
+* expiry,
+* commitment,
+* source chain,
+* and source transaction.
+
+Credo then uses **Attestcoin Protocol on Creditcoin** to verify the originating payment and finalize settlement on-chain.
+
+### The database does not decide whether something was paid.
+
+### The settlement contract does.
+
+---
+
+## One Settlement Layer. Four Business Workflows.
+
+|    | Capability              | What Credo does                                                                                            |
+| -- | ----------------------- | ---------------------------------------------------------------------------------------------------------- |
+| 🧾 | **Invoice Settlement**  | Publish an immutable obligation → customer pays USDC from their own wallet → Credo verifies and settles it |
+| 👥 | **Atomic Payroll**      | Execute one `BatchPay` transaction for multiple contractors with all-or-nothing payment semantics          |
+| 🔁 | **Auto-Reconciliation** | Match transactions against obligations deterministically and surface mismatches as explicit exceptions     |
+| 📒 | **Accounting Evidence** | Generate balanced double-entry journals only from finalized settlement events                              |
+| 🔗 | **Public Receipts**     | Create account-free, independently verifiable settlement records                                           |
+| 🧩 | **Browser Companion**   | Capture explorer transactions directly into the Credo workflow through a Manifest V3 extension             |
+
+---
+
+# Why Credo Matters
+
+Traditional payment software usually treats the database as the final source of truth.
+
+Credo separates:
+
+```text
+Payment Execution
+        from
+Settlement Verification
+        from
+Accounting Representation
+```
+
+That distinction matters.
+
+A backend may crash.
+
+A webhook may fail.
+
+A database may be changed.
+
+An API may return an incorrect status.
+
+But a verified settlement event emitted on Creditcoin can be independently checked.
+
+> **Credo turns settlement from a database claim into cryptographic evidence.**
+
+---
+
+# How It Works
 
 ```mermaid
 flowchart LR
-    W[Payer wallet] -->|"signs USDC transfer"| S[Ethereum Sepolia<br/>BatchPay / USDC]
-    S -->|"tx hash"| P[Credo web + worker]
-    P -->|"proof request"| A[Attestcoin<br/>proof generation API]
+    A["1. Business creates obligation"] --> B["2. Payer signs USDC payment"]
+    B --> C["3. Source transaction finalized"]
+    C --> D["4. Credo requests Attestcoin proof"]
+    D --> E["5. Proof submitted to Creditcoin"]
+    E --> F["6. USC v2 verifies source payment"]
+    F --> G["7. Settlement event emitted"]
+    G --> H["8. Ledger + reconciliation updated"]
+    H --> I["9. Verifiable receipt available"]
+
+    style A fill:#111827,color:#fff
+    style E fill:#312e81,color:#fff
+    style F fill:#166534,color:#fff
+    style G fill:#0f766e,color:#fff
+```
+
+### Settlement authority
+
+**The Creditcoin settlement event is the final authority.**
+
+Not:
+
+```text
+❌ API response
+❌ webhook
+❌ browser state
+❌ screenshot
+❌ database status
+```
+
+Credo only transitions an obligation into a finalized state after the expected on-chain settlement event is observed.
+
+---
+
+# Live Testnet Evidence
+
+Credo is not only an architecture proposal.
+
+The complete flow has been executed end-to-end across:
+
+```text
+Ethereum Sepolia
+      ↓
+Attestcoin Proof
+      ↓
+Creditcoin CC3
+```
+
+**Verification date:** August 21, 2026
+**Environment:** Public testnet
+**Evidence:** Independently inspectable through public block explorers
+
+---
+
+## ✅ Invoice Settlement
+
+**Expected:** `5.0 USDC`
+
+| Step                  | Transaction                                                                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Source payment        | [`0x232c00…cf11c`](https://sepolia.etherscan.io/tx/0x232c0029c9fe8c9d6abece160c0ae024dc3290a9c47ff84dac4e37bbba4cf11c)               |
+| Creditcoin settlement | [`0x88cb6e…4cd59f`](https://creditcoin-testnet.blockscout.com/tx/0x88cb6e21169f1b80f043f66fbeff36c13ccdd2f95aaf34243295e7a08b4cd59f) |
+| Final state           | **✅ `SETTLED`**                                                                                                                      |
+
+---
+
+## ✅ Atomic Payroll
+
+**Payments:** `1.0 USDC + 2.0 USDC`
+
+| Step                  | Transaction                                                                                                                            |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Source payment        | [`0xab7d15…986e8af`](https://sepolia.etherscan.io/tx/0xab7d15355d60880211b572ff6cf1da49659eb9f04849072dded18edcf986e8af)               |
+| Creditcoin settlement | [`0xadeaef…5fe7fb67`](https://creditcoin-testnet.blockscout.com/tx/0xadeaefe997d3c215e9bfcf661455906cb1ae120ef6988837ed0ede235fe7fb67) |
+| Final state           | **✅ `SETTLED`**                                                                                                                        |
+
+---
+
+## ❌ Underpayment Rejection
+
+**Required:** `2.0 USDC`
+**Paid:** `1.0 USDC`
+
+| Step                          | Transaction                                                                                                                            |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Source payment                | [`0x1004a0…85f5924`](https://sepolia.etherscan.io/tx/0x1004a0932639f777c90deb1a437dd8036277f0e9915c4a03deaac535806f5924)               |
+| Creditcoin settlement attempt | [`0x6aa3ae…92396650`](https://creditcoin-testnet.blockscout.com/tx/0x6aa3ae0746fba7265668857bea0aa61be7677e3d9095a6c92115a6e392396650) |
+| Final state                   | **❌ `REJECTED — UNDERPAID`**                                                                                                           |
+
+This negative-path test is important.
+
+Credo does not simply prove that a transaction exists.
+
+It proves whether the transaction satisfies the **business obligation**.
+
+---
+
+## On-Chain Verification
+
+Each Creditcoin settlement receipt contains an event produced through the native:
+
+```text
+USC v2 Verifier Precompile
+0x0FD2
+```
+
+That means verification happens **inside the Creditcoin execution environment**.
+
+Not inside the Credo backend.
+
+Canonical evidence is stored in:
+
+```text
+deployments/testnet.json
+evidence/live-testnet.json
+```
+
+Deployment and rehearsal scripts reject missing or malformed evidence rather than generating synthetic proof data.
+
+---
+
+# Attestcoin × Creditcoin
+
+Attestcoin is not an auxiliary integration in Credo.
+
+It is part of the **settlement trust model**.
+
+Without Attestcoin, Credo would need to trust:
+
+* RPC responses,
+* centralized indexers,
+* backend observers,
+* or external oracle infrastructure
+
+to determine whether a source-chain payment happened.
+
+Instead:
+
+```text
+Ethereum Payment
+       ↓
+Attestcoin Proof Generation
+       ↓
+Cryptographic Proof
+       ↓
+Creditcoin USC Verification
+       ↓
+Business Settlement
+```
+
+The result is a business payment system where a Creditcoin contract can reason about a payment originating from another blockchain.
+
+---
+
+# Architecture
+
+```mermaid
+flowchart LR
+
+    W["Payer Wallet"]
+    S["Ethereum Sepolia<br/>USDC / BatchPay"]
+    P["Credo Web + Worker"]
+    A["Attestcoin<br/>Proof Generation"]
+    C["Creditcoin CC3<br/>ProofPaySettlement"]
+    V[("USC v2<br/>Verifier 0x0FD2")]
+    D[("PostgreSQL<br/>Read Model + Ledger")]
+    U["Next.js Dashboard<br/>API + Receipts"]
+    E["Browser Companion"]
+
+    W -->|"signs payment"| S
+    S -->|"source tx hash"| P
+    P -->|"proof request"| A
     A -->|"Merkle + continuity proof"| P
-    P -->|"settleInvoice / settlePayRun"| C[Creditcoin CC3<br/>ProofPaySettlement]
-    C -->|"native verify via 0x0FD2"| V[(USC v2<br/>verifier)]
-    C -->|"settlement event"| D[PostgreSQL<br/>read model + double-entry ledger]
-    D -->|"reconciliation / receipts / reports"| U[Next.js dashboard + API]
-    E[Browser companion] -->|"captures tx"| P
+    P -->|"settleInvoice / settlePayRun"| C
+    C -->|"native verification"| V
+    C -->|"settlement event"| D
+    D -->|"reconciliation + accounting"| U
+    E -->|"captures explorer tx"| P
+
     style C fill:#312e81,color:#fff
+    style V fill:#166534,color:#fff
     style D fill:#0f172a,color:#fff
 ```
 
-**Settlement authority:** the Creditcoin contract event — not an API response — finalizes an obligation.
-Wrong token, wrong receiver, underpayment, expired commitment, failed receipt, and replay are all rejected on-chain.
-
 ---
 
-## Repository layout
+# Settlement Rules
+
+A valid source transaction must satisfy the obligation exactly.
+
+Credo verifies:
 
 ```text
-apps/web/          Next.js marketing site, dashboard, API routes, public receipts
-apps/worker/       Proof jobs, Creditcoin submission, event indexing, health
-apps/extension/    Manifest V3 side-panel companion
-packages/attestcoin/  Proof API client, proof types, replay identity
-packages/domain/      State machines, matching, money, ledger rules
-packages/database/    Prisma schema, client, transactions, job leases, settlement application
-packages/ui/          Shared React primitives and status presentation
-contracts/        BatchPay (Sepolia) · ProofPaySettlement (CC3) · decoders · fuzz/invariant tests
-scripts/          Deploy, seed, live rehearsal, and evidence capture
-docs/             Architecture, threat model, API, market validation, QA, submission
+✓ Source chain
+✓ Transaction success
+✓ Expected token
+✓ Expected receiver
+✓ Required amount
+✓ Expiration
+✓ Commitment
+✓ Source transaction identity
+✓ Replay protection
 ```
 
-## Tech stack
+Examples rejected by the settlement layer:
 
-| Layer | Choice |
-|---|---|
-| Monorepo | pnpm 11.22 · TypeScript 5.7 · Node 22 |
-| Web/API | Next.js 16.3 · React 19.2 · Tailwind CSS 4 · viem 2.55 · Zod 3.25 |
-| Data | PostgreSQL 16 · Prisma 6.19 |
-| Worker | TypeScript · PostgreSQL job leases (no Redis) |
-| Contracts | Solidity 0.8.28 · Foundry (unit, fuzz, invariant) |
-| Extension | Chrome Manifest V3 |
-| Tests | Vitest 3 · Playwright · Forge |
+```text
+Wrong token       → REJECTED
+Wrong recipient   → REJECTED
+Underpayment      → REJECTED
+Expired payment   → REJECTED
+Failed receipt    → REJECTED
+Proof replay      → REJECTED
+```
 
 ---
 
-## Quickstart
+# Product Architecture
 
-**Requirements:** Node 22 · pnpm 11.22 · PostgreSQL 16 · Foundry
+Credo is intentionally separated into independent financial domains.
 
-```sh
-cp .env.example .env                 # fill worker + chain variables
-docker compose up -d postgres        # or use a local PostgreSQL 16
-pnpm install --frozen-lockfile
-pnpm --filter @credo/database generate
-pnpm --filter @credo/database exec prisma migrate deploy --schema prisma/schema.prisma
-pnpm --filter @credo/web dev      # http://127.0.0.1:3000
+```text
+                         ┌─────────────────┐
+                         │      Credo      │
+                         └────────┬────────┘
+                                  │
+             ┌────────────────────┼────────────────────┐
+             │                    │                    │
+       ┌─────▼─────┐       ┌─────▼─────┐       ┌─────▼─────┐
+       │ Invoices  │       │  Payroll  │       │ Receipts  │
+       └─────┬─────┘       └─────┬─────┘       └───────────┘
+             │                    │
+             └──────────┬─────────┘
+                        │
+                 ┌──────▼──────┐
+                 │ Settlement  │
+                 └──────┬──────┘
+                        │
+              ┌─────────▼─────────┐
+              │ Attestcoin Proof  │
+              └─────────┬─────────┘
+                        │
+               ┌────────▼────────┐
+               │ Creditcoin USC │
+               └────────┬────────┘
+                        │
+          ┌─────────────▼─────────────┐
+          │ Reconciliation + Ledger  │
+          └───────────────────────────┘
 ```
 
-Run the worker in a second terminal:
+---
 
-```sh
+# Repository
+
+```text
+credo/
+│
+├── apps/
+│   ├── web/               Next.js product, dashboard, API and receipts
+│   ├── worker/            Proof jobs, settlement submission and indexing
+│   └── extension/         Manifest V3 browser companion
+│
+├── packages/
+│   ├── attestcoin/        Proof client, proof types and replay identity
+│   ├── domain/            State machines, matching, money and ledger rules
+│   ├── database/          Prisma, transactions, jobs and settlement application
+│   └── ui/                Shared React components and status primitives
+│
+├── contracts/
+│   ├── BatchPay           Atomic source-chain payroll
+│   ├── ProofPaySettlement Creditcoin settlement authority
+│   ├── decoders/          Attestcoin proof decoding
+│   └── test/              Unit, fuzz and invariant tests
+│
+├── scripts/
+│   ├── deploy
+│   ├── seed
+│   ├── live rehearsal
+│   └── evidence capture
+│
+├── deployments/
+├── evidence/
+└── docs/
+```
+
+---
+
+# Tech Stack
+
+| Layer                        | Technology                                 |
+| ---------------------------- | ------------------------------------------ |
+| **Monorepo**                 | pnpm 11.22 · TypeScript 5.7 · Node.js 22   |
+| **Frontend / API**           | Next.js 16.3 · React 19.2 · Tailwind CSS 4 |
+| **Web3**                     | viem 2.55                                  |
+| **Validation**               | Zod 3.25                                   |
+| **Database**                 | PostgreSQL 16 · Prisma 6.19                |
+| **Worker**                   | TypeScript · PostgreSQL job leases         |
+| **Smart Contracts**          | Solidity 0.8.28                            |
+| **Contract Tooling**         | Foundry                                    |
+| **Browser Extension**        | Chrome Manifest V3                         |
+| **Testing**                  | Vitest 3 · Playwright · Forge              |
+| **Source Chain**             | Ethereum Sepolia                           |
+| **Settlement Chain**         | Creditcoin CC3                             |
+| **Cross-Chain Verification** | Attestcoin Protocol / USC v2               |
+
+### Intentionally no Redis dependency
+
+Credo's worker uses PostgreSQL-backed job leases, reducing infrastructure requirements while keeping settlement processing recoverable and idempotent.
+
+---
+
+# Quickstart
+
+## Requirements
+
+```text
+Node.js 22
+pnpm 11.22
+PostgreSQL 16
+Foundry
+```
+
+Clone and configure:
+
+```bash
+cp .env.example .env
+
+pnpm install --frozen-lockfile
+
+pnpm --filter @credo/database generate
+
+pnpm --filter @credo/database exec prisma migrate deploy \
+  --schema prisma/schema.prisma
+```
+
+Start the web application:
+
+```bash
+pnpm --filter @credo/web dev
+```
+
+Open:
+
+```text
+http://127.0.0.1:3000
+```
+
+Run the worker separately:
+
+```bash
 pnpm build
+
 node apps/worker/dist/index.js
 ```
 
-Load the browser companion (unpacked) for the same origin:
+---
 
-```sh
-APP_BASE_URL=http://127.0.0.1:3000 pnpm --filter @credo/extension build
-# Chrome → chrome://extensions → Load unpacked → apps/extension/dist
+## Optional Local PostgreSQL via Docker
+
+```bash
+docker compose up -d postgres
 ```
 
-Health checks (no secrets returned): `GET /api/health` · `node apps/worker/dist/health.js`
-
-Production web image — public token address at build time, secrets only at runtime:
-
-```sh
-docker build --build-arg SOURCE_USDC_ADDRESS=0x... -f Dockerfile.web -t credo-web:beta .
-docker run --env-file .env -p 3000:3000 credo-web:beta
-```
+A locally installed PostgreSQL 16 instance can be used instead.
 
 ---
 
-## Verify
+# Browser Companion
 
-```sh
-pnpm test            # full workspace, serial (shared test database)
+Build the Chrome Manifest V3 extension:
+
+```bash
+APP_BASE_URL=http://127.0.0.1:3000 \
+pnpm --filter @credo/extension build
+```
+
+Then open:
+
+```text
+chrome://extensions
+```
+
+Enable **Developer Mode** → **Load unpacked** → select:
+
+```text
+apps/extension/dist
+```
+
+The companion can capture supported explorer transactions and pass them directly into the Credo reconciliation workflow.
+
+---
+
+# Health
+
+Web:
+
+```http
+GET /api/health
+```
+
+Worker:
+
+```bash
+node apps/worker/dist/health.js
+```
+
+Health endpoints never return application secrets.
+
+---
+
+# Verification
+
+Credo contains multiple verification layers spanning application logic, database behavior, browser flows, and smart contracts.
+
+```bash
+pnpm test
+
 pnpm typecheck
-pnpm build           # Next.js build is the real TS gate
+
+pnpm build
+
 forge test --root contracts -vv
 ```
 
-CI runs all of the above — plus migrations from an empty database — on every push and pull request.
+CI additionally verifies:
+
+```text
+✓ Workspace tests
+✓ TypeScript
+✓ Production Next.js build
+✓ Solidity unit tests
+✓ Solidity fuzz tests
+✓ Solidity invariant tests
+✓ Empty-database migrations
+```
+
+More than **150 automated tests** are currently green.
 
 ---
 
-## Deploy to testnet
+# Testnet Contracts
 
-| Contract | Network | Address |
-|---|---|---|
-| `BatchPay` | Ethereum Sepolia | [`0x5c042c3d0b69ab95d7427175117c75218c6efd6b`](https://sepolia.etherscan.io/address/0x5c042c3d0b69ab95d7427175117c75218c6efd6b) |
-| `ProofPaySettlement` | Creditcoin CC3 | [`0xff70c845295dbda896207a56e143c4677588b311`](https://creditcoin-testnet.blockscout.com/address/0xff70c845295dbda896207a56e143c4677588b311) |
+| Contract             | Network          | Address                                                                                                                                      |
+| -------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BatchPay`           | Ethereum Sepolia | [`0x5c042c3d0b69ab95d7427175117c75218c6efd6b`](https://sepolia.etherscan.io/address/0x5c042c3d0b69ab95d7427175117c75218c6efd6b)              |
+| `ProofPaySettlement` | Creditcoin CC3   | [`0xff70c845295dbda896207a56e143c4677588b311`](https://creditcoin-testnet.blockscout.com/address/0xff70c845295dbda896207a56e143c4677588b311) |
 
-```sh
-pnpm deploy:source       # forge create BatchPay on Sepolia
-pnpm deploy:creditcoin   # deploy decoders + ProofPaySettlement on CC3
-pnpm seed:demo           # demo organization, invoice, pay run
-pnpm rehearse:live       # real invoice, payroll, and negative-path rehearsal
+---
+
+# Testnet Deployment
+
+Deploy the source-chain payroll contract:
+
+```bash
+pnpm deploy:source
+```
+
+Deploy Creditcoin settlement contracts and proof decoders:
+
+```bash
+pnpm deploy:creditcoin
+```
+
+Create demonstration business data:
+
+```bash
+pnpm seed:demo
+```
+
+Run real invoice, payroll, and negative-path settlement flows:
+
+```bash
+pnpm rehearse:live
 ```
 
 ---
 
-## Security model
+# Production Container
 
-- **Non-custodial:** no component holds or transfers customer funds except the user-invoked `BatchPay`; no private keys in PostgreSQL; extension scoped to `activeTab`, `contextMenus`, `sidePanel`, `storage`.
-- **On-chain validation:** receipt success, token, receiver, amount, expiry, commitment, source chain, and replay identity (`keccak256(chainKey, blockHeight, transactionIndex)`).
-- **Idempotent everywhere:** every financial mutation carries an idempotency key; event application is replay-safe; journals balance inside one database transaction.
-- **Wallet auth:** origin-bound, purpose-bound signed challenges; server-side session revocation; capability-based authorization (owner / operator / viewer).
-- **Secret hygiene:** `.env` gitignored, `.env.example` names only; health endpoints and extension storage never expose secrets.
+The public source USDC token address is provided at build time.
 
----
+Secrets remain runtime-only.
 
-## Documentation
+```bash
+docker build \
+  --build-arg SOURCE_USDC_ADDRESS=0x... \
+  -f Dockerfile.web \
+  -t credo-web:beta .
+```
 
-| Doc | Purpose |
-|---|---|
-| [Product status](docs/product-status.md) | What exists, verified deployments, known risks |
-| [Pitch deck](docs/pitch-deck.md) | 12-slide narrative (hypotheses labeled) |
-| [Roadmap](docs/roadmap.md) | Phase 0–4 with objective exit criteria |
-| [Architecture](docs/architecture.md) | System behavior and recovery model |
-| [Attestcoin integration](docs/attestcoin-integration.md) | Proof flow and replay identity |
-| [Threat model](docs/threat-model.md) | Security assumptions and mitigations |
-| [API](docs/api.md) | Route and contract reference |
-| [Market validation](docs/market-validation.md) | Competitors, gap, business model |
-| [QA report](docs/qa-report-2026-08-21.md) | Adversarial verification, on-chain ground truth |
-| [Demo script](docs/submission/demo-script.md) · [Voice-over (EN)](docs/submission/voiceover-script-en.md) | 3-minute shot-list demo flow |
+Run:
+
+```bash
+docker run \
+  --env-file .env \
+  -p 3000:3000 \
+  credo-web:beta
+```
 
 ---
 
-**Credo** · Built for **BUIDL CTC 2026 Fall — BUIDL For The Real World** · RWA Track · Attestcoin Protocol on Creditcoin
+# Security Model
+
+Credo is designed around one rule:
+
+> **Never require the user to trust Credo with their funds.**
+
+## 🔐 Non-Custodial
+
+Credo never stores:
+
+```text
+✗ Customer private keys
+✗ Seed phrases
+✗ Custodial balances
+```
+
+Every payment is signed from the payer's own wallet.
+
+The only contract capable of transferring user-selected source-chain funds is the explicitly invoked `BatchPay` flow.
+
+---
+
+## ⛓ On-Chain Validation
+
+The settlement contract validates:
+
+* successful source receipt,
+* token address,
+* payment receiver,
+* amount,
+* expiry,
+* commitment,
+* source chain,
+* transaction identity,
+* replay protection.
+
+Replay identity is derived from:
+
+```solidity
+keccak256(
+    chainKey,
+    blockHeight,
+    transactionIndex
+)
+```
+
+---
+
+## 🔁 Idempotent Financial Operations
+
+Every financial mutation carries an idempotency key.
+
+Settlement event processing is replay-safe.
+
+Ledger journals are committed only when the corresponding balanced journal can be written in the same database transaction.
+
+---
+
+## 👛 Wallet Authentication
+
+Authentication uses signed challenges that are:
+
+```text
+✓ Origin-bound
+✓ Purpose-bound
+✓ Expiring
+✓ Server-verifiable
+```
+
+Sessions support server-side revocation.
+
+Authorization is capability-based:
+
+```text
+OWNER
+OPERATOR
+VIEWER
+```
+
+---
+
+## 🔑 Secret Hygiene
+
+Credo enforces:
+
+```text
+.env          → gitignored
+.env.example  → variable names only
+
+Health API    → never exposes secrets
+Extension     → never stores backend secrets
+Database      → never stores private keys
+```
+
+Chrome permissions are limited to:
+
+```text
+activeTab
+contextMenus
+sidePanel
+storage
+```
+
+---
+
+# Accounting Model
+
+Credo's ledger is downstream from settlement.
+
+That ordering is deliberate.
+
+```text
+Blockchain Payment
+       ↓
+Verified Settlement
+       ↓
+Settlement Event
+       ↓
+Accounting Journal
+```
+
+Not:
+
+```text
+Blockchain Payment
+       ↓
+Database assumes success
+       ↓
+Accounting entry
+```
+
+Every journal must balance:
+
+```text
+Σ Debit = Σ Credit
+```
+
+and is only created from finalized settlement state.
+
+This creates a clear provenance chain from:
+
+**business obligation → payment → proof → settlement → accounting record**
+
+---
+
+# What Makes Credo Different?
+
+| Payment Infrastructure        |       Typical System |           Credo |
+| ----------------------------- | -------------------: | --------------: |
+| Send stablecoins              |                    ✅ |               ✅ |
+| Invoice tracking              |                    ✅ |               ✅ |
+| Payroll                       |                    ✅ |               ✅ |
+| Reconciliation                |      ⚠️ Often manual | ✅ Deterministic |
+| Accounting ledger             |                    ✅ |               ✅ |
+| Source-chain proof            | ❌ / trusted provider |               ✅ |
+| Cross-chain verification      |                    ❌ |    ✅ Attestcoin |
+| Settlement enforced on-chain  |                    ❌ |               ✅ |
+| Database independent evidence |                    ❌ |               ✅ |
+| Public settlement receipts    |                 Rare |               ✅ |
+| Non-custodial                 |               Varies |               ✅ |
+
+Credo is not trying to create another wallet.
+
+It is creating the **business operating layer around stablecoin settlement**.
+
+---
+
+# The Long-Term Vision
+
+Stablecoin payments are becoming infrastructure.
+
+Businesses will increasingly pay:
+
+```text
+Employees
+Contractors
+Suppliers
+Marketplaces
+Treasuries
+AP invoices
+Cross-border vendors
+```
+
+directly on-chain.
+
+As that happens, the bottleneck shifts from:
+
+> **How do we send stablecoins?**
+
+to:
+
+> **How do we operate a company whose payments happen on-chain?**
+
+Credo's long-term goal is to become the settlement operating system connecting:
+
+```text
+Invoices
+Payroll
+Treasury
+Reconciliation
+Accounting
+Compliance Evidence
+```
+
+to verifiable blockchain settlement.
+
+---
+
+# Roadmap
+
+### Phase 0 — Settlement Primitive
+
+```text
+✓ Cross-chain payment proof
+✓ Creditcoin settlement contract
+✓ Invoice settlement
+✓ Payroll settlement
+✓ Negative-path verification
+```
+
+### Phase 1 — Business Operations
+
+```text
+✓ Reconciliation engine
+✓ Double-entry ledger
+✓ Public receipts
+✓ Browser companion
+```
+
+### Phase 2 — Production Readiness
+
+```text
+○ Additional stablecoins
+○ Additional source networks
+○ Production proof infrastructure
+○ Monitoring and operational tooling
+○ External security review
+```
+
+### Phase 3 — Finance Integrations
+
+```text
+○ Accounting integrations
+○ ERP integrations
+○ Treasury workflows
+○ Approval policies
+○ Reporting and export APIs
+```
+
+### Phase 4 — Settlement Network
+
+```text
+○ Multi-chain business obligations
+○ Programmable settlement policies
+○ Cross-border supplier payments
+○ Verifiable accounts payable
+○ Autonomous financial operations
+```
+
+---
+
+# Documentation
+
+| Document                                                                           | Purpose                                               |
+| ---------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| [`docs/product-status.md`](docs/product-status.md)                                 | Current implementation, deployments and known risks   |
+| [`docs/pitch-deck.md`](docs/pitch-deck.md)                                         | 12-slide product and business narrative               |
+| [`docs/roadmap.md`](docs/roadmap.md)                                               | Phase 0–4 roadmap with measurable exit criteria       |
+| [`docs/architecture.md`](docs/architecture.md)                                     | Architecture, system behavior and recovery            |
+| [`docs/attestcoin-integration.md`](docs/attestcoin-integration.md)                 | Attestcoin proof lifecycle and replay identity        |
+| [`docs/threat-model.md`](docs/threat-model.md)                                     | Security assumptions, attack surfaces and mitigations |
+| [`docs/api.md`](docs/api.md)                                                       | API and contract reference                            |
+| [`docs/market-validation.md`](docs/market-validation.md)                           | Market landscape, competitors and business model      |
+| [`docs/qa-report-2026-08-21.md`](docs/qa-report-2026-08-21.md)                     | Adversarial QA and on-chain ground truth              |
+| [`docs/submission/demo-script.md`](docs/submission/demo-script.md)                 | Hackathon demonstration sequence                      |
+| [`docs/submission/voiceover-script-en.md`](docs/submission/voiceover-script-en.md) | English submission video voice-over                   |
+
+---
+
+# Built for BUIDL CTC 2026
+
+<div align="center">
+
+### BUIDL CTC 2026 Fall
+
+**BUIDL For The Real World**
+
+**RWA Track**
+
+Powered by
+
+### Attestcoin Protocol × Creditcoin
+
+</div>
+
+Credo demonstrates how Attestcoin can enable a Creditcoin application to make financial decisions based on **cryptographically verified activity from another blockchain**.
+
+The integration is not decorative.
+
+It directly determines whether a business obligation becomes:
+
+```text
+SETTLED
+```
+
+or:
+
+```text
+REJECTED
+```
+
+---
+
+<div align="center">
+
+# Credo
+
+### Stablecoins move money.
+
+### Credo proves what the money settled.
+
+<br />
+
+**Non-Custodial · Cross-Chain · Verifiable · Accounting-Ready**
+
+<br />
+
+Built for **BUIDL CTC 2026 Fall — RWA Track**
+
+</div>
