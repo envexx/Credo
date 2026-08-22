@@ -4,9 +4,9 @@ import deployment from "../../../../deployments/testnet.json";
 import evidence from "../../../../evidence/live-testnet.json";
 
 export const metadata: Metadata = {
-  title: "The Settlement Operating System for Stablecoin Business Payments",
+  title: "The Proof Layer for Stablecoin Business Payments",
   description:
-    "Invoice, payroll, reconciliation, and accounting evidence connected by verifiable cross-chain settlement through Attestcoin on Creditcoin. Non-custodial and provable on-chain.",
+    "One verifiable settlement primitive: pay on Ethereum, prove through Attestcoin, finalize business settlement on Creditcoin. Reconciliation, ledger, and receipts are derived from on-chain settlement events. Non-custodial and provable on-chain.",
 };
 
 const SITE_URL = process.env.APP_BASE_URL ?? "https://credo.coresolution.digital";
@@ -88,7 +88,7 @@ export default function Home() {
         <div className="security-list"><div><span>01</span><p><strong>Non-custodial by design</strong>Funds move from the payer wallet directly to intended recipients.</p></div><div><span>02</span><p><strong>Deterministic semantics</strong>Token, receiver, amount, expiry, and replay identity are checked onchain.</p></div><div><span>03</span><p><strong>Events over promises</strong>Only finalized Creditcoin events can authorize settlement and ledger posting.</p></div></div>
       </section>
 
-      <section className="final-cta"><Badge>PUBLIC TESTNET BETA</Badge><h2>Make every payment<br />accountable by default.</h2><p>Run the working product, inspect the evidence, and follow each payment from intent to final receipt.</p><div className="actions"><ButtonLink href="/overview">Launch Credo</ButtonLink><a href="#proof" className="text-link">Review architecture <span aria-hidden="true">↗</span></a></div></section>
+      <section className="final-cta"><Badge>PUBLIC TESTNET BETA</Badge><h2>Make every payment<br />accountable by default.</h2><p>Run the working product, inspect the evidence, and follow each payment from intent to final receipt.</p><p className="mainnet-note">Built on Creditcoin's live USC verification rail — mainnet-ready infrastructure since June 2026. This public beta runs on public testnets while audit and pilot gates complete.</p><div className="actions"><ButtonLink href="/overview">Launch Credo</ButtonLink><a href="#proof" className="text-link">Review architecture <span aria-hidden="true">↗</span></a></div></section>
       <footer className="footer"><a className="brand" href="#top"><img className="brand-mark brand-mark-img" src="/logo.png" alt="Credo logo" width="36" height="36" /><span>Credo<small>VERIFIABLE SETTLEMENT</small></span></a><p>Proof-backed settlement for business payments.</p><div><span>Ethereum Sepolia</span><span>Creditcoin CC3</span><small>© 2026</small></div></footer>
     </main>
   );
