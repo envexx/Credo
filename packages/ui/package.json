@@ -11,7 +11,7 @@
   },
   "peerDependencies": { "react": "19.2.8" },
   "devDependencies": {
-    "@types/react": "19.2.8",
+    "@types/react": "19.2.18",
     "typescript": "^5.7.0",
     "vitest": "^3.0.0"
   }
