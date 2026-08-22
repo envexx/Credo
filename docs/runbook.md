@@ -101,6 +101,14 @@ PGPASSWORD="$PASS" pg_restore -h 127.0.0.1 -U credo -d credo_restore_test ~/cred
 | Stalled jobs > 0 | Worker stuck mid-job | Restart worker (leases are restart-safe); inspect `verificationJob` rows |
 | Relayer nonce conflict | Web publish + worker settle same second | Retry the failed transaction (demo scale only) |
 
+### Failure exercise log
+
+| Date | Exercise | Result |
+|---|---|---|
+| 2026-08-22 | Backup + restore drill | ✅ 20 tables restored from `pg_dump`; test DB dropped |
+| 2026-08-22 | Worker `kill -9` restart | ✅ systemd auto-restart → `active`; heartbeat healthy; web health `ok` |
+| 2026-08-22 | Duplicate delivery / delayed confirmation / RPC outage | ⬜ pending (procedures in §5; needs active jobs to exercise) |
+
 ## 6. Secrets & hygiene
 
 - `.env` on the VPS holds `CREDITCOIN_RELAYER_PRIVATE_KEY` + `DATABASE_URL` (credo DB password).
