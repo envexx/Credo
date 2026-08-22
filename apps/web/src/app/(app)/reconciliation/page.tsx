@@ -1,5 +1,5 @@
 "use client";
-import { Badge, Card, Table } from "@proofpay/ui";
+import { Badge, Card, Table } from "@credo/ui";
 import { FormEvent, useEffect, useState } from "react";
 type Item = { id: string; code: string; differenceAtomic: string | null; createdAt: string; resolvedAt: string | null; resolutionNote: string | null; settlement: { sourceTxHash: string } | null };
 export default function ReconciliationPage() {

@@ -1,5 +1,5 @@
-import { AttestcoinClient, type ProofBundle } from "@proofpay/attestcoin";
-import { db, heartbeatWorker, leaseNextJob } from "@proofpay/database";
+import { AttestcoinClient, type ProofBundle } from "@credo/attestcoin";
+import { db, heartbeatWorker, leaseNextJob } from "@credo/database";
 import { createPublicClient, createWalletClient, defineChain, http, type Address, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { processVerificationJob } from "./process-verification-job.js";
@@ -21,7 +21,7 @@ const abi = [
 function environment() {
   const rpcUrl = process.env.CREDITCOIN_RPC_URL;
   const privateKey = (process.env.SOURCE_DEPLOYER_PRIVATE_KEY ?? process.env.CREDITCOIN_RELAYER_PRIVATE_KEY) as Hex | undefined;
-  const contract = process.env.PROOFPAY_SETTLEMENT_ADDRESS as Address | undefined;
+  const contract = process.env.CREDO_SETTLEMENT_ADDRESS as Address | undefined;
   const proofUrl = process.env.PROOF_API_BASE_URL;
   const sourceRpcUrl = process.env.SOURCE_RPC_URL;
   const chainId = Number(process.env.CHAIN_ID);

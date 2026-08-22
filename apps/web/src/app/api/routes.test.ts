@@ -11,22 +11,22 @@ import { GET as currentOrganizationRoute } from "./organizations/current/route";
 import { PATCH as receiverWalletRoute } from "./organizations/current/wallet/route";
 
 const TEST_DATABASE_URL =
-  process.env.TEST_DATABASE_URL ?? "postgresql://postgres@127.0.0.1:5433/proofpay_test?schema=public";
+  process.env.TEST_DATABASE_URL ?? "postgresql://postgres@127.0.0.1:5433/credo_test?schema=public";
 const db = new PrismaClient({ datasourceUrl: TEST_DATABASE_URL });
-const owner = privateKeyToAccount(keccak256(stringToHex("ProofPay route owner")));
+const owner = privateKeyToAccount(keccak256(stringToHex("Credo route owner")));
 
 async function cleanDatabase() {
   const [database] = await db.$queryRaw<Array<{ name: string }>>`SELECT current_database() AS name`;
-  if (database?.name !== "proofpay_test") throw new Error("Refusing to clean a non-test database");
+  if (database?.name !== "credo_test") throw new Error("Refusing to clean a non-test database");
   await db.$executeRawUnsafe('TRUNCATE TABLE "AuthChallenge", "AuditLog", "Member", "Organization" CASCADE');
 }
 
 function setAuthEnvironment() {
   process.env.DATABASE_URL = TEST_DATABASE_URL;
-  process.env.AUTH_DOMAIN = "proofpay.test";
-  process.env.AUTH_ORIGIN = "https://proofpay.test";
+  process.env.AUTH_DOMAIN = "credo.test";
+  process.env.AUTH_ORIGIN = "https://credo.test";
   process.env.AUTH_CHAIN_ID = "11155111";
-  process.env.SESSION_SECRET = "proofpay-route-test-session-secret-with-at-least-32-bytes";
+  process.env.SESSION_SECRET = "credo-route-test-session-secret-with-at-least-32-bytes";
 }
 
 function jsonRequest(url: string, body: unknown, cookie?: string) {
@@ -39,12 +39,12 @@ function jsonRequest(url: string, body: unknown, cookie?: string) {
 
 async function signIn() {
   const issued = await challengeRoute(
-    jsonRequest("https://proofpay.test/api/auth/challenge", { address: owner.address, purpose: "SIGN_IN" }),
+    jsonRequest("https://credo.test/api/auth/challenge", { address: owner.address, purpose: "SIGN_IN" }),
   );
   const challenge = (await issued.json()) as { message: string };
   const signature = await owner.signMessage({ message: challenge.message });
   const response = await verifyRoute(
-    jsonRequest("https://proofpay.test/api/auth/verify", { address: owner.address, message: challenge.message, signature }),
+    jsonRequest("https://credo.test/api/auth/verify", { address: owner.address, message: challenge.message, signature }),
   );
   const cookie = response.headers.get("set-cookie")?.split(";", 1)[0];
   if (!cookie) throw new Error("Sign-in did not set a cookie");
@@ -76,20 +76,20 @@ describe("auth and private routes", () => {
 
     expect(response.status, JSON.stringify(body)).toBe(200);
     expect(response.headers.get("cache-control")).toBe("no-store");
-    expect(body.message).toContain("proofpay.test wants you to sign in");
-    expect(body.message).toContain("URI: https://proofpay.test");
+    expect(body.message).toContain("credo.test wants you to sign in");
+    expect(body.message).toContain("URI: https://credo.test");
     expect(body.message).toContain("Chain ID: 11155111");
     expect(body.message).not.toContain("attacker.test");
     await expect(db.authChallenge.findUniqueOrThrow({ where: { message: body.message } })).resolves.toMatchObject({
-      domain: "proofpay.test",
-      origin: "https://proofpay.test",
+      domain: "credo.test",
+      origin: "https://credo.test",
       chainId: 11155111n,
     });
   });
 
   it("verifies SIGN_IN, bootstraps once, and sets the bounded versioned session cookie", async () => {
     const issued = await challengeRoute(
-      jsonRequest("https://proofpay.test/api/auth/challenge", { address: owner.address, purpose: "SIGN_IN" }),
+      jsonRequest("https://credo.test/api/auth/challenge", { address: owner.address, purpose: "SIGN_IN" }),
     );
     const challenge = (await issued.json()) as { message: string };
     const signature = await owner.signMessage({ message: challenge.message });
@@ -108,7 +108,7 @@ describe("auth and private routes", () => {
 
     expect(response.status, JSON.stringify(body)).toBe(200);
     expect(response.headers.get("cache-control")).toBe("no-store");
-    expect(cookie).toMatch(/^proofpay_session=v1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+;/);
+    expect(cookie).toMatch(/^credo_session=v1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+;/);
     expect(cookie).toContain("HttpOnly");
     expect(cookie).toContain("Secure");
     expect(cookie).toContain("SameSite=Strict");
@@ -120,7 +120,7 @@ describe("auth and private routes", () => {
     expect(await db.auditLog.count({ where: { action: "ORGANIZATION_CREATED" } })).toBe(1);
 
     const replay = await verifyRoute(
-      jsonRequest("https://proofpay.test/api/auth/verify", { address: owner.address, message: challenge.message, signature }),
+      jsonRequest("https://credo.test/api/auth/verify", { address: owner.address, message: challenge.message, signature }),
     );
     expect(replay.status).toBe(409);
     expect(replay.headers.get("cache-control")).toBe("no-store");
@@ -129,18 +129,18 @@ describe("auth and private routes", () => {
 
   it("revokes the current session server-side on logout", async () => {
     const { cookie } = await signIn();
-    const response = await logoutRoute(jsonRequest("https://proofpay.test/api/auth/logout", {}, cookie));
+    const response = await logoutRoute(jsonRequest("https://credo.test/api/auth/logout", {}, cookie));
     expect(response.status).toBe(200);
     expect(response.headers.get("set-cookie")).toContain("Max-Age=0");
 
-    const revoked = await currentOrganizationRoute(new Request("https://proofpay.test/api/organizations/current", { headers: { cookie } }));
+    const revoked = await currentOrganizationRoute(new Request("https://credo.test/api/organizations/current", { headers: { cookie } }));
     expect(revoked.status).toBe(401);
   });
 
   it("binds receiver challenges to the current membership wallet and applies an owner change", async () => {
     const { cookie } = await signIn();
-    const attacker = privateKeyToAccount(keccak256(stringToHex("ProofPay route attacker")));
-    const receiver = privateKeyToAccount(keccak256(stringToHex("ProofPay route receiver"))).address;
+    const attacker = privateKeyToAccount(keccak256(stringToHex("Credo route attacker")));
+    const receiver = privateKeyToAccount(keccak256(stringToHex("Credo route receiver"))).address;
     const challengeResponse = await challengeRoute(
       jsonRequest(
         "https://attacker.test/api/auth/challenge",
@@ -157,14 +157,14 @@ describe("auth and private routes", () => {
     const stored = await db.authChallenge.findUniqueOrThrow({ where: { message: challenge.message } });
     expect(challengeResponse.status).toBe(200);
     expect(stored.address).toBe(owner.address);
-    expect(stored.domain).toBe("proofpay.test");
+    expect(stored.domain).toBe("credo.test");
     expect(stored.nextReceiver).toBe(receiver.toLowerCase());
 
     const signature = await owner.signMessage({ message: challenge.message });
-    const receiverB = privateKeyToAccount(keccak256(stringToHex("ProofPay route receiver B"))).address;
+    const receiverB = privateKeyToAccount(keccak256(stringToHex("Credo route receiver B"))).address;
     const mismatched = await receiverWalletRoute(
       jsonRequest(
-        "https://proofpay.test/api/organizations/current/wallet",
+        "https://credo.test/api/organizations/current/wallet",
         { receiverAddress: receiverB, message: challenge.message, signature },
         cookie,
       ),
@@ -175,7 +175,7 @@ describe("auth and private routes", () => {
 
     const changed = await receiverWalletRoute(
       jsonRequest(
-        "https://proofpay.test/api/organizations/current/wallet",
+        "https://credo.test/api/organizations/current/wallet",
         { receiverAddress: receiver.toLowerCase(), message: challenge.message, signature },
         cookie,
       ),
@@ -195,14 +195,14 @@ describe("auth and private routes", () => {
     await db.member.update({ where: { id: membership.id }, data: { role: "ADMIN" } });
 
     const current = await currentOrganizationRoute(
-      new Request("https://proofpay.test/api/organizations/current", { headers: { cookie } }),
+      new Request("https://credo.test/api/organizations/current", { headers: { cookie } }),
     );
     expect(current.status).toBe(200);
     expect(await current.json()).toMatchObject({ member: { role: "ADMIN" } });
 
     const challengeResponse = await challengeRoute(
       jsonRequest(
-        "https://proofpay.test/api/auth/challenge",
+        "https://credo.test/api/auth/challenge",
         { purpose: "CHANGE_RECEIVER_WALLET", nextReceiver: "0x0000000000000000000000000000000000000001" },
         cookie,
       ),
@@ -211,7 +211,7 @@ describe("auth and private routes", () => {
     const signature = await owner.signMessage({ message: challenge.message });
     const denied = await receiverWalletRoute(
       jsonRequest(
-        "https://proofpay.test/api/organizations/current/wallet",
+        "https://credo.test/api/organizations/current/wallet",
         {
           receiverAddress: "0x0000000000000000000000000000000000000001",
           message: challenge.message,
@@ -228,7 +228,7 @@ describe("auth and private routes", () => {
 
   it("rejects a cross-tenant signed cookie against the member/organization/wallet tuple", async () => {
     const membership = await ensureOrganizationForWallet(db, owner.address);
-    const other = privateKeyToAccount(keccak256(stringToHex("ProofPay route other tenant")));
+    const other = privateKeyToAccount(keccak256(stringToHex("Credo route other tenant")));
     const otherMembership = await ensureOrganizationForWallet(db, other.address);
     const issuedAt = Math.floor(Date.now() / 1_000);
     const token = createSessionToken(
@@ -244,8 +244,8 @@ describe("auth and private routes", () => {
       process.env.SESSION_SECRET!,
     );
     const response = await currentOrganizationRoute(
-      new Request("https://proofpay.test/api/organizations/current", {
-        headers: { cookie: `proofpay_session=${token}` },
+      new Request("https://credo.test/api/organizations/current", {
+        headers: { cookie: `credo_session=${token}` },
       }),
     );
 
@@ -256,7 +256,7 @@ describe("auth and private routes", () => {
 
   it("returns deterministic no-store validation/auth errors without internals", async () => {
     const malformed = await challengeRoute(
-      new Request("https://proofpay.test/api/auth/challenge", {
+      new Request("https://credo.test/api/auth/challenge", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: "{",
@@ -267,13 +267,13 @@ describe("auth and private routes", () => {
     expect(await malformed.json()).toEqual({ error: "Invalid JSON" });
 
     const missingSession = await currentOrganizationRoute(
-      new Request("https://proofpay.test/api/organizations/current"),
+      new Request("https://credo.test/api/organizations/current"),
     );
     expect(missingSession.status).toBe(401);
     expect(await missingSession.json()).toEqual({ error: "Unauthorized" });
 
     const badVerify = await verifyRoute(
-      jsonRequest("https://proofpay.test/api/auth/verify", {
+      jsonRequest("https://credo.test/api/auth/verify", {
         address: owner.address,
         message: "not a challenge",
         signature: "0x12",
@@ -284,7 +284,7 @@ describe("auth and private routes", () => {
 
     process.env.SESSION_SECRET = "short";
     const badConfig = await challengeRoute(
-      jsonRequest("https://proofpay.test/api/auth/challenge", { address: owner.address, purpose: "SIGN_IN" }),
+      jsonRequest("https://credo.test/api/auth/challenge", { address: owner.address, purpose: "SIGN_IN" }),
     );
     expect(badConfig.status).toBe(500);
     expect(badConfig.headers.get("cache-control")).toBe("no-store");
@@ -294,10 +294,10 @@ describe("auth and private routes", () => {
 
   it("replaces a recent challenge for the same normalized wallet", async () => {
     const first = await challengeRoute(
-      jsonRequest("https://proofpay.test/api/auth/challenge", { address: owner.address, purpose: "SIGN_IN" }),
+      jsonRequest("https://credo.test/api/auth/challenge", { address: owner.address, purpose: "SIGN_IN" }),
     );
     const replacement = await challengeRoute(
-      jsonRequest("https://proofpay.test/api/auth/challenge", {
+      jsonRequest("https://credo.test/api/auth/challenge", {
         address: owner.address.toLowerCase(),
         purpose: "SIGN_IN",
       }),
@@ -315,7 +315,7 @@ describe("auth and private routes", () => {
 
   it("validates receiver challenge/session and wallet request fields as 400/401", async () => {
     const unauthenticatedChallenge = await challengeRoute(
-      jsonRequest("https://proofpay.test/api/auth/challenge", { purpose: "CHANGE_RECEIVER_WALLET" }),
+      jsonRequest("https://credo.test/api/auth/challenge", { purpose: "CHANGE_RECEIVER_WALLET" }),
     );
     expect(unauthenticatedChallenge.status).toBe(401);
     expect(unauthenticatedChallenge.headers.get("cache-control")).toBe("no-store");
@@ -323,7 +323,7 @@ describe("auth and private routes", () => {
     const { cookie } = await signIn();
     const malformedSignature = await receiverWalletRoute(
       jsonRequest(
-        "https://proofpay.test/api/organizations/current/wallet",
+        "https://credo.test/api/organizations/current/wallet",
         { receiverAddress: owner.address, message: "message", signature: "0x12" },
         cookie,
       ),
@@ -333,7 +333,7 @@ describe("auth and private routes", () => {
 
     const malformedReceiver = await receiverWalletRoute(
       jsonRequest(
-        "https://proofpay.test/api/organizations/current/wallet",
+        "https://credo.test/api/organizations/current/wallet",
         { receiverAddress: "0x1234", message: "message", signature: `0x${"11".repeat(65)}` },
         cookie,
       ),
@@ -345,7 +345,7 @@ describe("auth and private routes", () => {
 
   it("consumes a valid sign-in but leaves no partial organization when bootstrap fails", async () => {
     const issued = await challengeRoute(
-      jsonRequest("https://proofpay.test/api/auth/challenge", { address: owner.address, purpose: "SIGN_IN" }),
+      jsonRequest("https://credo.test/api/auth/challenge", { address: owner.address, purpose: "SIGN_IN" }),
     );
     const challenge = (await issued.json()) as { message: string };
     const signature = await owner.signMessage({ message: challenge.message });
@@ -366,7 +366,7 @@ describe("auth and private routes", () => {
     let response: Response;
     try {
       response = await verifyRoute(
-        jsonRequest("https://proofpay.test/api/auth/verify", {
+        jsonRequest("https://credo.test/api/auth/verify", {
           address: owner.address,
           message: challenge.message,
           signature,

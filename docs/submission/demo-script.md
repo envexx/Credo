@@ -1,148 +1,107 @@
-# ProofPay — script video demo 5 menit
+# Credo — Video Demo Shot-list
 
-## Pemeran wallet
+**Target duration:** ~2:55 (11 balanced segments, 10–20s each, one hero shot)
+**Format:** SHOT / VO / TEXT columns — not prose narration.
+**Language:** English (VO + on-screen TEXT, UI is English).
 
-- **Wallet A:** treasury perusahaan, login, approval, dan payer.
-- **Wallet B:** penerima invoice sekaligus penerima payroll pertama.
-- **Wallet C:** penerima payroll kedua.
+## Wallet cast
 
-Alur dana:
+- **Wallet A** — company treasury (login, approval, payer)
+- **Wallet B** — invoice recipient = payroll recipient #1
+- **Wallet C** — payroll recipient #2
 
 ```text
-Invoice: Wallet A → Wallet B
-Payroll: Wallet A → Wallet B + Wallet C
+Invoice: A → B      Payroll: A → B + C (single BatchPay tx)
 ```
 
-ProofPay tidak membuat wallet, menyimpan private key, atau memegang dana pengguna.
+---
 
-## 00:00–00:20 — Masalah dan solusi
+## Segment 1 — HERO / HOOK · 20s (hero shot)
 
-**Layar:** Landing page, hero dan tiga workflow utama.
+| SHOT | VO | TEXT |
+|---|---|---|
+| Cinematic landing hero: slow zoom, quick cuts of the 3 workflows (invoice → payroll → reconciliation). | Sending stablecoins is fast. But running business payments… is still messy. Invoices in one place, approvals in another, payroll done by hand. This is Credo: one settlement operating system — non-custodial and provable on-chain. | **Credo** — *The settlement operating system for stablecoin business payments* |
 
-**Narasi:**
+## Segment 2 — PROBLEM · 15s
 
-> Bisnis Web3 dapat mengirim stablecoin dalam hitungan detik, tetapi invoice, payroll, approval, reconciliation, dan bukti audit masih dikerjakan secara terpisah. ProofPay menyatukannya menjadi satu payment operations workflow yang non-custodial dan dapat diverifikasi on-chain.
+| SHOT | VO | TEXT |
+|---|---|---|
+| Split screen: a tx hash in the explorer vs. a finance team matching payments in a spreadsheet. | A successful transaction doesn't tell you which invoice got paid. Finance teams match hashes, receivers, and amounts — manually, one by one. | A tx hash ≠ payment meaning |
 
-## 00:20–00:40 — Cara kerja
+## Segment 3 — LOGIN · 15s
 
-**Layar:** Bagian product atau diagram alur pada landing page.
+| SHOT | VO | TEXT |
+|---|---|---|
+| Launch app → Connect wallet (A) → signature prompt → enter workspace. | Wallet A is the company treasury. Login is just a signature — no gas, no funds moved. | Wallet auth · no gas · no custody |
 
-**Narasi:**
+## Segment 4 — INVOICE: CREATE + PUBLISH · 20s
 
-> Perusahaan tetap membayar langsung dari wallet treasury-nya di Ethereum Sepolia. Attestcoin membuktikan transaksi tersebut, Creditcoin menjadi settlement authority, lalu ProofPay membentuk reconciliation, ledger, report, dan public receipt. ProofPay tidak pernah memegang dana.
+| SHOT | VO | TEXT |
+|---|---|---|
+| Invoices → New invoice → select USDC → receiver B → amount → expiry → Create draft → Publish on Creditcoin. | We create an invoice for Wallet B: USDC, amount, expiry. Still a draft — no transaction yet. The moment we publish, this obligation becomes immutable on Creditcoin. | Draft → **Publish on Creditcoin** → immutable obligation |
 
-## 00:40–01:00 — Login perusahaan
+## Segment 5 — INVOICE: PAY + VERIFY · 20s (core)
 
-**Aksi:**
+| SHOT | VO | TEXT |
+|---|---|---|
+| Invoice detail status OPEN → Pay with wallet → confirm with A → proof timeline: captured → proof requested → submitted → finalized → status SETTLED. | Wallet A pays USDC straight to Wallet B. The hash goes to the worker, Attestcoin proves the transaction, and ProofPaySettlement validates it on Creditcoin. The invoice turns settled — and the accounting journal posts automatically. | Pay with wallet → **proof timeline** → SETTLED |
 
-1. Klik **Launch app**.
-2. Klik **Connect wallet** menggunakan Wallet A.
-3. Tampilkan permintaan signature login.
-4. Masuk ke workspace perusahaan.
+## Segment 6 — ATOMIC PAYROLL · 20s
 
-**Narasi:**
+| SHOT | VO | TEXT |
+|---|---|---|
+| Payroll → New pay run → receivers B & C + amounts → Create draft → Approve → Pay atomic batch → confirm BatchPay (A) → status CONFIRMED. | Payroll is atomic too: one BatchPay transaction for Wallet B and Wallet C. One transaction, two recipients, one result — all succeed together, or none do. | 1 tx · 2 recipients · **atomic** |
 
-> Wallet A adalah treasury perusahaan. Signature ini hanya untuk autentikasi, tidak mengirim transaksi dan tidak memberikan ProofPay akses terhadap dana.
+## Segment 7 — RECEIPT + LEDGER · 15s
 
-## 01:00–02:05 — Invoice dari A ke B
+| SHOT | VO | TEXT |
+|---|---|---|
+| Open public receipt → show source + settlement txs → switch to Ledger (balanced journal entries). | Every settlement issues a public receipt — anyone can verify it without seeing internal company data. The ledger is double-entry and always balanced. | Public receipt · balanced ledger |
 
-**Aksi:**
+## Segment 8 — RECONCILIATION · 15s
 
-1. Buka **Invoices → New invoice**.
-2. Pilih USDC.
-3. Isi Wallet B sebagai receiver.
-4. Isi jumlah dan expiry.
-5. Klik **Create draft**.
-6. Pada detail invoice, klik **Publish on Creditcoin**.
-7. Setelah status `OPEN`, klik **Pay with wallet**.
-8. Konfirmasi transaksi menggunakan Wallet A.
+| SHOT | VO | TEXT |
+|---|---|---|
+| Reconciliation page: matched obligations + exception row → Reports → CSV export. | Reconciliation matches obligations against on-chain settlement. Anything that doesn't match becomes an exception for an operator — never silently treated as done. | Exceptions, not silent |
 
-**Narasi:**
+## Segment 9 — EXTENSION · 10s
 
-> Perusahaan membuat payable invoice untuk Wallet B. Draft tidak membutuhkan transaksi. Saat dipublikasikan, token, receiver, jumlah, dan expiry diregistrasikan sebagai kewajiban immutable di Creditcoin. Wallet A kemudian membayar USDC langsung kepada Wallet B. ProofPay memeriksa network, mengestimasi gas, dan meminta wallet pengguna menandatangani transaksi.
+| SHOT | VO | TEXT |
+|---|---|---|
+| Open a Sepolia tx in the explorer → click Credo Companion → capture page opens with the tx context. | Paid outside the dashboard? The Companion reads the transaction from the explorer and brings it to the capture page. | Companion captures tx |
 
-**Layar setelah transaksi:** Proof timeline berubah dari payment captured hingga settlement finalized.
+## Segment 10 — NEGATIVE PATH · 10s
 
-**Narasi:**
+| SHOT | VO | TEXT |
+|---|---|---|
+| Reconciliation exception `UNDERPAID` + evidence tx link (revert on Creditcoin). | Paid less than the obligation? Rejected. The underpayment becomes a reconciliation exception for an operator to review. | UNDERPAID → REJECTED |
 
-> Hash Sepolia dikirim ke verification worker. Attestcoin menghasilkan proof atas transaksi sumber, kemudian ProofPaySettlement memvalidasi proof tersebut di Creditcoin. Setelah finality, invoice berubah menjadi settled dan accounting diposting secara otomatis.
+## Segment 11 — CLOSING · 15s
 
-## 02:05–03:20 — Payroll atomik dari A ke B dan C
+| SHOT | VO | TEXT |
+|---|---|---|
+| Back to landing / overview + contract evidence (explorer). Slow zoom out. | From payment intent to audit-ready evidence — without ever touching user funds. Credo: stablecoin payment operations you can prove. | **Credo** — *payment operations you can prove* |
 
-**Aksi:**
+---
 
-1. Buka **Payroll → New pay run**.
-2. Pilih USDC.
-3. Masukkan Wallet B dan Wallet C beserta nominal masing-masing.
-4. Klik **Create draft**.
-5. Klik **Approve pay run**.
-6. Tampilkan approval progress.
-7. Klik **Pay atomic batch**.
-8. Konfirmasi transaksi BatchPay menggunakan Wallet A.
+## Recording checklist
 
-**Narasi:**
+- Run web + worker + database; confirm `/api/health` = database `ok`, worker `healthy`.
+- Use Sepolia + Creditcoin CC3; **never call it mainnet**.
+- Cut out finality waiting time; never replace real transactions with fabricated hashes.
+- Blur irrelevant balances/addresses; do NOT blur public proof hashes.
+- Never show `.env`, private keys, seed phrases, or terminals containing secrets.
+- Extension: don't re-submit an already-matched tx — use a fresh obligation for the demo.
 
-> Selanjutnya, treasury yang sama membayar dua penerima. Payroll hanya dapat dibayar setelah melewati kebijakan approval organisasi. Wallet A mengeksekusi satu transaksi BatchPay untuk Wallet B dan Wallet C. Batch ini atomik: seluruh pembayaran berhasil bersama-sama atau seluruhnya gagal.
+## Backup testnet evidence (from `evidence/live-testnet.json`)
 
-**Layar setelah transaksi:** Proof timeline payroll sampai `CONFIRMED` atau gunakan cut setelah finality.
+| Path | Sepolia source | Creditcoin settlement |
+|---|---|---|
+| Invoice settled | `0x232c00…cf11c` | `0x88cb6e…4cd59f` |
+| Payroll settled | `0xab7d15…e8af` | `0xadeaef…fb67` |
+| Underpayment rejected | `0x1004a0…f5924` | `0x6aa3ae…6650` |
 
-**Narasi:**
+## Pronunciation (for the recording)
 
-> Worker menggunakan pipeline Attestcoin dan Creditcoin yang sama. Kontrak memeriksa token, setiap receiver, setiap amount, total batch, expiry, dan replay identity sebelum settlement difinalisasi.
-
-## 03:20–04:00 — Bukti dan accounting
-
-**Aksi:**
-
-1. Buka **Open public receipt**.
-2. Tampilkan transaksi sumber dan settlement.
-3. Buka **Ledger**.
-4. Buka **Reports** dan tampilkan CSV export.
-
-**Narasi:**
-
-> Setiap pembayaran menghasilkan public receipt yang tidak membocorkan data internal organisasi. Event settlement Creditcoin menjadi sumber kebenaran untuk reconciliation dan balanced double-entry ledger. Tim finance dapat membangun period report dan mengekspor data sebagai CSV.
-
-## 04:00–04:30 — Extension dan pembayaran eksternal
-
-**Aksi:** Buka transaksi Sepolia di explorer, lalu buka ProofPay Companion.
-
-**Narasi:**
-
-> Jika pembayaran dilakukan di luar dashboard, ProofPay Companion membaca konteks transaksi dari explorer dan membawanya ke halaman capture. Extension tidak menyimpan private key dan tidak memegang dana; pengguna tetap memilih invoice atau payroll yang ingin dicocokkan.
-
-Jangan submit transaksi yang sudah pernah dicocokkan. Pada video cukup tunjukkan deteksi explorer dan halaman capture, atau gunakan obligation baru khusus extension.
-
-## 04:30–04:50 — Kontrol kegagalan
-
-**Layar:** Reconciliation exception `UNDERPAID` dan link transaksi evidence.
-
-**Narasi:**
-
-> ProofPay tidak hanya menerima transaksi sukses. Pada pembayaran yang kurang, kontrak menolak settlement dan sistem membuat reconciliation exception untuk pemeriksaan operator. Duplicate proof dan detail pembayaran yang tidak cocok juga ditolak.
-
-## 04:50–05:00 — Penutup
-
-**Layar:** Overview atau landing page dengan live contract evidence.
-
-**Narasi:**
-
-> ProofPay menghubungkan wallet approval, USDC payment, Attestcoin verification, Creditcoin settlement, reconciliation, dan accounting dalam satu workflow non-custodial. Dari payment intent hingga audit-ready evidence.
-
-## Checklist rekaman
-
-- Jalankan web, worker, dan database sebelum merekam.
-- Pastikan `/api/health` menunjukkan database `ok` dan worker `healthy`.
-- Gunakan Ethereum Sepolia dan Creditcoin CC3; jangan menyebutnya mainnet.
-- Sensor saldo dan alamat yang tidak relevan, tetapi jangan menyensor hash bukti publik.
-- Potong waktu tunggu finality; jangan mengganti transaksi asli dengan hash buatan.
-- Hanya gunakan explorer link dari `evidence/live-testnet.json` sebagai bukti rehearsal.
-- Jangan menampilkan `.env`, private key, seed phrase, atau terminal yang berisi secret.
-
-## Bukti testnet cadangan
-
-Jika transaksi live lambat, tampilkan record yang memang sudah direhearsal:
-
-- Invoice settled: source `0x232c0029c9fe8c9d6abece160c0ae024dc3290a9c47ff84dac4e37bbba4cf11c`, Creditcoin `0x88cb6e21169f1b80f043f66fbeff36c13ccdd2f95aaf34243295e7a08b4cd59f`.
-- Payroll settled: source `0xab7d15355d60880211b572ff6cf1da49659eb9f04849072dded18edcf986e8af`, Creditcoin `0xadeaefe997d3c215e9bfcf661455906cb1ae120ef6988837ed0ede235fe7fb67`.
-- Underpayment rejected: source `0x1004a0932639f777c90deb1a437dd8036277f0e9915c4a03deaac535806f5924`, Creditcoin `0x6aa3ae0746fba7265668857bea0aa61be7677e3d9095a6c92115a6e392396650`.
+- Credo: /ˈpruːf peɪ/ · Attestcoin: /əˈtest kɔɪn/ · Creditcoin: /ˈkredɪt kɔɪn/
+- USDC: say the letters "U-S-D-C" · Non-custodial: /ˌnɒn kʌsˈtoʊ.di.əl/

@@ -4,7 +4,7 @@ import { readAuthConfig } from "./config";
 import { db } from "../db";
 import { requireCurrentMembership } from "../organizations/service";
 
-export const SESSION_COOKIE = "proofpay_session";
+export const SESSION_COOKIE = "credo_session";
 export const SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
 
 function cookieValue(request: Request) {

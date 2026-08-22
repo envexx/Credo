@@ -3,13 +3,13 @@ import { PrismaClient } from "../src/client";
 import { applySettlementEvent, type FinalizedSettlementEvent } from "../src/settlements";
 
 const TEST_DATABASE_URL =
-  process.env.TEST_DATABASE_URL ?? "postgresql://postgres@127.0.0.1:5433/proofpay_test?schema=public";
+  process.env.TEST_DATABASE_URL ?? "postgresql://postgres@127.0.0.1:5433/credo_test?schema=public";
 const db = new PrismaClient({ datasourceUrl: TEST_DATABASE_URL });
 const RECEIVER = "0x0000000000000000000000000000000000000001";
 
 async function cleanDatabase() {
   const [database] = await db.$queryRaw<Array<{ name: string }>>`SELECT current_database() AS name`;
-  if (database?.name !== "proofpay_test") throw new Error("Refusing to clean a non-test database");
+  if (database?.name !== "credo_test") throw new Error("Refusing to clean a non-test database");
   await db.$executeRawUnsafe(
     'TRUNCATE TABLE "JournalLine", "JournalEntry", "ReconciliationException", "Settlement", "VerificationJob", "PayItem", "PayRun", "Invoice", "Wallet", "Counterparty", "Report", "LedgerAccount", "Organization" CASCADE',
   );
@@ -258,25 +258,25 @@ describe("applySettlementEvent", () => {
   it("rolls back settlement and obligation state when ledger posting fails, then retries exactly once", async () => {
     const invoice = await createInvoice();
     const event = invoiceEvent(invoice.id);
-    await db.$executeRawUnsafe('DROP TRIGGER IF EXISTS "proofpay_test_fail_journal" ON "JournalEntry"');
+    await db.$executeRawUnsafe('DROP TRIGGER IF EXISTS "credo_test_fail_journal" ON "JournalEntry"');
     await db.$executeRawUnsafe(`
-      CREATE OR REPLACE FUNCTION proofpay_test_fail_journal() RETURNS trigger AS $$
+      CREATE OR REPLACE FUNCTION credo_test_fail_journal() RETURNS trigger AS $$
       BEGIN
         RAISE EXCEPTION 'forced journal failure';
       END;
       $$ LANGUAGE plpgsql
     `);
     await db.$executeRawUnsafe(`
-      CREATE TRIGGER "proofpay_test_fail_journal"
+      CREATE TRIGGER "credo_test_fail_journal"
       BEFORE INSERT ON "JournalEntry"
-      FOR EACH ROW EXECUTE FUNCTION proofpay_test_fail_journal()
+      FOR EACH ROW EXECUTE FUNCTION credo_test_fail_journal()
     `);
 
     try {
       await expect(applySettlementEvent(db, event)).rejects.toThrow("forced journal failure");
     } finally {
-      await db.$executeRawUnsafe('DROP TRIGGER IF EXISTS "proofpay_test_fail_journal" ON "JournalEntry"');
-      await db.$executeRawUnsafe("DROP FUNCTION IF EXISTS proofpay_test_fail_journal()");
+      await db.$executeRawUnsafe('DROP TRIGGER IF EXISTS "credo_test_fail_journal" ON "JournalEntry"');
+      await db.$executeRawUnsafe("DROP FUNCTION IF EXISTS credo_test_fail_journal()");
     }
 
     expect(await db.invoice.findUniqueOrThrow({ where: { id: invoice.id } })).toMatchObject({
@@ -380,9 +380,9 @@ describe("applySettlementEvent", () => {
     const release = new Promise<void>((resolve) => (releaseBarrier = resolve));
     const ready = new Promise<void>((resolve) => (barrierReady = resolve));
 
-    await db.$executeRawUnsafe('DROP TRIGGER IF EXISTS "proofpay_test_pause_journal" ON "JournalEntry"');
+    await db.$executeRawUnsafe('DROP TRIGGER IF EXISTS "credo_test_pause_journal" ON "JournalEntry"');
     await db.$executeRawUnsafe(`
-      CREATE OR REPLACE FUNCTION proofpay_test_pause_journal() RETURNS trigger AS $$
+      CREATE OR REPLACE FUNCTION credo_test_pause_journal() RETURNS trigger AS $$
       BEGIN
         PERFORM pg_advisory_xact_lock(420042);
         RETURN NEW;
@@ -390,9 +390,9 @@ describe("applySettlementEvent", () => {
       $$ LANGUAGE plpgsql
     `);
     await db.$executeRawUnsafe(`
-      CREATE TRIGGER "proofpay_test_pause_journal"
+      CREATE TRIGGER "credo_test_pause_journal"
       BEFORE INSERT ON "JournalEntry"
-      FOR EACH ROW EXECUTE FUNCTION proofpay_test_pause_journal()
+      FOR EACH ROW EXECUTE FUNCTION credo_test_pause_journal()
     `);
 
     const barrier = controlClient.$transaction(async (tx) => {
@@ -420,8 +420,8 @@ describe("applySettlementEvent", () => {
     releaseBarrier();
     const [settlementResult, editResult] = await Promise.allSettled([settlement, edit]);
     await barrier;
-    await db.$executeRawUnsafe('DROP TRIGGER IF EXISTS "proofpay_test_pause_journal" ON "JournalEntry"');
-    await db.$executeRawUnsafe("DROP FUNCTION IF EXISTS proofpay_test_pause_journal()");
+    await db.$executeRawUnsafe('DROP TRIGGER IF EXISTS "credo_test_pause_journal" ON "JournalEntry"');
+    await db.$executeRawUnsafe("DROP FUNCTION IF EXISTS credo_test_pause_journal()");
     await Promise.all([controlClient.$disconnect(), settlementClient.$disconnect(), editingClient.$disconnect()]);
 
     expect(reachedJournalBarrier).toBe(true);

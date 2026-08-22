@@ -11,7 +11,7 @@ const sourceKey = privateKey(env.SOURCE_DEPLOYER_PRIVATE_KEY);
 const creditcoinKey = privateKey(process.env.CREDITCOIN_RELAYER_PRIVATE_KEY || env.SOURCE_DEPLOYER_PRIVATE_KEY);
 const token = checked(env.SOURCE_USDC_ADDRESS, addressPattern, "SOURCE_USDC_ADDRESS") as Address;
 const batchPay = checked(process.env.BATCH_PAY_ADDRESS || deployments.source.address, addressPattern, "BATCH_PAY_ADDRESS") as Address;
-const settlement = checked(process.env.PROOFPAY_SETTLEMENT_ADDRESS || deployments.creditcoin.address, addressPattern, "PROOFPAY_SETTLEMENT_ADDRESS") as Address;
+const settlement = checked(process.env.CREDO_SETTLEMENT_ADDRESS || deployments.creditcoin.address, addressPattern, "CREDO_SETTLEMENT_ADDRESS") as Address;
 const sourceChainKey = BigInt(env.SOURCE_CHAIN_KEY);
 const sourceChain = defineChain({ id: 11155111, name: "Sepolia", nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 }, rpcUrls: { default: { http: [env.SOURCE_RPC_URL] } } });
 const creditcoinChain = defineChain({ id: 102031, name: "Creditcoin CC3 Testnet", nativeCurrency: { name: "tCTC", symbol: "tCTC", decimals: 18 }, rpcUrls: { default: { http: [env.CREDITCOIN_RPC_URL] } } });
@@ -30,9 +30,9 @@ const balance = await sourcePublic.readContract({ abi: erc20Abi, address: token,
 if (balance < 9_000_000n) throw new Error(`Need 9 test USDC; wallet has ${Number(balance) / 1e6}`);
 const expiresAt = BigInt(Math.floor(Date.now() / 1000) + 86_400);
 const suffix = Date.now().toString();
-const invoiceId = keccak256(toHex(`proofpay-invoice-${suffix}`));
-const payRunId = keccak256(toHex(`proofpay-payroll-${suffix}`));
-const rejectionId = keccak256(toHex(`proofpay-underpaid-${suffix}`));
+const invoiceId = keccak256(toHex(`credo-invoice-${suffix}`));
+const payRunId = keccak256(toHex(`credo-payroll-${suffix}`));
+const rejectionId = keccak256(toHex(`credo-underpaid-${suffix}`));
 const recipients = ["0x000000000000000000000000000000000000beef", "0x000000000000000000000000000000000000cafe"] as const;
 
 await confirmedCreditcoin("register invoice", "registerInvoice", [invoiceId, token, sourceAccount.address, 5_000_000n, expiresAt]);

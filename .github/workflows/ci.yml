@@ -18,16 +18,16 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_DB: proofpay_test
+          POSTGRES_DB: credo_test
           POSTGRES_USER: postgres
           POSTGRES_HOST_AUTH_METHOD: trust
         ports: ["5433:5432"]
         options: >-
-          --health-cmd "pg_isready -U postgres -d proofpay_test"
+          --health-cmd "pg_isready -U postgres -d credo_test"
           --health-interval 5s --health-timeout 3s --health-retries 10
     env:
-      DATABASE_URL: postgresql://postgres@127.0.0.1:5433/proofpay_test?schema=public
-      TEST_DATABASE_URL: postgresql://postgres@127.0.0.1:5433/proofpay_test?schema=public
+      DATABASE_URL: postgresql://postgres@127.0.0.1:5433/credo_test?schema=public
+      TEST_DATABASE_URL: postgresql://postgres@127.0.0.1:5433/credo_test?schema=public
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -35,8 +35,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @proofpay/database generate
-      - run: pnpm --filter @proofpay/database exec prisma migrate deploy --schema prisma/schema.prisma
+      - run: pnpm --filter @credo/database generate
+      - run: pnpm --filter @credo/database exec prisma migrate deploy --schema prisma/schema.prisma
       - run: pnpm test
       - run: pnpm typecheck
       - run: pnpm build

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@proofpay/ui";
+import { Button } from "@credo/ui";
 import { useState } from "react";
 
 type Provider = { request(input: { method: string; params?: unknown[] }): Promise<unknown> };

@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it } from "vitest";
 import { proxy, resetRateLimitsForTest } from "./proxy";
 
-const origin = "https://staging.proofpay.example";
+const origin = "https://staging.credo.example";
 const request = (path: string, method = "POST", requestOrigin = origin) => new NextRequest(`${origin}${path}`, { method, headers: { origin: requestOrigin, "x-forwarded-for": "203.0.113.1" } });
 
 describe("API boundary", () => {

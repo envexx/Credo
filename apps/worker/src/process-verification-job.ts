@@ -1,4 +1,4 @@
-import { ProofNotReadyError, type ProofBundle } from "@proofpay/attestcoin";
+import { ProofNotReadyError, type ProofBundle } from "@credo/attestcoin";
 import type { PrismaClient, ReconciliationCode, VerificationJob } from "@prisma/client";
 import type { Hex } from "viem";
 import { indexSettlementEvents, type SettlementEvent } from "./index-settlement-events.js";

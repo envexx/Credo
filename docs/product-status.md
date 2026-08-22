@@ -1,4 +1,4 @@
-# ProofPay Product Status
+# Credo Product Status
 
 Last updated: 21 August 2026  
 Release: `0.2.0-beta.1`  
@@ -6,7 +6,7 @@ Stage: Public testnet Beta
 
 ## Executive summary
 
-ProofPay is a working non-custodial stablecoin payment operations product, not a production financial service yet. Invoice settlement, atomic payroll, reconciliation, ledger, reports, public receipts, and the browser companion are implemented. Three real testnet paths have been rehearsed: invoice settled, payroll settled, and underpayment rejected.
+Credo is a working non-custodial stablecoin payment operations product, not a production financial service yet. Invoice settlement, atomic payroll, reconciliation, ledger, reports, public receipts, and the browser companion are implemented. Three real testnet paths have been rehearsed: invoice settled, payroll settled, and underpayment rejected.
 
 The next milestone is a production candidate with reliable infrastructure, security review, operational controls, and design partners. Mainnet use must remain blocked until the release gates in the roadmap are met.
 
@@ -41,7 +41,7 @@ The next milestone is a production candidate with reliable infrastructure, secur
 
 ## Current product boundary
 
-ProofPay creates and registers payment obligations, lets the payer sign payments from their own wallet, verifies source-chain execution through Attestcoin, finalizes settlement on Creditcoin, and generates operational accounting evidence. ProofPay does not custody funds, store user private keys, provide fiat rails, perform lending, or make autonomous financial decisions.
+Credo creates and registers payment obligations, lets the payer sign payments from their own wallet, verifies source-chain execution through Attestcoin, finalizes settlement on Creditcoin, and generates operational accounting evidence. Credo does not custody funds, store user private keys, provide fiat rails, perform lending, or make autonomous financial decisions.
 
 ## Known risks
 
@@ -61,4 +61,4 @@ ProofPay creates and registers payment obligations, lets the payer sign payments
 
 ## Next decision gate
 
-ProofPay becomes a Production Candidate only when all Phase 1 and Phase 2 roadmap exit criteria are complete, three design partners have run testnet workflows, and no critical security issue remains open.
+Credo becomes a Production Candidate only when all Phase 1 and Phase 2 roadmap exit criteria are complete, three design partners have run testnet workflows, and no critical security issue remains open.

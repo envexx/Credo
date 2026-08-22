@@ -1,7 +1,7 @@
 import { paymentContext, validMessage } from "./context.js";
 
 chrome.runtime.onInstalled.addListener(() => chrome.contextMenus.create({
-  id: "proofpay-verify", title: "Verify with ProofPay", contexts: ["selection", "link", "page"]
+  id: "credo-verify", title: "Verify with Credo", contexts: ["selection", "link", "page"]
 }));
 chrome.action.onClicked.addListener((tab) => tab.id && chrome.sidePanel.open({ tabId: tab.id }));
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {

@@ -1,5 +1,5 @@
 "use client";
-import { Card, Table } from "@proofpay/ui";
+import { Card, Table } from "@credo/ui";
 import { FormEvent, useState } from "react";
 type Entry = { id: string; postedAt: string; description: string; settlement: { obligationKind: string; obligationId: string }; lines: { id: string; side: string; amountAtomic: string; account: { code: string } }[] };
 export default function LedgerPage() {

@@ -1,4 +1,4 @@
-# ProofPay Alpha Implementation Plan
+# Credo Alpha Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -8,7 +8,7 @@
 
 **Tech Stack:** pnpm 11.22.0, TypeScript 5.7+, Node.js 22, Next.js 16.3.1, React 19.2.8, Tailwind CSS 4, viem 2.55+, Zod 3.25+, Prisma 6.19/PostgreSQL, Vitest 3, Playwright 1.50+, Solidity 0.8.28, Foundry, Chrome Manifest V3.
 
-**Spec:** `docs/superpowers/specs/2026-08-20-proofpay-product-design.md`
+**Spec:** `docs/superpowers/specs/2026-08-20-credo-product-design.md`
 
 ## Global Constraints
 
@@ -16,11 +16,11 @@
 - Keep API route handlers inside `apps/web`; do not create a separate API service for Alpha.
 - Use PostgreSQL job leases; do not add Redis or BullMQ.
 - Use non-upgradeable, versioned contracts; do not add a proxy.
-- Keep ProofPay non-custodial; no application component may hold or transfer customer funds except the user-invoked Sepolia `BatchPay` contract.
+- Keep Credo non-custodial; no application component may hold or transfer customer funds except the user-invoked Sepolia `BatchPay` contract.
 - The Creditcoin contract event is authoritative for settlement; an API response cannot finalize an obligation.
 - Validate receipt success, token contract, receiver, amount, expiry, commitment, and replay identity onchain.
 - Restrict the extension to `activeTab`, `contextMenus`, `sidePanel`, and `storage`.
-- Do not implement fiat, off-ramp, lending, credit scoring, tax filing, KYC, a ProofPay token, or autonomous AI decisions.
+- Do not implement fiat, off-ramp, lending, credit scoring, tax filing, KYC, a Credo token, or autonomous AI decisions.
 - Every financial mutation uses an idempotency key; every journal balances inside one database transaction.
 - All user-visible status uses text or icons in addition to color and supports keyboard operation and reduced motion.
 - Never commit secrets, private keys, generated proofs containing credentials, or production customer data.
@@ -96,7 +96,7 @@ it("rejects malformed proof responses", async () => {
 
 - [ ] **Step 2: Run tests and confirm the package is absent**
 
-Run: `pnpm --filter @proofpay/attestcoin test`
+Run: `pnpm --filter @credo/attestcoin test`
 
 Expected: FAIL because the workspace and package do not exist.
 
@@ -134,7 +134,7 @@ export const replayKey = ({ chainKey, blockHeight, transactionIndex }: ReplayIde
 
 - [ ] **Step 4: Install dependencies and run workspace checks**
 
-Run: `pnpm install && pnpm --filter @proofpay/attestcoin test && pnpm --filter @proofpay/attestcoin typecheck`
+Run: `pnpm install && pnpm --filter @credo/attestcoin test && pnpm --filter @credo/attestcoin typecheck`
 
 Expected: all Attestcoin package checks PASS.
 
@@ -142,7 +142,7 @@ Expected: all Attestcoin package checks PASS.
 
 ```bash
 git add package.json pnpm-workspace.yaml tsconfig.base.json .gitignore .env.example packages/attestcoin
-git commit -m "chore: bootstrap ProofPay workspace"
+git commit -m "chore: bootstrap Credo workspace"
 ```
 
 ---
@@ -393,7 +393,7 @@ it("does not lease the same job twice", async () => {
 
 - [ ] **Step 3: Run package tests and verify failure**
 
-Run: `pnpm --filter @proofpay/domain test && pnpm --filter @proofpay/database test`
+Run: `pnpm --filter @credo/domain test && pnpm --filter @credo/database test`
 
 Expected: FAIL because the packages are missing.
 
@@ -426,7 +426,7 @@ export async function applySettlementEvent(db: PrismaClient, event: FinalizedSet
 
 - [ ] **Step 6: Start PostgreSQL, run migrations, and run package tests**
 
-Run: `docker compose up -d postgres && pnpm --filter @proofpay/database generate && pnpm --filter @proofpay/database prisma migrate dev --name init && pnpm --filter @proofpay/domain test && pnpm --filter @proofpay/database test`
+Run: `docker compose up -d postgres && pnpm --filter @credo/database generate && pnpm --filter @credo/database prisma migrate dev --name init && pnpm --filter @credo/domain test && pnpm --filter @credo/database test`
 
 Expected: all domain/database tests PASS against the test PostgreSQL database.
 
@@ -487,7 +487,7 @@ it("records an audit event with the previous and next receiver", async () => {
 
 - [ ] **Step 2: Run focused tests and verify failure**
 
-Run: `pnpm --filter @proofpay/web test -- src/lib/auth`
+Run: `pnpm --filter @credo/web test -- src/lib/auth`
 
 Expected: FAIL because auth modules are missing.
 
@@ -528,7 +528,7 @@ On the first successful signature, call `ensureOrganizationForWallet(db, address
 
 - [ ] **Step 5: Run auth tests and typecheck**
 
-Run: `pnpm --filter @proofpay/web test -- src/lib/auth && pnpm --filter @proofpay/web typecheck`
+Run: `pnpm --filter @credo/web test -- src/lib/auth && pnpm --filter @credo/web typecheck`
 
 Expected: PASS for valid signature, invalid signature, expiry, replay, cookie tampering, and role denial.
 
@@ -592,7 +592,7 @@ it("shows every operations destination", () => {
 
 - [ ] **Step 2: Run tests and verify the UI is absent**
 
-Run: `pnpm --filter @proofpay/web test -- src/app/page.test.tsx src/components/app-sidebar.test.tsx`
+Run: `pnpm --filter @credo/web test -- src/app/page.test.tsx src/components/app-sidebar.test.tsx`
 
 Expected: FAIL because the components are missing.
 
@@ -616,7 +616,7 @@ Expected: FAIL because the components are missing.
 
 - [ ] **Step 4: Implement the complete landing narrative, app shell, and proof timeline**
 
-The landing page renders the approved sequence: hero, invoice-to-receipt flow, Invoice/Payroll/Reconciliation cards, manual-versus-ProofPay comparison, Attestcoin trust architecture, dashboard preview, Free/Team/Growth pricing with an Alpha-hypothesis note, security summary, FAQ, and `Launch App`/`Install Extension` calls to action.
+The landing page renders the approved sequence: hero, invoice-to-receipt flow, Invoice/Payroll/Reconciliation cards, manual-versus-Credo comparison, Attestcoin trust architecture, dashboard preview, Free/Team/Growth pricing with an Alpha-hypothesis note, security summary, FAQ, and `Launch App`/`Install Extension` calls to action.
 
 ```tsx
 const steps = [
@@ -637,7 +637,7 @@ export function ProofTimeline({ current }: { current: number }) {
 
 - [ ] **Step 5: Run component, accessibility, and responsive shell checks**
 
-Run: `pnpm --filter @proofpay/web test && pnpm --filter @proofpay/web test:e2e -- shell.spec.ts`
+Run: `pnpm --filter @credo/web test && pnpm --filter @credo/web test:e2e -- shell.spec.ts`
 
 Expected: PASS at desktop and mobile viewports, including keyboard focus and reduced-motion assertions.
 
@@ -645,7 +645,7 @@ Expected: PASS at desktop and mobile viewports, including keyboard focus and red
 
 ```bash
 git add packages/ui apps/web
-git commit -m "feat: add ProofPay landing and operations shell"
+git commit -m "feat: add Credo landing and operations shell"
 ```
 
 ---
@@ -716,7 +716,7 @@ it("does not post the ledger before a finalized event", async () => {
 
 - [ ] **Step 3: Run focused tests and verify failure**
 
-Run: `pnpm --filter @proofpay/web test -- invoices && pnpm --filter @proofpay/worker test`
+Run: `pnpm --filter @credo/web test -- invoices && pnpm --filter @credo/worker test`
 
 Expected: FAIL because invoice and worker files are missing.
 
@@ -768,7 +768,7 @@ export function InvoiceStatus({ invoice }: { invoice: InvoiceView }) {
 
 - [ ] **Step 7: Run invoice unit, worker, and browser tests**
 
-Run: `pnpm --filter @proofpay/web test && pnpm --filter @proofpay/worker test && pnpm --filter @proofpay/web test:e2e -- invoice.spec.ts`
+Run: `pnpm --filter @credo/web test && pnpm --filter @credo/worker test && pnpm --filter @credo/web test:e2e -- invoice.spec.ts`
 
 Expected: PASS for create, publish, tx submission, proof waiting, event settlement, overpayment exception, and duplicate submission.
 
@@ -821,7 +821,7 @@ it("keeps every item unresolved when one committed transfer is absent", async ()
 
 - [ ] **Step 2: Run payroll tests and verify failure**
 
-Run: `pnpm --filter @proofpay/web test -- payroll && pnpm --filter @proofpay/worker test -- payroll-settlement.test.ts`
+Run: `pnpm --filter @credo/web test -- payroll && pnpm --filter @credo/worker test -- payroll-settlement.test.ts`
 
 Expected: FAIL because payroll services are missing.
 
@@ -860,7 +860,7 @@ export function buildBatchPayRequest(payRun: ApprovedPayRun) {
 
 - [ ] **Step 6: Run payroll tests and browser flow**
 
-Run: `pnpm --filter @proofpay/web test && pnpm --filter @proofpay/worker test && pnpm --filter @proofpay/web test:e2e -- payroll.spec.ts`
+Run: `pnpm --filter @credo/web test && pnpm --filter @credo/worker test && pnpm --filter @credo/web test:e2e -- payroll.spec.ts`
 
 Expected: PASS for draft, owner approval, transaction request, proof progress, atomic settlement, and incomplete-batch rejection.
 
@@ -907,7 +907,7 @@ it("builds totals only from posted journal lines", async () => {
 
 - [ ] **Step 2: Run reconciliation tests and verify failure**
 
-Run: `pnpm --filter @proofpay/web test -- reconciliation reports`
+Run: `pnpm --filter @credo/web test -- reconciliation reports`
 
 Expected: FAIL because services and pages are missing.
 
@@ -945,7 +945,7 @@ export function reportCsv(rows: readonly ReportRow[]) {
 
 - [ ] **Step 6: Run service and browser tests**
 
-Run: `pnpm --filter @proofpay/web test && pnpm --filter @proofpay/web test:e2e -- reconciliation.spec.ts`
+Run: `pnpm --filter @credo/web test && pnpm --filter @credo/web test:e2e -- reconciliation.spec.ts`
 
 Expected: PASS for exact match, every supported exception, balanced ledger display, date filtering, and CSV escaping.
 
@@ -978,7 +978,7 @@ git commit -m "feat: reconcile settlements and report operations"
 - Test: `apps/web/src/app/receipts/[publicId]/page.test.tsx`
 
 **Interfaces:**
-- Consumes: selected text or URL, ProofPay API, open obligation list, verification status, and public receipt ID.
+- Consumes: selected text or URL, Credo API, open obligation list, verification status, and public receipt ID.
 - Produces: `extractTxHash`, context-menu-to-side-panel handoff, verification submission, status polling, and a privacy-limited public receipt.
 
 - [ ] **Step 1: Write strict extraction and manifest-permission tests**
@@ -997,7 +997,7 @@ it("declares only approved permissions", async () => {
 
 - [ ] **Step 2: Run extension tests and verify failure**
 
-Run: `pnpm --filter @proofpay/extension test`
+Run: `pnpm --filter @credo/extension test`
 
 Expected: FAIL because the extension is missing.
 
@@ -1005,7 +1005,7 @@ Expected: FAIL because the extension is missing.
 
 ```ts
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.contextMenus.create({ id: "proofpay-verify", title: "Verify with ProofPay", contexts: ["selection", "link"] });
+  chrome.contextMenus.create({ id: "credo-verify", title: "Verify with Credo", contexts: ["selection", "link"] });
 });
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
@@ -1061,13 +1061,13 @@ export const publicReceipt = (settlement: SettlementView) => ({
 
 - [ ] **Step 6: Build and inspect extension output**
 
-Run: `pnpm --filter @proofpay/extension test && pnpm --filter @proofpay/extension build`
+Run: `pnpm --filter @credo/extension test && pnpm --filter @credo/extension build`
 
 Expected: tests PASS; build contains local executable code only and the manifest contains only the approved permissions.
 
 - [ ] **Step 7: Run public receipt tests**
 
-Run: `pnpm --filter @proofpay/web test -- receipts`
+Run: `pnpm --filter @credo/web test -- receipts`
 
 Expected: PASS and no organization email, client name, invoice memo, or payroll memo is rendered.
 
@@ -1142,7 +1142,7 @@ Expected: one invoice settlement, one payroll settlement, and one deterministic 
 
 - [ ] **Step 5: Run the deployed browser path**
 
-Run: `pnpm --filter @proofpay/web test:e2e -- live-testnet.spec.ts`
+Run: `pnpm --filter @credo/web test:e2e -- live-testnet.spec.ts`
 
 Expected: PASS while displaying explorer links, proof progress, Creditcoin receipt, balanced ledger entries, and the rejected negative path.
 
@@ -1182,7 +1182,7 @@ Expected: all checks PASS; only intentionally generated, documented evidence fil
 
 ```bash
 git add README.md docs scripts deployments evidence Dockerfile.worker .github apps/web/src/app/api/health apps/worker/src/health.ts apps/worker/test/health.test.ts
-git commit -m "release: prepare ProofPay Alpha submission"
+git commit -m "release: prepare Credo Alpha submission"
 ```
 
 ## Execution Order and Review Gates

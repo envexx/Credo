@@ -1,9 +1,9 @@
 import { PrismaClient } from "@prisma/client";
 import { afterAll, beforeEach, expect, it } from "vitest";
 import { buildPeriodReport, closeAccountingPeriod, listLedger, reportCsv } from "./service";
-const db = new PrismaClient({ datasourceUrl: process.env.TEST_DATABASE_URL ?? "postgresql://postgres@127.0.0.1:5433/proofpay_test?schema=public" });
+const db = new PrismaClient({ datasourceUrl: process.env.TEST_DATABASE_URL ?? "postgresql://postgres@127.0.0.1:5433/credo_test?schema=public" });
 afterAll(() => db.$disconnect());
-beforeEach(async () => { const [d] = await db.$queryRaw<Array<{ name: string }>>`SELECT current_database() AS name`; if (d?.name !== "proofpay_test") throw new Error("Refusing to clean a non-test database"); await db.$executeRawUnsafe('TRUNCATE TABLE "Organization" CASCADE'); });
+beforeEach(async () => { const [d] = await db.$queryRaw<Array<{ name: string }>>`SELECT current_database() AS name`; if (d?.name !== "credo_test") throw new Error("Refusing to clean a non-test database"); await db.$executeRawUnsafe('TRUNCATE TABLE "Organization" CASCADE'); });
 async function post(name: string, kind: "INVOICE" | "PAY_RUN", amount: bigint) {
   return db.$transaction(async tx => {
     const organization = await tx.organization.create({ data: { name, receiverAddress: `0x${"1".repeat(40)}` } });

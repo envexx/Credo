@@ -1,5 +1,5 @@
 {
-  "name": "@proofpay/attestcoin",
+  "name": "@credo/attestcoin",
   "version": "0.2.0-beta.1",
   "private": true,
   "type": "module",

@@ -1,6 +1,6 @@
 # API
 
-All organization routes require the `proofpay_session` wallet session cookie. Financial POST requests require `Idempotency-Key`. JSON errors use an HTTP status and `{ "error": "message" }`.
+All organization routes require the `credo_session` wallet session cookie. Financial POST requests require `Idempotency-Key`. JSON errors use an HTTP status and `{ "error": "message" }`.
 
 | Method | Route | Purpose |
 |---|---|---|

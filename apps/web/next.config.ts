@@ -20,7 +20,7 @@ const config: NextConfig = {
     }];
   },
   poweredByHeader: false,
-  transpilePackages: ["@proofpay/ui"],
+  transpilePackages: ["@credo/ui"],
 };
 
 export default config;

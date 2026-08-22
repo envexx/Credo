@@ -2,7 +2,7 @@ FROM node:22-slim
 RUN corepack enable
 WORKDIR /app
 COPY . .
-RUN pnpm install --frozen-lockfile && pnpm --filter @proofpay/database generate && pnpm build
+RUN pnpm install --frozen-lockfile && pnpm --filter @credo/database generate && pnpm build
 ENV NODE_ENV=production
 HEALTHCHECK --interval=30s --timeout=5s CMD ["node", "apps/worker/dist/health.js"]
 CMD ["node", "apps/worker/dist/index.js"]

@@ -1,4 +1,4 @@
-import { applySettlementEvent, type FinalizedSettlementEvent } from "@proofpay/database";
+import { applySettlementEvent, type FinalizedSettlementEvent } from "@credo/database";
 import type { PrismaClient } from "@prisma/client";
 
 export type SettlementEvent = Omit<FinalizedSettlementEvent, "obligationKind" | "obligationId"> & {

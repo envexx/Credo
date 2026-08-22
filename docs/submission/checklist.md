@@ -10,4 +10,4 @@
 - [x] Invoice, payroll, and negative-path transactions mined
 - [x] `deployments/testnet.json` changed to `complete` by deployment scripts
 - [x] `evidence/live-testnet.json` changed from `not-run` by rehearsal scripts
-- [x] Explorer links and five-minute demo rerun from a clean checkout
+- [x] Explorer links and three-minute shot-list demo rerun from a clean checkout

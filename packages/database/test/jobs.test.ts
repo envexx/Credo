@@ -3,12 +3,12 @@ import { PrismaClient } from "../src/client";
 import { heartbeatWorker, leaseNextJob } from "../src/jobs";
 
 const TEST_DATABASE_URL =
-  process.env.TEST_DATABASE_URL ?? "postgresql://postgres@127.0.0.1:5433/proofpay_test?schema=public";
+  process.env.TEST_DATABASE_URL ?? "postgresql://postgres@127.0.0.1:5433/credo_test?schema=public";
 const db = new PrismaClient({ datasourceUrl: TEST_DATABASE_URL });
 
 async function cleanDatabase() {
   const [database] = await db.$queryRaw<Array<{ name: string }>>`SELECT current_database() AS name`;
-  if (database?.name !== "proofpay_test") throw new Error("Refusing to clean a non-test database");
+  if (database?.name !== "credo_test") throw new Error("Refusing to clean a non-test database");
   await db.$executeRawUnsafe(
     'TRUNCATE TABLE "JournalLine", "JournalEntry", "ReconciliationException", "Settlement", "VerificationJob", "PayItem", "PayRun", "Invoice", "Wallet", "Counterparty", "Report", "LedgerAccount", "Organization" CASCADE',
   );

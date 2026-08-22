@@ -6,15 +6,15 @@ import { createSiweMessage } from "viem/siwe";
 import { issueChallenge, normalizeWalletAddress, verifyChallenge } from "./challenge";
 
 const TEST_DATABASE_URL =
-  process.env.TEST_DATABASE_URL ?? "postgresql://postgres@127.0.0.1:5433/proofpay_test?schema=public";
+  process.env.TEST_DATABASE_URL ?? "postgresql://postgres@127.0.0.1:5433/credo_test?schema=public";
 const db = new PrismaClient({ datasourceUrl: TEST_DATABASE_URL });
 const now = new Date("2026-08-20T10:00:00.000Z");
-const account = privateKeyToAccount(keccak256(stringToHex("ProofPay deterministic auth test account")));
-const otherAccount = privateKeyToAccount(keccak256(stringToHex("ProofPay deterministic auth test account 2")));
-const thirdAccount = privateKeyToAccount(keccak256(stringToHex("ProofPay deterministic auth test account 3")));
+const account = privateKeyToAccount(keccak256(stringToHex("Credo deterministic auth test account")));
+const otherAccount = privateKeyToAccount(keccak256(stringToHex("Credo deterministic auth test account 2")));
+const thirdAccount = privateKeyToAccount(keccak256(stringToHex("Credo deterministic auth test account 3")));
 const context = {
-  domain: "proofpay.test",
-  origin: "https://proofpay.test",
+  domain: "credo.test",
+  origin: "https://credo.test",
   chainId: 11155111,
 };
 const input = {
@@ -34,7 +34,7 @@ const metadataTampering = [
 
 async function cleanDatabase() {
   const [database] = await db.$queryRaw<Array<{ name: string }>>`SELECT current_database() AS name`;
-  if (database?.name !== "proofpay_test") throw new Error("Refusing to clean a non-test database");
+  if (database?.name !== "credo_test") throw new Error("Refusing to clean a non-test database");
   await db.$executeRawUnsafe('TRUNCATE TABLE "AuthChallenge", "AuditLog", "Member", "Organization" CASCADE');
 }
 
@@ -58,7 +58,7 @@ describe("wallet challenges", () => {
       expirationTime: new Date("2026-08-20T10:05:00.000Z"),
       issuedAt: now,
       nonce: challenge.nonce,
-      statement: "ProofPay authorization purpose: SIGN_IN",
+      statement: "Credo authorization purpose: SIGN_IN",
       uri: context.origin,
       version: "1",
     });
@@ -101,7 +101,7 @@ describe("wallet challenges", () => {
         expirationTime: challenge.expiresAt,
         issuedAt: now,
         nonce: challenge.nonce,
-        statement: `ProofPay authorization purpose: CHANGE_RECEIVER_WALLET; receiver: ${nextReceiver}`,
+        statement: `Credo authorization purpose: CHANGE_RECEIVER_WALLET; receiver: ${nextReceiver}`,
         uri: context.origin,
         version: "1",
       }),

@@ -1,5 +1,5 @@
 "use client";
-import { Button, Card } from "@proofpay/ui";
+import { Button, Card } from "@credo/ui";
 import { TokenPicker } from "../../../../components/token-picker";
 import { useRef, useState, type FormEvent } from "react";
 export default function NewPayRunPage() {

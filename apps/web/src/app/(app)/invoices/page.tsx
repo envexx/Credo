@@ -1,5 +1,5 @@
 "use client";
-import { Badge, Card, Table } from "@proofpay/ui";
+import { Badge, Card, Table } from "@credo/ui";
 import { useEffect, useState } from "react";
 type Invoice = { id: string; amountAtomic: string; status: string; receiver: string };
 export default function InvoicesPage() {

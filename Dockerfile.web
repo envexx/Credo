@@ -4,8 +4,8 @@ WORKDIR /app
 COPY . .
 ARG SOURCE_USDC_ADDRESS
 ENV SOURCE_USDC_ADDRESS=$SOURCE_USDC_ADDRESS
-RUN pnpm install --frozen-lockfile && pnpm --filter @proofpay/database generate && pnpm --filter @proofpay/web build
+RUN pnpm install --frozen-lockfile && pnpm --filter @credo/database generate && pnpm --filter @credo/web build
 ENV NODE_ENV=production PORT=3000
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s CMD ["node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
-CMD ["pnpm", "--filter", "@proofpay/web", "start"]
+CMD ["pnpm", "--filter", "@credo/web", "start"]

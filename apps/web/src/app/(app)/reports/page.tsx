@@ -1,5 +1,5 @@
 "use client";
-import { Card } from "@proofpay/ui";
+import { Card } from "@credo/ui";
 import { FormEvent, useRef, useState } from "react";
 type Summary = { totals: { receivablesSettledAtomic: string; payrollPaidAtomic: string } };
 export default function ReportsPage() {

@@ -1,10 +1,10 @@
-# ProofPay Pitch Deck
+# Credo Pitch Deck
 
 This is the approved narrative for a 10–12 slide investor or hackathon deck. Claims marked **Hypothesis** must not be presented as traction or verified market data.
 
 ## Slide 1 — Cover
 
-**ProofPay**  
+**Credo**  
 The settlement operating system for stablecoin business payments.
 
 Invoice, payroll, reconciliation, and accounting evidence connected by verifiable cross-chain settlement.
@@ -22,7 +22,7 @@ Stablecoin payments move quickly, but business operations around them remain fra
 
 Businesses do not only need payment execution. They need verifiable payment meaning.
 
-ProofPay binds a business obligation to its token, receiver, amount, expiry, and source transaction. Finalized onchain evidence—not an API response—authorizes reconciliation and ledger posting.
+Credo binds a business obligation to its token, receiver, amount, expiry, and source transaction. Finalized onchain evidence—not an API response—authorizes reconciliation and ledger posting.
 
 ## Slide 4 — The product
 
@@ -35,7 +35,7 @@ One non-custodial workflow:
 5. Finalize the settlement on Creditcoin.
 6. Generate reconciliation, balanced ledger entries, reports, and a public receipt.
 
-ProofPay never holds customer funds or private keys.
+Credo never holds customer funds or private keys.
 
 ## Slide 5 — What works now
 
@@ -55,7 +55,7 @@ Demo rule: open the public explorers and canonical evidence file. Do not substit
 | Ethereum Sepolia | Source USDC transfer and atomic batch payment |
 | Attestcoin | Source-chain inclusion and continuity proof |
 | Creditcoin CC3 | Canonical obligation validation and settlement event |
-| ProofPay | Business workflow, reconciliation, accounting, and receipts |
+| Credo | Business workflow, reconciliation, accounting, and receipts |
 
 Security properties include wrong-token, wrong-recipient, underpayment, expiry, failed-receipt, and replay rejection.
 
@@ -78,7 +78,7 @@ The first wedge is invoice and payroll evidence, not a general-purpose accountin
 
 | Plan | Intended customer | Proposed value |
 |---|---|---|
-| Free | Small teams evaluating ProofPay | Limited invoices and public receipts |
+| Free | Small teams evaluating Credo | Limited invoices and public receipts |
 | Team | Active distributed teams | Payroll, reconciliation, approvals, and exports |
 | Growth | Platforms and treasury operators | API, webhooks, policy controls, and multiple organizations |
 | Enterprise | Regulated or high-volume operators | SLA, custom controls, deployment and compliance support |
@@ -118,7 +118,8 @@ Every phase has objective exit criteria in `docs/roadmap.md`.
 
 Current ask:
 
-- Three to five design partners with recurring stablecoin invoice or payroll workflows.
+- Three to five design partners with rec
+- urring stablecoin invoice or payroll workflows.
 - Security and smart-contract audit partners.
 - Creditcoin and Attestcoin ecosystem support for production reliability.
 - Introductions to crypto-native finance and treasury operators.

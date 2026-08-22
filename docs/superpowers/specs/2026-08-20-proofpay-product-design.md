@@ -1,4 +1,4 @@
-# ProofPay Product Design
+# Credo Product Design
 
 **Date:** 2026-08-20
 **Status:** Approved design
@@ -8,16 +8,16 @@
 
 ## 1. Product Definition
 
-ProofPay is a non-custodial stablecoin payment operations platform for crypto-native agencies and remote teams that receive payments from international clients and pay international contractors. It connects real-world commercial obligations to cryptographically verified source-chain payments.
+Credo is a non-custodial stablecoin payment operations platform for crypto-native agencies and remote teams that receive payments from international clients and pay international contractors. It connects real-world commercial obligations to cryptographically verified source-chain payments.
 
-ProofPay's initial customer profile is an organization that:
+Credo's initial customer profile is an organization that:
 
 - receives USDC directly to a wallet;
 - processes 20–200 payments per month;
 - reconciles payments with an explorer, spreadsheet, or another manual process; and
 - has an owner or operations person responsible for payment reconciliation.
 
-ProofPay does not hold, exchange, lend, or invest customer funds. It verifies whether a source-chain stablecoin transaction satisfies the settlement terms of an obligation registered on Creditcoin.
+Credo does not hold, exchange, lend, or invest customer funds. It verifies whether a source-chain stablecoin transaction satisfies the settlement terms of an obligation registered on Creditcoin.
 
 ### Product surfaces
 
@@ -31,19 +31,19 @@ ProofPay does not hold, exchange, lend, or invest customer funds. It verifies wh
 - **Owner:** manages the organization, roles, wallets, and sensitive settings.
 - **Operator:** manages invoices, payroll, reconciliation, and reports.
 - **Viewer:** read-only access to organization records.
-- **Client:** pays an invoice without needing a ProofPay account.
-- **Contractor:** receives payroll without needing a ProofPay account.
+- **Client:** pays an invoice without needing a Credo account.
+- **Contractor:** receives payroll without needing a Credo account.
 
 ## 2. Scope
 
-### Hackathon release: ProofPay Alpha
+### Hackathon release: Credo Alpha
 
 Alpha must deliver three working vertical workflows using real Sepolia transactions, Attestcoin proofs, and Creditcoin USC testnet state changes.
 
 #### 2.1 Cross-chain invoice settlement
 
 1. An operator creates and publishes an invoice.
-2. ProofPay registers its payment commitment on Creditcoin.
+2. Credo registers its payment commitment on Creditcoin.
 3. A client pays USDC on Sepolia using any compatible wallet.
 4. The transaction hash is submitted from the web platform or extension.
 5. Attestcoin proves the source transaction.
@@ -62,7 +62,7 @@ Alpha must deliver three working vertical workflows using real Sepolia transacti
 #### 2.3 Automated reconciliation and audit reporting
 
 1. An operator submits a transaction hash.
-2. ProofPay verifies it through Attestcoin.
+2. Credo verifies it through Attestcoin.
 3. Deterministic rules match it against an open invoice or payroll obligation.
 4. Exact matches settle; mismatches create explicit exceptions.
 5. Confirmed settlements post double-entry journals.
@@ -79,7 +79,7 @@ Supported exceptions are `NO_MATCH`, `WRONG_TOKEN`, `WRONG_RECEIVER`, `UNDERPAID
 - KYC provision;
 - full ERP accounting;
 - unsupported source chains;
-- a ProofPay token;
+- a Credo token;
 - autonomous AI settlement decisions.
 
 ### Product roadmap
@@ -90,7 +90,7 @@ Supported exceptions are `NO_MATCH`, `WRONG_TOKEN`, `WRONG_RECEIVER`, `UNDERPAID
 
 ## 3. Product Architecture
 
-ProofPay uses a hybrid architecture. The web platform is the operations center, and the Manifest V3 extension is a contextual companion. Both use the same API, worker, contracts, and domain rules.
+Credo uses a hybrid architecture. The web platform is the operations center, and the Manifest V3 extension is a contextual companion. Both use the same API, worker, contracts, and domain rules.
 
 ```text
 Web Dashboard ─┐
@@ -207,7 +207,7 @@ A Settlement is created only after a finalized Creditcoin contract event. It rec
 
 ## 6. Accounting
 
-ProofPay maintains an operational double-entry ledger in PostgreSQL. Every journal must have at least two lines and satisfy `totalDebit == totalCredit` inside one database transaction.
+Credo maintains an operational double-entry ledger in PostgreSQL. Every journal must have at least two lines and satisfy `totalDebit == totalCredit` inside one database transaction.
 
 Example invoice settlement:
 
@@ -225,11 +225,11 @@ Credit Stablecoin Treasury
 
 Each settlement maps to exactly one primary journal entry. Idempotency and unique constraints prevent duplicate posting. Reports are generated from journals and linked settlement metadata, not from mutable UI totals.
 
-For invoices, an exact payment settles normally. An overpayment settles the expected invoice amount and creates an `OVERPAID` exception for the excess; ProofPay never issues an automatic refund. An underpayment does not settle the invoice.
+For invoices, an exact payment settles normally. An overpayment settles the expected invoice amount and creates an `OVERPAID` exception for the excess; Credo never issues an automatic refund. An underpayment does not settle the invoice.
 
 ## 7. Security and Trust Model
 
-ProofPay is non-custodial. Source-chain payments move directly between payer and receiver wallets. The extension and backend never hold user funds or private keys.
+Credo is non-custodial. Source-chain payments move directly between payer and receiver wallets. The extension and backend never hold user funds or private keys.
 
 ### Authentication and authorization
 
@@ -263,9 +263,9 @@ Only obligation commitments, payment terms required for verification, source tra
 
 ## 8. UI/UX Direction
 
-ProofPay uses an institutional Web3 visual language: graphite surfaces, cool-white text, electric cyan actions, mint settlement states, amber pending states, and coral-red exceptions. Gradients are limited to the hero, primary calls to action, and proof visualization. Financial data remains visually dominant.
+Credo uses an institutional Web3 visual language: graphite surfaces, cool-white text, electric cyan actions, mint settlement states, amber pending states, and coral-red exceptions. Gradients are limited to the hero, primary calls to action, and proof visualization. Financial data remains visually dominant.
 
-The landing page presents the problem before protocol jargon, followed by the invoice-to-receipt flow, the three workflows, manual-versus-ProofPay comparison, trust architecture, dashboard preview, pricing, security, and calls to action.
+The landing page presents the problem before protocol jargon, followed by the invoice-to-receipt flow, the three workflows, manual-versus-Credo comparison, trust architecture, dashboard preview, pricing, security, and calls to action.
 
 The dashboard uses a compact sidebar, clear tables, proof activity, outstanding receivables, payroll due, reconciliation exceptions, and network health. Every settlement displays this progress sequence:
 
@@ -284,7 +284,7 @@ Implementation uses shared React primitives, CSS variables, native CSS, and the 
 
 ## 9. Business Model
 
-ProofPay uses subscription plus fixed usage. It does not charge a percentage of customer funds.
+Credo uses subscription plus fixed usage. It does not charge a percentage of customer funds.
 
 Initial pricing hypotheses:
 
@@ -304,7 +304,7 @@ Pilot success requires at least five active organizations, 100 real settlements,
 ## 10. Repository Shape
 
 ```text
-proofpay/
+credo/
 ├─ apps/
 │  ├─ web/
 │  ├─ extension/
@@ -378,7 +378,7 @@ Submission assets include the working testnet deployment, repository and README,
 
 ## 14. Definition of Done
 
-ProofPay Alpha is complete when:
+Credo Alpha is complete when:
 
 - all three workflows function end to end;
 - the proof path uses real Sepolia and Creditcoin USC testnet transactions;

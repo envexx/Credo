@@ -61,8 +61,8 @@ function buildChallengeMessage(fields: {
     nonce: fields.nonce,
     statement:
       fields.purpose === "CHANGE_RECEIVER_WALLET"
-        ? `ProofPay authorization purpose: ${fields.purpose}; receiver: ${fields.nextReceiver}`
-        : `ProofPay authorization purpose: ${fields.purpose}`,
+        ? `Credo authorization purpose: ${fields.purpose}; receiver: ${fields.nextReceiver}`
+        : `Credo authorization purpose: ${fields.purpose}`,
     uri: fields.origin,
     version: "1",
   });

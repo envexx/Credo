@@ -1,4 +1,4 @@
-import { Badge, ButtonLink, Card } from "@proofpay/ui";
+import { Badge, ButtonLink, Card } from "@credo/ui";
 import deployment from "../../../../deployments/testnet.json";
 import evidence from "../../../../evidence/live-testnet.json";
 
@@ -14,7 +14,7 @@ export default function Home() {
   return (
     <main className="landing" id="main-content">
       <nav className="topbar" aria-label="Primary navigation">
-        <a className="brand" href="#top" aria-label="ProofPay home"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span><span>ProofPay<small>SETTLEMENT OS</small></span></a>
+        <a className="brand" href="#top" aria-label="Credo home"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span><span>Credo<small>VERIFIABLE SETTLEMENT</small></span></a>
         <div className="topbar__links"><a href="#top">About</a><a href="#product">Product</a><a href="#proof">Proof</a><a href="#security">Security</a></div>
         <span className="topbar__network"><i aria-hidden="true" /> Sepolia + CC3</span>
         <ButtonLink href="/overview">Open console <span aria-hidden="true">↗</span></ButtonLink>
@@ -24,10 +24,10 @@ export default function Home() {
         <div className="orbit orbit--left" aria-hidden="true" /><div className="orbit orbit--center" aria-hidden="true" /><div className="orbit orbit--right" aria-hidden="true" />
         <dl className="orbital-stats orbital-stats--left"><div><dt>2</dt><dd>Live contracts</dd></div><div><dt>$0</dt><dd>Funds held</dd></div></dl>
         <div className="hero__copy">
-          <Badge tone="success">Live proof infrastructure</Badge>
-          <h1>Next level of <em>stablecoin</em> payment operations.</h1>
-          <p>ProofPay turns Ethereum transfers into Creditcoin-finalized business receipts.</p>
-          <a className="orbital-cta" href="#product" aria-label="Explore ProofPay"><span aria-hidden="true">↘</span></a>
+          <Badge tone="success">Powered by Creditcoin USC</Badge>
+          <h1>The <em>proof layer</em> for stablecoin business payments.</h1>
+          <p>Pay on Ethereum. Prove through Attestcoin. Finalize business settlement on Creditcoin.</p>
+          <a className="orbital-cta" href="#product" aria-label="Explore Credo"><span aria-hidden="true">↘</span></a>
         </div>
         <dl className="orbital-stats orbital-stats--right"><div><dt>3/3</dt><dd>Rehearsed paths</dd></div><div><dt>2</dt><dd>Public networks</dd></div></dl>
         <div className="proof-ribbon"><div className="proof-ribbon__steps" aria-label="Settlement stages"><span className="is-active">1</span><span>2</span><span>3</span></div><p><strong>20 USDC settled.</strong> Ethereum payment verified through Attestcoin and finalized on Creditcoin.</p><a href={`https://sepolia.etherscan.io/tx/${INVOICE_TX}`} target="_blank" rel="noreferrer" aria-label="View settled transaction">↗</a></div>
@@ -36,12 +36,12 @@ export default function Home() {
       <section className="trust-bar" aria-label="Protocol facts"><span>NON-CUSTODIAL</span><span>REAL TESTNET TRANSACTIONS</span><span>REPLAY PROTECTED</span><span>DOUBLE-ENTRY LEDGER</span></section>
 
       <section className="workflow-section" id="product">
-        <header className="section-heading"><div><p className="eyebrow">OPERATIONS / 01</p><h2>One proof layer.<br />Three complete workflows.</h2></div><p>Built for teams that need more than a transaction hash. ProofPay links payment intent, chain finality, and accounting evidence in one deterministic record.</p></header>
+        <header className="section-heading"><div><p className="eyebrow">REFERENCE CLIENT / 01</p><h2>One settlement layer.<br />Three working workflows.</h2></div><p>Invoice, payroll, and reconciliation demonstrate the same reusable primitive: a source-chain payment finalized as business evidence on Creditcoin.</p></header>
         <div className="workflow-grid">{workflows.map(([number, title, body]) => <Card key={title}><span>{number}</span><div className="workflow-icon" aria-hidden="true" /><h3>{title}</h3><p>{body}</p><a href="/overview">Open workflow <span aria-hidden="true">↗</span></a></Card>)}</div>
       </section>
 
       <section className="architecture" id="proof">
-        <div><p className="eyebrow">PROTOCOL / 02</p><h2>Business meaning,<br />verified onchain.</h2><p>Attestcoin proves the source transaction. ProofPay validates its business semantics. Creditcoin stores the canonical settlement result.</p><ButtonLink href="/overview" tone="secondary">See proof lifecycle</ButtonLink></div>
+        <div><p className="eyebrow">PROTOCOL / 02</p><h2>Business meaning,<br />verified onchain.</h2><p>Attestcoin proves the source transaction. Credo validates its business semantics. Creditcoin stores the canonical settlement result.</p><ButtonLink href="/overview" tone="secondary">See proof lifecycle</ButtonLink></div>
         <ol className="protocol-stack">
           <li><span>01</span><div><small>PAYMENT SOURCE</small><strong>Ethereum Sepolia</strong><p>USDC transfer or atomic BatchPay execution.</p></div><Badge tone="success">Confirmed</Badge></li>
           <li><span>02</span><div><small>CONTINUITY PROOF</small><strong>Attestcoin</strong><p>Merkle inclusion and source-chain continuity.</p></div><Badge tone="success">Verified</Badge></li>
@@ -63,8 +63,8 @@ export default function Home() {
         <div className="security-list"><div><span>01</span><p><strong>Non-custodial by design</strong>Funds move from the payer wallet directly to intended recipients.</p></div><div><span>02</span><p><strong>Deterministic semantics</strong>Token, receiver, amount, expiry, and replay identity are checked onchain.</p></div><div><span>03</span><p><strong>Events over promises</strong>Only finalized Creditcoin events can authorize settlement and ledger posting.</p></div></div>
       </section>
 
-      <section className="final-cta"><Badge>PUBLIC TESTNET BETA</Badge><h2>Make every payment<br />accountable by default.</h2><p>Run the working product, inspect the evidence, and follow each payment from intent to final receipt.</p><div className="actions"><ButtonLink href="/overview">Launch ProofPay</ButtonLink><a href="#proof" className="text-link">Review architecture <span aria-hidden="true">↗</span></a></div></section>
-      <footer className="footer"><a className="brand" href="#top"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span><span>ProofPay<small>SETTLEMENT OS</small></span></a><p>Verifiable payment operations for the real world.</p><div><span>Ethereum Sepolia</span><span>Creditcoin CC3</span><small>© 2026</small></div></footer>
+      <section className="final-cta"><Badge>PUBLIC TESTNET BETA</Badge><h2>Make every payment<br />accountable by default.</h2><p>Run the working product, inspect the evidence, and follow each payment from intent to final receipt.</p><div className="actions"><ButtonLink href="/overview">Launch Credo</ButtonLink><a href="#proof" className="text-link">Review architecture <span aria-hidden="true">↗</span></a></div></section>
+      <footer className="footer"><a className="brand" href="#top"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span><span>Credo<small>VERIFIABLE SETTLEMENT</small></span></a><p>Proof-backed settlement for business payments.</p><div><span>Ethereum Sepolia</span><span>Creditcoin CC3</span><small>© 2026</small></div></footer>
     </main>
   );
 }

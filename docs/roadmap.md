@@ -1,10 +1,10 @@
-# ProofPay Roadmap
+# Credo Roadmap
 
 Proposed planning window: 22 August 2026–31 March 2027. Dates are targets; exit criteria, not calendar dates, control promotion to the next release.
 
 ## Product objective
 
-Move ProofPay from a verified public testnet Beta to a secure, observable, and commercially validated non-custodial payment operations product.
+Move Credo from a verified public testnet Beta to a secure, observable, and commercially validated non-custodial payment operations product.
 
 ## Product principles
 

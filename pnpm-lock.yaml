@@ -26,12 +26,12 @@ importers:
 
   apps/web:
     dependencies:
+      '@credo/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       '@prisma/client':
         specifier: 6.19.3
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
-      '@proofpay/ui':
-        specifier: workspace:*
-        version: link:../../packages/ui
       next:
         specifier: 16.3.1
         version: 16.3.1(@types/node@22.20.1)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -63,15 +63,15 @@ importers:
 
   apps/worker:
     dependencies:
+      '@credo/attestcoin':
+        specifier: workspace:*
+        version: link:../../packages/attestcoin
+      '@credo/database':
+        specifier: workspace:*
+        version: link:../../packages/database
       '@prisma/client':
         specifier: 6.19.3
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
-      '@proofpay/attestcoin':
-        specifier: workspace:*
-        version: link:../../packages/attestcoin
-      '@proofpay/database':
-        specifier: workspace:*
-        version: link:../../packages/database
       viem:
         specifier: ^2.55.0
         version: 2.55.19(typescript@5.9.3)(zod@3.25.76)
@@ -101,12 +101,12 @@ importers:
 
   packages/database:
     dependencies:
+      '@credo/domain':
+        specifier: workspace:*
+        version: link:../domain
       '@prisma/client':
         specifier: 6.19.3
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
-      '@proofpay/domain':
-        specifier: workspace:*
-        version: link:../domain
     devDependencies:
       prisma:
         specifier: 6.19.3

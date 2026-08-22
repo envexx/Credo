@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Card } from "@proofpay/ui";
+import { Button, Card } from "@credo/ui";
 import { useEffect, useState, type FormEvent } from "react";
 
 type Obligation = { kind: "invoices" | "payruns"; id: string; label: string };
@@ -28,5 +28,5 @@ export function CapturePaymentForm({ sourceChainKey, sourceTxHash }: { sourceCha
     location.href = `/${obligation.kind === "invoices" ? "invoices" : "payroll"}/${obligation.id}`;
   }
 
-  return <Card><p role="status">{status}</p><dl className="invoice-facts"><div><dt>Source transaction</dt><dd><code>{sourceTxHash}</code></dd></div></dl>{obligations.length > 0 && <form className="operation-form" onSubmit={submit}><label>Match obligation<select required name="obligation" defaultValue=""><option value="" disabled>Select invoice or payroll</option>{obligations.map((item, index) => <option value={index} key={`${item.kind}:${item.id}`}>{item.label}</option>)}</select></label><Button type="submit">Verify with ProofPay</Button></form>}</Card>;
+  return <Card><p role="status">{status}</p><dl className="invoice-facts"><div><dt>Source transaction</dt><dd><code>{sourceTxHash}</code></dd></div></dl>{obligations.length > 0 && <form className="operation-form" onSubmit={submit}><label>Match obligation<select required name="obligation" defaultValue=""><option value="" disabled>Select invoice or payroll</option>{obligations.map((item, index) => <option value={index} key={`${item.kind}:${item.id}`}>{item.label}</option>)}</select></label><Button type="submit">Verify with Credo</Button></form>}</Card>;
 }

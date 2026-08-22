@@ -4,7 +4,7 @@ import { getAddress, keccak256, stringToHex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { createSessionToken, readSession } from "./session";
 
-const secret = "proofpay-test-session-secret-that-is-at-least-32-bytes";
+const secret = "credo-test-session-secret-that-is-at-least-32-bytes";
 const now = new Date("2026-08-20T10:00:00.000Z");
 const payload = {
   walletAddress: getAddress("0x0000000000000000000000000000000000000001"),
@@ -57,7 +57,7 @@ describe("auth sessions", () => {
     expect(() => readSession(signed({ ...payload, issuedAt: payload.issuedAt + 0.5 }), secret, now)).toThrow(
       "Invalid session token",
     );
-    const account = privateKeyToAccount(keccak256(stringToHex("ProofPay deterministic session test account")));
+    const account = privateKeyToAccount(keccak256(stringToHex("Credo deterministic session test account")));
     expect(() => readSession(signed({ ...payload, walletAddress: account.address.toLowerCase() }), secret, now)).toThrow(
       "Invalid session token",
     );

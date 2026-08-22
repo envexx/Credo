@@ -2,12 +2,12 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { PrismaClient } from "../src/client";
 
 const TEST_DATABASE_URL =
-  process.env.TEST_DATABASE_URL ?? "postgresql://postgres@127.0.0.1:5433/proofpay_test?schema=public";
+  process.env.TEST_DATABASE_URL ?? "postgresql://postgres@127.0.0.1:5433/credo_test?schema=public";
 const db = new PrismaClient({ datasourceUrl: TEST_DATABASE_URL });
 
 async function cleanDatabase() {
   const [database] = await db.$queryRaw<Array<{ name: string }>>`SELECT current_database() AS name`;
-  if (database?.name !== "proofpay_test") throw new Error("Refusing to clean a non-test database");
+  if (database?.name !== "credo_test") throw new Error("Refusing to clean a non-test database");
   await db.$executeRawUnsafe('TRUNCATE TABLE "AuditLog", "Member", "Organization" CASCADE');
 }
 
@@ -104,12 +104,12 @@ describe("auth persistence constraints", () => {
     const base = {
       address: "0x0000000000000000000000000000000000000001",
       chainId: 11155111n,
-      domain: "proofpay.test",
+      domain: "credo.test",
       expiresAt: new Date("2026-08-21T10:05:00Z"),
       issuedAt: new Date("2026-08-21T10:00:00Z"),
       message: "message-1",
       nonce: "nonce-1",
-      origin: "https://proofpay.test",
+      origin: "https://credo.test",
     };
     await expect(
       db.authChallenge.create({ data: { ...base, purpose: "CHANGE_RECEIVER_WALLET" } }),

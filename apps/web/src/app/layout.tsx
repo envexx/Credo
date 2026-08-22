@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ProofPay — Verifiable payment operations",
-  description: "Turn onchain payments into operationally final receipts and ledger records.",
+  title: "Credo — Verifiable stablecoin settlement",
+  description: "Turn source-chain payments into Creditcoin-finalized business evidence.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

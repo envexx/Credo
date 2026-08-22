@@ -1,5 +1,5 @@
 {
-  "name": "@proofpay/worker",
+  "name": "@credo/worker",
   "version": "0.2.0-beta.1",
   "private": true,
   "type": "module",
@@ -12,8 +12,8 @@
   },
   "dependencies": {
     "@prisma/client": "6.19.3",
-    "@proofpay/attestcoin": "workspace:*",
-    "@proofpay/database": "workspace:*",
+    "@credo/attestcoin": "workspace:*",
+    "@credo/database": "workspace:*",
     "viem": "^2.55.0"
   },
   "devDependencies": {

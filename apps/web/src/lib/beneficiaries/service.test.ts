@@ -2,8 +2,8 @@ import { PrismaClient } from "@prisma/client";
 import { afterAll, beforeEach, expect, it } from "vitest";
 import { addBeneficiary, verifyBeneficiary } from "./service";
 
-const db = new PrismaClient({ datasourceUrl: process.env.TEST_DATABASE_URL ?? "postgresql://postgres@127.0.0.1:5433/proofpay_test?schema=public" });
-beforeEach(async () => { const [database] = await db.$queryRaw<Array<{ name: string }>>`SELECT current_database() AS name`; if (database?.name !== "proofpay_test") throw new Error("Refusing to clean a non-test database"); await db.$executeRawUnsafe('TRUNCATE TABLE "Organization" CASCADE'); });
+const db = new PrismaClient({ datasourceUrl: process.env.TEST_DATABASE_URL ?? "postgresql://postgres@127.0.0.1:5433/credo_test?schema=public" });
+beforeEach(async () => { const [database] = await db.$queryRaw<Array<{ name: string }>>`SELECT current_database() AS name`; if (database?.name !== "credo_test") throw new Error("Refusing to clean a non-test database"); await db.$executeRawUnsafe('TRUNCATE TABLE "Organization" CASCADE'); });
 afterAll(() => db.$disconnect());
 
 it("adds and independently verifies a tenant-scoped beneficiary", async () => {

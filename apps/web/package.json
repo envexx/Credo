@@ -1,5 +1,5 @@
 {
-  "name": "@proofpay/web",
+  "name": "@credo/web",
   "version": "0.2.0-beta.1",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@prisma/client": "6.19.3",
-    "@proofpay/ui": "workspace:*",
+    "@credo/ui": "workspace:*",
     "next": "16.3.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",

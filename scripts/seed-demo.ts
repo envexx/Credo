@@ -8,7 +8,7 @@ const db = new PrismaClient({ datasourceUrl: env.DATABASE_URL });
 const expiresAt = new Date(Date.now() + 7 * 86_400_000);
 
 await db.$transaction(async (tx) => {
-  await tx.organization.upsert({ where: { id: "demo-organization" }, create: { id: "demo-organization", name: "ProofPay Demo", receiverAddress: receiver }, update: { receiverAddress: receiver } });
+  await tx.organization.upsert({ where: { id: "demo-organization" }, create: { id: "demo-organization", name: "Credo Demo", receiverAddress: receiver }, update: { receiverAddress: receiver } });
   await tx.invoice.upsert({ where: { id: "demo-invoice" }, create: { id: "demo-invoice", organizationId: "demo-organization", token, receiver, amountAtomic: 5_000_000n, expiresAt }, update: { token, receiver, amountAtomic: 5_000_000n, expiresAt } });
   await tx.payRun.upsert({ where: { id: "demo-payrun" }, create: { id: "demo-payrun", organizationId: "demo-organization", token, totalAmountAtomic: 3_000_000n, expiresAt }, update: { token, totalAmountAtomic: 3_000_000n, expiresAt } });
   await tx.payItem.deleteMany({ where: { payRunId: "demo-payrun" } });

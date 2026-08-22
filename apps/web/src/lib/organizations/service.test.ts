@@ -7,12 +7,12 @@ import type { SessionPayload } from "../auth/session";
 import { addMember, changeMemberRole, changeReceiverWallet, ensureOrganizationForWallet, updatePaymentPolicy } from "./service";
 
 const TEST_DATABASE_URL =
-  process.env.TEST_DATABASE_URL ?? "postgresql://postgres@127.0.0.1:5433/proofpay_test?schema=public";
+  process.env.TEST_DATABASE_URL ?? "postgresql://postgres@127.0.0.1:5433/credo_test?schema=public";
 const db = new PrismaClient({ datasourceUrl: TEST_DATABASE_URL });
 afterAll(() => db.$disconnect());
-const owner = privateKeyToAccount(keccak256(stringToHex("ProofPay organization owner")));
-const nextReceiver = privateKeyToAccount(keccak256(stringToHex("ProofPay next receiver"))).address;
-const context = { domain: "proofpay.test", origin: "https://proofpay.test", chainId: 11155111 };
+const owner = privateKeyToAccount(keccak256(stringToHex("Credo organization owner")));
+const nextReceiver = privateKeyToAccount(keccak256(stringToHex("Credo next receiver"))).address;
+const context = { domain: "credo.test", origin: "https://credo.test", chainId: 11155111 };
 const now = new Date("2026-08-20T10:00:00.000Z");
 
 function sessionFor(membership: Awaited<ReturnType<typeof ensureOrganizationForWallet>>): SessionPayload {
@@ -29,7 +29,7 @@ function sessionFor(membership: Awaited<ReturnType<typeof ensureOrganizationForW
 
 async function cleanDatabase() {
   const [database] = await db.$queryRaw<Array<{ name: string }>>`SELECT current_database() AS name`;
-  if (database?.name !== "proofpay_test") throw new Error("Refusing to clean a non-test database");
+  if (database?.name !== "credo_test") throw new Error("Refusing to clean a non-test database");
   await db.$executeRawUnsafe('TRUNCATE TABLE "AuthChallenge", "AuditLog", "Member", "Organization" CASCADE');
 }
 
@@ -124,7 +124,7 @@ describe("receiver wallet control", () => {
 
   it("rejects using a signature bound to receiver A for receiver B without side effects", async () => {
     const membership = await ensureOrganizationForWallet(db, owner.address);
-    const receiverB = privateKeyToAccount(keccak256(stringToHex("ProofPay receiver B"))).address;
+    const receiverB = privateKeyToAccount(keccak256(stringToHex("Credo receiver B"))).address;
     const challenge = await issueChallenge(
       db,
       context,
@@ -179,7 +179,7 @@ describe("receiver wallet control", () => {
 
   it("rejects cross-tenant actor claims before consuming or mutating", async () => {
     const membership = await ensureOrganizationForWallet(db, owner.address);
-    const otherOwner = privateKeyToAccount(keccak256(stringToHex("ProofPay other organization owner")));
+    const otherOwner = privateKeyToAccount(keccak256(stringToHex("Credo other organization owner")));
     const otherMembership = await ensureOrganizationForWallet(db, otherOwner.address);
     const challenge = await issueChallenge(
       db,
@@ -336,7 +336,7 @@ describe("workspace member control", () => {
 
   it("lets an owner add a member and records the audit", async () => {
     const membership = await ensureOrganizationForWallet(db, owner.address);
-    const approver = privateKeyToAccount(keccak256(stringToHex("ProofPay approver")));
+    const approver = privateKeyToAccount(keccak256(stringToHex("Credo approver")));
 
     const member = await addMember(db, membership.id, membership.organizationId, approver.address, "APPROVER");
 
@@ -350,7 +350,7 @@ describe("workspace member control", () => {
 
   it("revokes sessions and audits a role change", async () => {
     const membership = await ensureOrganizationForWallet(db, owner.address);
-    const accountant = privateKeyToAccount(keccak256(stringToHex("ProofPay accountant")));
+    const accountant = privateKeyToAccount(keccak256(stringToHex("Credo accountant")));
     const member = await addMember(db, membership.id, membership.organizationId, accountant.address, "VIEWER");
 
     const changed = await changeMemberRole(db, membership.id, membership.organizationId, member.id, "ACCOUNTANT");
@@ -364,7 +364,7 @@ describe("workspace member control", () => {
 
   it("denies admins and protects the last owner", async () => {
     const membership = await ensureOrganizationForWallet(db, owner.address);
-    const adminWallet = privateKeyToAccount(keccak256(stringToHex("ProofPay admin")));
+    const adminWallet = privateKeyToAccount(keccak256(stringToHex("Credo admin")));
     const admin = await addMember(db, membership.id, membership.organizationId, adminWallet.address, "ADMIN");
 
     await expect(addMember(db, admin.id, membership.organizationId, nextReceiver, "VIEWER")).rejects.toThrow("Forbidden");
@@ -373,7 +373,7 @@ describe("workspace member control", () => {
 
   it("rejects cross-workspace targets and duplicate wallets", async () => {
     const membership = await ensureOrganizationForWallet(db, owner.address);
-    const otherOwner = privateKeyToAccount(keccak256(stringToHex("ProofPay isolated owner")));
+    const otherOwner = privateKeyToAccount(keccak256(stringToHex("Credo isolated owner")));
     const other = await ensureOrganizationForWallet(db, otherOwner.address);
 
     await expect(changeMemberRole(db, membership.id, membership.organizationId, other.id, "VIEWER")).rejects.toThrow("Member not found");
@@ -383,7 +383,7 @@ describe("workspace member control", () => {
   it("enforces an auditable payment policy backed by available approvers", async () => {
     const membership = await ensureOrganizationForWallet(db, owner.address);
     await expect(updatePaymentPolicy(db, membership.id, membership.organizationId, 2, 1_000n)).rejects.toThrow("requires more approvers");
-    const approver = privateKeyToAccount(keccak256(stringToHex("ProofPay policy approver")));
+    const approver = privateKeyToAccount(keccak256(stringToHex("Credo policy approver")));
     const added = await addMember(db, membership.id, membership.organizationId, approver.address, "APPROVER");
 
     const organization = await updatePaymentPolicy(db, membership.id, membership.organizationId, 2, 1_000n);

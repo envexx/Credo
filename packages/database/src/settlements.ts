@@ -1,4 +1,4 @@
-import { balancedJournal, nonNegativeAtomic, reconcileTransfer } from "@proofpay/domain";
+import { balancedJournal, nonNegativeAtomic, reconcileTransfer } from "@credo/domain";
 import { Prisma, type LedgerAccountType, type PrismaClient, type Settlement } from "@prisma/client";
 
 export type FinalizedSettlementEvent = Readonly<{

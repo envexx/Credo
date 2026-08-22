@@ -1,6 +1,6 @@
 import type { PrismaClient } from "@prisma/client";
 import { pathToFileURL } from "node:url";
-import { db } from "@proofpay/database";
+import { db } from "@credo/database";
 
 type HealthDb = Pick<PrismaClient, "$queryRawUnsafe"> & {
   verificationJob: {

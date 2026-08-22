@@ -2,10 +2,10 @@ import { PrismaClient } from "@prisma/client";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { approvePayRun, buildBatchPayRequest, createPayRun, payRunCommitment, submitPayRunPayment } from "./service";
 
-const db = new PrismaClient({ datasourceUrl: process.env.TEST_DATABASE_URL ?? "postgresql://postgres@127.0.0.1:5433/proofpay_test?schema=public" });
+const db = new PrismaClient({ datasourceUrl: process.env.TEST_DATABASE_URL ?? "postgresql://postgres@127.0.0.1:5433/credo_test?schema=public" });
 const token = "0x0000000000000000000000000000000000000001";
 const items = [{ receiver: "0x0000000000000000000000000000000000000002", amountAtomic: 100n }, { receiver: "0x0000000000000000000000000000000000000003", amountAtomic: 200n }];
-beforeAll(async () => { const [database] = await db.$queryRaw<Array<{ name: string }>>`SELECT current_database() AS name`; if (database?.name !== "proofpay_test") throw new Error("Refusing to clean a non-test database"); await db.$executeRawUnsafe('TRUNCATE TABLE "Organization" CASCADE'); });
+beforeAll(async () => { const [database] = await db.$queryRaw<Array<{ name: string }>>`SELECT current_database() AS name`; if (database?.name !== "credo_test") throw new Error("Refusing to clean a non-test database"); await db.$executeRawUnsafe('TRUNCATE TABLE "Organization" CASCADE'); });
 afterAll(() => db.$disconnect());
 
 it("creates, approves, and submits one deterministic pay run idempotently", async () => {

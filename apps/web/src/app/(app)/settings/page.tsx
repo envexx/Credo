@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Card } from "@proofpay/ui";
+import { Button, Card } from "@credo/ui";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 const roles = ["OWNER", "ADMIN", "APPROVER", "ACCOUNTANT", "VIEWER"] as const;

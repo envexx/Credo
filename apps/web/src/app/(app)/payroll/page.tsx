@@ -1,5 +1,5 @@
 "use client";
-import { Badge, Card, Table } from "@proofpay/ui";
+import { Badge, Card, Table } from "@credo/ui";
 import { useEffect, useState } from "react";
 type PayRun = { id: string; totalAmountAtomic: string; status: string; items: unknown[] };
 export default function PayrollPage() {
