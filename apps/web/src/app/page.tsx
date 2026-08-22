@@ -40,7 +40,7 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <nav className="topbar" aria-label="Primary navigation">
         <a className="brand" href="#top" aria-label="Credo home"><img className="brand-mark brand-mark-img" src="/logo.png" alt="Credo logo" width="36" height="36" /><span>Credo<small>VERIFIABLE SETTLEMENT</small></span></a>
-        <div className="topbar__links"><a href="#top">About</a><a href="#product">Product</a><a href="#proof">Proof</a><a href="#security">Security</a></div>
+        <div className="topbar__links"><a href="#top">About</a><a href="#product">Product</a><a href="#proof">Proof</a><a href="#security">Security</a><a href="/whitepaper">Whitepaper</a></div>
         <span className="topbar__network"><i aria-hidden="true" /> Sepolia + CC3</span>
         <ButtonLink href="/overview">Open console <span aria-hidden="true">↗</span></ButtonLink>
       </nav>
