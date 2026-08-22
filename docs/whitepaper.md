@@ -8,7 +8,7 @@
 
 ## Abstract
 
-Credo is a non-custodial settlement operating system for stablecoin business payments.
+Credo is a non-custodial verifiable settlement layer for stablecoin business payments.
 It turns a source-chain stablecoin transaction into **cryptographically verifiable business evidence**:
 an invoice or payroll obligation is registered on Creditcoin, the payment is proven through
 Attestcoin, and settlement is finalized on-chain — after which reconciliation, a balanced

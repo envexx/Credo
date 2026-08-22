@@ -20,7 +20,7 @@ Invoice: A → B      Payroll: A → B + C (single BatchPay tx)
 
 | SHOT | VO | TEXT |
 |---|---|---|
-| Cinematic landing hero: slow zoom, quick cuts of the 3 workflows (invoice → payroll → reconciliation). | Sending stablecoins is fast. But running business payments… is still messy. Invoices in one place, approvals in another, payroll done by hand. This is Credo: one settlement operating system — non-custodial and provable on-chain. | **Credo** — *The settlement operating system for stablecoin business payments* |
+| Cinematic landing hero: slow zoom, quick cuts of the 3 workflows (invoice → payroll → reconciliation). | Sending stablecoins is fast. But running business payments… is still messy. Invoices in one place, approvals in another, payroll done by hand. This is Credo: one verifiable settlement primitive — non-custodial and provable on-chain. | **Credo** — *The proof layer for stablecoin business payments* |
 
 ## Segment 2 — PROBLEM · 15s
 

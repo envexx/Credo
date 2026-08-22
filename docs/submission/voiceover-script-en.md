@@ -12,7 +12,7 @@ Sending stablecoins is fast. But running business payments… is still messy.
 
 Invoices in one place. Approvals in another. Payroll done by hand. And when the transaction is done, finance teams still have to match hashes, receivers, amounts, and reports — one by one.
 
-This is Credo: the settlement operating system for Web3 business payments.
+This is Credo: the verifiable settlement layer for Web3 business payments.
 
 ## 00:20–00:35 — Problem
 

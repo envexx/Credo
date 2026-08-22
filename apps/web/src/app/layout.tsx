@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     template: "%s — Credo",
   },
   description:
-    "Turn source-chain payments into Creditcoin-finalized business evidence. Invoice, payroll, reconciliation, and accounting in one non-custodial, verifiable settlement operating system.",
+    "Turn source-chain payments into Creditcoin-finalized business evidence. One verifiable settlement primitive: invoice, payroll, reconciliation, and accounting derived from on-chain settlement events.",
   applicationName: "Credo",
   authors: [{ name: "Credo" }],
   keywords: [
@@ -23,9 +23,9 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: SITE_URL,
     siteName: "Credo",
-    title: "Credo — The Settlement Operating System for Stablecoin Business Payments",
+    title: "Credo — The Proof Layer for Stablecoin Business Payments",
     description:
-      "Invoice, payroll, reconciliation, and accounting evidence connected by verifiable cross-chain settlement through Attestcoin on Creditcoin.",
+      "Pay on Ethereum, prove through Attestcoin, finalize business settlement on Creditcoin. Reconciliation, ledger, and receipts derived from on-chain settlement events.",
     images: [{ url: "/og.png", width: 1080, height: 1080, alt: "Credo" }],
   },
   twitter: {

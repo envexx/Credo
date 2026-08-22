@@ -20,7 +20,7 @@ const jsonLd = {
       applicationCategory: "FinanceApplication",
       operatingSystem: "Web",
       url: SITE_URL,
-      description: "Non-custodial settlement operating system for stablecoin business payments with verifiable cross-chain settlement.",
+      description: "One verifiable settlement primitive for stablecoin business payments: pay on Ethereum, prove through Attestcoin, finalize settlement on Creditcoin.",
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     },
   ],
