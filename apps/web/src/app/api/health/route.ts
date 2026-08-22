@@ -7,7 +7,7 @@ type HealthDb = {
   workerHeartbeat: { findFirst(args: object): Promise<{ heartbeatAt: Date } | null> };
 };
 
-export async function health(database: HealthDb, timeoutMs = 3_000, now = new Date()) {
+export async function health(database: HealthDb, timeoutMs = 15_000, now = new Date()) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const work = (async () => {
     await database.$queryRawUnsafe("SELECT 1");
