@@ -52,6 +52,14 @@ financial agents can read verified payment history, auditors can verify public r
 accounting systems can import the balanced journals. This is the same shape as other
 ecosystem primitives — one capability that many applications build on.
 
+**Consumability is operational, not just conceptual.** Every finalized settlement exposes a
+public, machine-readable endpoint `GET /api/public/evidence/:publicToken` — no auth, no
+session, CORS-open, cache-safe. It returns the settlement facts, the verification mechanism
+(`attestcoin-usc-v2` / native verifier `0x0FD2`), the balanced-journal proof
+(`ledger.balanced`, Σ Debit = Σ Credit), and explorer links. A consumer can therefore
+programmatically confirm *what was settled, how it was verified, and that the books balance*
+without trusting Credo's database or UI.
+
 ## 3. Architecture
 
 ```mermaid

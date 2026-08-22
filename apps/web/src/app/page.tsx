@@ -58,7 +58,7 @@ export default function Home() {
         <div className="proof-ribbon"><div className="proof-ribbon__steps" aria-label="Settlement stages"><span className="is-active">1</span><span>2</span><span>3</span></div><p><strong>20 USDC settled.</strong> Ethereum payment verified through Attestcoin and finalized on Creditcoin.</p><a href={`https://sepolia.etherscan.io/tx/${INVOICE_TX}`} target="_blank" rel="noreferrer" aria-label="View settled transaction">↗</a></div>
       </section>
 
-      <section className="trust-bar" aria-label="Protocol facts"><span>NON-CUSTODIAL</span><span>REAL TESTNET TRANSACTIONS</span><span>REPLAY PROTECTED</span><span>DOUBLE-ENTRY LEDGER</span></section>
+      <section className="trust-bar" aria-label="Protocol facts"><span>NON-CUSTODIAL</span><span>REAL TESTNET TRANSACTIONS</span><span>REPLAY PROTECTED</span><span>DOUBLE-ENTRY LEDGER</span><span>PUBLIC EVIDENCE API</span></section>
 
       <section className="workflow-section" id="product">
         <header className="section-heading"><div><p className="eyebrow">REFERENCE CLIENT / 01</p><h2>One settlement primitive.<br />Three working workflows.</h2></div><p>Invoice, payroll, and reconciliation demonstrate the same reusable primitive: a source-chain payment finalized as verifiable business evidence on Creditcoin — a layer any application can build on.</p></header>
@@ -75,7 +75,7 @@ export default function Home() {
       </section>
 
       <section className="evidence-section" id="evidence">
-        <header className="section-heading"><div><p className="eyebrow">LIVE EVIDENCE / 03</p><h2>Don’t trust the deck.<br />Verify the contracts.</h2></div><p>No screenshots and no simulated hashes. These deployments and settlement paths are publicly inspectable.</p></header>
+        <header className="section-heading"><div><p className="eyebrow">LIVE EVIDENCE / 03</p><h2>Don’t trust the deck.<br />Verify the contracts.</h2></div><p>No screenshots and no simulated hashes. These deployments and settlement paths are publicly inspectable — by people in the browser and by programs via the machine-readable <a href="/api/public/evidence" style={{ color: "var(--signal)", textDecoration: "underline" }}>evidence API</a>.</p></header>
         <div className="evidence-grid">
           <article className="evidence-card"><div className="chain-mark" aria-hidden="true">E</div><div className="evidence-card__body"><small>ETHEREUM SEPOLIA</small><strong>BatchPay</strong><code>{SEPOLIA_CONTRACT.slice(0, 8)}…{SEPOLIA_CONTRACT.slice(-6)}</code></div><a className="evidence-arrow" href={`https://sepolia.etherscan.io/address/${SEPOLIA_CONTRACT}`} target="_blank" rel="noreferrer" aria-label="View BatchPay on Etherscan">↗</a></article>
           <article className="evidence-card"><div className="chain-mark chain-mark--credit" aria-hidden="true">C</div><div className="evidence-card__body"><small>CREDITCOIN CC3</small><strong>ProofPaySettlement</strong><code>{CREDITCOIN_CONTRACT.slice(0, 8)}…{CREDITCOIN_CONTRACT.slice(-6)}</code></div><a className="evidence-arrow" href={`https://creditcoin-testnet.blockscout.com/address/${CREDITCOIN_CONTRACT}`} target="_blank" rel="noreferrer" aria-label="View ProofPaySettlement on Blockscout">↗</a></article>
