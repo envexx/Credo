@@ -14,7 +14,7 @@ export default function Home() {
   return (
     <main className="landing" id="main-content">
       <nav className="topbar" aria-label="Primary navigation">
-        <a className="brand" href="#top" aria-label="Credo home"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span><span>Credo<small>VERIFIABLE SETTLEMENT</small></span></a>
+        <a className="brand" href="#top" aria-label="Credo home"><img className="brand-mark brand-mark-img" src="/logo.png" alt="Credo logo" width="36" height="36" /><span>Credo<small>VERIFIABLE SETTLEMENT</small></span></a>
         <div className="topbar__links"><a href="#top">About</a><a href="#product">Product</a><a href="#proof">Proof</a><a href="#security">Security</a></div>
         <span className="topbar__network"><i aria-hidden="true" /> Sepolia + CC3</span>
         <ButtonLink href="/overview">Open console <span aria-hidden="true">↗</span></ButtonLink>
@@ -64,7 +64,7 @@ export default function Home() {
       </section>
 
       <section className="final-cta"><Badge>PUBLIC TESTNET BETA</Badge><h2>Make every payment<br />accountable by default.</h2><p>Run the working product, inspect the evidence, and follow each payment from intent to final receipt.</p><div className="actions"><ButtonLink href="/overview">Launch Credo</ButtonLink><a href="#proof" className="text-link">Review architecture <span aria-hidden="true">↗</span></a></div></section>
-      <footer className="footer"><a className="brand" href="#top"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span><span>Credo<small>VERIFIABLE SETTLEMENT</small></span></a><p>Proof-backed settlement for business payments.</p><div><span>Ethereum Sepolia</span><span>Creditcoin CC3</span><small>© 2026</small></div></footer>
+      <footer className="footer"><a className="brand" href="#top"><img className="brand-mark brand-mark-img" src="/logo.png" alt="Credo logo" width="36" height="36" /><span>Credo<small>VERIFIABLE SETTLEMENT</small></span></a><p>Proof-backed settlement for business payments.</p><div><span>Ethereum Sepolia</span><span>Creditcoin CC3</span><small>© 2026</small></div></footer>
     </main>
   );
 }

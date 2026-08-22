@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="logo/Logo.png" alt="Credo" width="110" />
+
 # Credo
 
 ### The Settlement Operating System for Stablecoin Business Payments
