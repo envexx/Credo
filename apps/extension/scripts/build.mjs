@@ -9,6 +9,8 @@ await cp("src/context.js", "dist/context.js");
 await cp("src/api.js", "dist/api.js");
 await cp("src/service-worker.js", "dist/service-worker.js");
 await cp("src/sidepanel", "dist/sidepanel", { recursive: true });
+// store icons ship in every build (manifest references them by relative path)
+await cp("icons", "dist/icons", { recursive: true });
 const api = await readFile("dist/api.js", "utf8");
 await writeFile("dist/api.js", api.replace('const ORIGIN = "http://localhost:3000";', `const ORIGIN = ${JSON.stringify(origin)};`));
 const manifest = JSON.parse(await readFile("dist/manifest.json", "utf8"));
