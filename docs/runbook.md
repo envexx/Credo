@@ -101,6 +101,7 @@ PGPASSWORD="$PASS" pg_restore -h 127.0.0.1 -U credo -d credo_restore_test ~/cred
 | Stalled jobs > 0 | Worker stuck mid-job | Restart worker (leases are restart-safe); inspect `verificationJob` rows |
 | Relayer nonce conflict | Web publish + worker settle same second | Retry the failed transaction (demo scale only) |
 | Publish → "Internal server error" (2026-08-23) | `CREDITCOIN_RELAYER_PRIVATE_KEY` stored without `0x` prefix → `privateKeyToAccount()` threw before any error mapping | Fixed in code: relayer + worker now normalize the key (`0x` optional) and reject malformed keys with an explicit 500 + hint. Also fix the key value in Vercel env (add `0x`) for defense in depth. |
+| Publish → revert `Unauthorized()` (2026-08-23) | On-chain `registrar` was `0x27eb…04a1` (deploy-time default) while publish relayer is `0x0954…33eD`; `.env` and chain disagreed | Called `setRegistrar(0x0954…33eD)` from owner `0x27eb…04a1`: tx `0x8ac7e0354e9b19ba3dba886215c9f9df8726b13b96b54546bad16ea813157f86`. Chain state now matches env config. |
 
 ### Failure exercise log
 
