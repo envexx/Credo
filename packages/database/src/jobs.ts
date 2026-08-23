@@ -36,7 +36,7 @@ export async function leaseNextJob(db: PrismaClient, workerId: string, now: Date
       UPDATE "VerificationJob" AS job
       SET "leasedBy" = ${workerId},
           "leaseExpiresAt" = CURRENT_TIMESTAMP + (${LEASE_DURATION_MS} * INTERVAL '1 millisecond'),
-          attempts = job.attempts + CASE WHEN job.status = 'SUBMITTED_TO_CREDITCOIN'::"VerificationJobStatus" THEN 0 ELSE 1 END,
+          attempts = job.attempts + CASE WHEN job.status IN ('SUBMITTED_TO_CREDITCOIN'::"VerificationJobStatus", 'WAITING_ATTESTATION'::"VerificationJobStatus") THEN 0 ELSE 1 END,
           "updatedAt" = CURRENT_TIMESTAMP
       FROM candidate
       WHERE job.id = candidate.id

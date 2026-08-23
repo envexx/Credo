@@ -54,18 +54,31 @@ function environment() {
 const proofArgument = (proof: ProofBundle) => ({ chainKey: proof.chainKey, height: proof.blockHeight, encodedTransaction: proof.encodedTransaction, merkleProof: { root: proof.merkleRoot, siblings: proof.siblings }, continuityProof: { lowerEndpointDigest: proof.lowerEndpointDigest, roots: proof.continuityRoots } });
 
 async function main() {
+  await runLoop();
+}
+
+if (process.env.NODE_ENV !== "test") main().catch((error) => { console.error(error); process.exit(1); });
+
+export { runLoop };
+
+/** Never-throws daemon loop: transient errors are logged and retried instead of crashing the service. */
+async function runLoop() {
   const workerId = process.env.WORKER_ID ?? `worker-${process.pid}-${Date.now()}`;
   const deps = environment();
   let lastHeartbeat = 0;
   for (;;) {
-    if (Date.now() - lastHeartbeat >= 15_000) { await heartbeatWorker(db, workerId); lastHeartbeat = Date.now(); }
-    const job = await leaseNextJob(db, workerId, new Date());
-    if (job) await processVerificationJob(job.id, { db, workerId, ...deps });
-    else await new Promise((resolve) => setTimeout(resolve, 2_000));
+    try {
+      if (Date.now() - lastHeartbeat >= 15_000) { await heartbeatWorker(db, workerId); lastHeartbeat = Date.now(); }
+      const job = await leaseNextJob(db, workerId, new Date());
+      if (job) await processVerificationJob(job.id, { db, workerId, ...deps });
+      else await new Promise((resolve) => setTimeout(resolve, 2_000));
+    } catch (error) {
+      // Transient errors (RPC hiccups, Prisma transaction timeouts) must not kill the daemon.
+      console.error(error);
+      await new Promise((resolve) => setTimeout(resolve, 5_000));
+    }
   }
 }
-
-if (process.env.NODE_ENV !== "test") main().catch((error) => { console.error(error); process.exit(1); });
 
 export { indexSettlementEvents } from "./index-settlement-events.js";
 export { processVerificationJob } from "./process-verification-job.js";
