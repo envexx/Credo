@@ -18,9 +18,20 @@ const abi = [
   { type: "function", name: "settlePayRun", stateMutability: "nonpayable", inputs: [{ name: "payRunId", type: "bytes32" }, proofInput], outputs: [] },
 ] as const;
 
+const PK_PATTERN = /^0x[0-9a-fA-F]{64}$/;
+
+/** Accepts keys stored with or without the 0x prefix; rejects malformed values with a clear error. */
+function normalizePrivateKey(value: string | undefined): Hex | undefined {
+  if (!value) return undefined;
+  const raw = value.trim();
+  const key = (raw.startsWith("0x") ? raw : `0x${raw}`) as Hex;
+  if (!PK_PATTERN.test(key)) throw new Error("Invalid relayer private key format");
+  return key;
+}
+
 function environment() {
   const rpcUrl = process.env.CREDITCOIN_RPC_URL;
-  const privateKey = (process.env.SOURCE_DEPLOYER_PRIVATE_KEY ?? process.env.CREDITCOIN_RELAYER_PRIVATE_KEY) as Hex | undefined;
+  const privateKey = normalizePrivateKey(process.env.SOURCE_DEPLOYER_PRIVATE_KEY ?? process.env.CREDITCOIN_RELAYER_PRIVATE_KEY);
   const contract = process.env.CREDO_SETTLEMENT_ADDRESS as Address | undefined;
   const proofUrl = process.env.PROOF_API_BASE_URL;
   const sourceRpcUrl = process.env.SOURCE_RPC_URL;

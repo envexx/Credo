@@ -53,6 +53,8 @@ export function errorResponse(error: unknown) {
   if (error instanceof HttpError) return json({ error: error.message }, error.status);
   const message = error instanceof Error ? error.message : "";
   if (message === "Forbidden") return json({ error: "Forbidden" }, 403);
+  if (message === "Creditcoin relayer is not configured") return json({ error: message, hint: "Missing CREDITCOIN_RPC_URL / CREDO_SETTLEMENT_ADDRESS / relayer key / CHAIN_ID in the deployment environment" }, 500);
+  if (message === "Invalid relayer private key format") return json({ error: "Creditcoin relayer key is malformed", hint: "Fix CREDITCOIN_RELAYER_PRIVATE_KEY (64 hex chars, with or without 0x prefix) in the deployment environment" }, 500);
   if ((message.startsWith("Invalid ") && message !== "Invalid auth context" && message !== "Invalid session secret") || message === "Invoice not found" || message === "Pay run not found") return json({ error: message }, 400);
   if (message.includes("conflict") || message.includes("cannot") || message.includes("already") || message.includes("reverted") || message.includes("requires") || message.includes("exceeds") || message.includes("unverified") || message.includes("prevent closing") || message.includes("period is closed") || message.includes("period overlaps") || message === "Invoice expired") {
     return json({ error: message }, 409);

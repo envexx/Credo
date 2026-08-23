@@ -21,10 +21,21 @@ const abi = [{
   inputs: [{ name: "payRunId", type: "bytes32" }, { name: "token", type: "address" }, { name: "recipients", type: "address[]" }, { name: "amounts", type: "uint256[]" }, { name: "expiresAt", type: "uint64" }], outputs: [],
 }] as const;
 
+const PK_PATTERN = /^0x[0-9a-fA-F]{64}$/;
+
+/** Accepts keys stored with or without the 0x prefix; rejects malformed values with a clear error. */
+function normalizePrivateKey(value: string | undefined): Hex | undefined {
+  if (!value) return undefined;
+  const raw = value.trim();
+  const key = (raw.startsWith("0x") ? raw : `0x${raw}`) as Hex;
+  if (!PK_PATTERN.test(key)) throw new Error("Invalid relayer private key format");
+  return key;
+}
+
 export function creditcoinRelayerFromEnv(): InvoiceRelayer & PayRunRelayer {
   const rpcUrl = process.env.CREDITCOIN_RPC_URL;
   const contract = process.env.CREDO_SETTLEMENT_ADDRESS as Address | undefined;
-  const privateKey = (process.env.SOURCE_DEPLOYER_PRIVATE_KEY ?? process.env.CREDITCOIN_RELAYER_PRIVATE_KEY) as Hex | undefined;
+  const privateKey = normalizePrivateKey(process.env.SOURCE_DEPLOYER_PRIVATE_KEY ?? process.env.CREDITCOIN_RELAYER_PRIVATE_KEY);
   const chainId = Number(process.env.CHAIN_ID);
   if (!rpcUrl || !contract || !privateKey || !Number.isSafeInteger(chainId) || chainId <= 0) {
     throw new Error("Creditcoin relayer is not configured");
