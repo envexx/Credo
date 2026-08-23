@@ -514,6 +514,16 @@ A locally installed PostgreSQL 16 instance can be used instead.
 
 # Browser Companion
 
+**Install from the Chrome Web Store (recommended):**
+
+[![Install Credo Companion from the Chrome Web Store](https://img.shields.io/chrome-web-store/v/bajfldoehhjbnhpjhnocegeffihfeglc?label=Chrome%20Web%20Store&logo=googlechrome&color=b8f56a)](https://chromewebstore.google.com/detail/bajfldoehhjbnhpjhnocegeffihfeglc)
+
+> Direct link: https://chromewebstore.google.com/detail/bajfldoehhjbnhpjhnocegeffihfeglc
+
+The companion captures supported explorer transactions and passes them directly into the Credo reconciliation workflow.
+
+### Build from source (developers)
+
 Build the Chrome Manifest V3 extension:
 
 ```bash
@@ -532,8 +542,6 @@ Enable **Developer Mode** → **Load unpacked** → select:
 ```text
 apps/extension/dist
 ```
-
-The companion can capture supported explorer transactions and pass them directly into the Credo reconciliation workflow.
 
 ---
 
