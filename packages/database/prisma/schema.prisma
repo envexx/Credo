@@ -87,6 +87,7 @@ enum AuditAction {
   ORGANIZATION_CREATED
   RECEIVER_WALLET_CHANGED
   RECONCILIATION_RESOLVED
+  RECONCILIATION_RESOLUTION_APPROVED
   MEMBER_ADDED
   MEMBER_ROLE_CHANGED
   PAYMENT_POLICY_CHANGED
@@ -136,6 +137,7 @@ model Member {
   payRunApprovals PayRunApproval[]
   verifiedWallets Wallet[] @relation("VerifiedWallets")
   closedPeriods AccountingPeriod[]
+  reconciliationApprovals ReconciliationExceptionApproval[]
 
   @@unique([id, organizationId], map: "Member_tenant_key")
   @@index([organizationId])
@@ -378,17 +380,34 @@ model ReconciliationException {
   differenceAtomic BigInt?
   createdAt        DateTime           @default(now())
   resolvedAt       DateTime?
-  resolutionNote   String?
+  resolutionNote     String?
+  resolutionProposal String?
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   invoice      Invoice?     @relation(fields: [invoiceId, organizationId], references: [id, organizationId], onDelete: Cascade, map: "Exception_invoice_tenant_fkey")
   payRun       PayRun?      @relation(fields: [payRunId, organizationId], references: [id, organizationId], onDelete: Cascade, map: "Exception_payrun_tenant_fkey")
   settlement   Settlement?  @relation(fields: [settlementId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "Exception_settlement_tenant_fkey")
+  approvals    ReconciliationExceptionApproval[]
 
   @@unique([settlementId, organizationId], map: "Exception_settlement_tenant_key")
+  @@unique([id, organizationId], map: "Exception_tenant_key")
   @@index([organizationId, code, resolvedAt])
   @@index([invoiceId])
   @@index([payRunId])
+}
+
+model ReconciliationExceptionApproval {
+  id               String   @id @default(cuid())
+  organizationId   String
+  exceptionId      String
+  memberId         String
+  createdAt        DateTime @default(now())
+
+  exception ReconciliationException @relation(fields: [exceptionId, organizationId], references: [id, organizationId], onDelete: Cascade, map: "ExceptionApproval_exception_tenant_fkey")
+  member    Member                  @relation(fields: [memberId, organizationId], references: [id, organizationId], onDelete: Restrict, map: "ExceptionApproval_member_tenant_fkey")
+
+  @@unique([exceptionId, memberId])
+  @@index([organizationId, createdAt])
 }
 
 model LedgerAccount {

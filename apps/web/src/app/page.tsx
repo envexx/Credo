@@ -4,9 +4,9 @@ import deployment from "../../../../deployments/testnet.json";
 import evidence from "../../../../evidence/live-testnet.json";
 
 export const metadata: Metadata = {
-  title: "The Proof Layer for Stablecoin Business Payments",
+  title: "The Verifiable Settlement Layer for Business Receivables",
   description:
-    "One verifiable settlement primitive: pay on Ethereum, prove through Attestcoin, finalize business settlement on Creditcoin. Reconciliation, ledger, and receipts are derived from on-chain settlement events. Non-custodial and provable on-chain.",
+    "Register a business receivable, pay on Ethereum, prove through Attestcoin, and reuse the finalized Creditcoin settlement as accounting and financing evidence.",
 };
 
 const SITE_URL = process.env.APP_BASE_URL ?? "https://credo.coresolution.digital";
@@ -20,7 +20,7 @@ const jsonLd = {
       applicationCategory: "FinanceApplication",
       operatingSystem: "Web",
       url: SITE_URL,
-      description: "One verifiable settlement primitive for stablecoin business payments: pay on Ethereum, prove through Attestcoin, finalize settlement on Creditcoin.",
+      description: "The verifiable settlement and eligibility layer for business receivables, powered by Attestcoin and Creditcoin.",
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     },
   ],
@@ -50,8 +50,8 @@ export default function Home() {
         <dl className="orbital-stats orbital-stats--left"><div><dt>2</dt><dd>Live contracts</dd></div><div><dt>$0</dt><dd>Funds held</dd></div></dl>
         <div className="hero__copy">
           <Badge tone="success">Powered by Creditcoin USC</Badge>
-          <h1>The <em>proof layer</em> for stablecoin business payments.</h1>
-          <p>Pay on Ethereum. Prove through Attestcoin. Finalize business settlement on Creditcoin.</p>
+          <h1>The <em>verifiable settlement layer</em> for business receivables.</h1>
+          <p>Register the obligation. Pay on Ethereum. Prove through Attestcoin. Settle and reuse the evidence on Creditcoin.</p>
           <a className="orbital-cta" href="#product" aria-label="Explore Credo"><span aria-hidden="true">↘</span></a>
         </div>
         <dl className="orbital-stats orbital-stats--right"><div><dt>3/3</dt><dd>Rehearsed paths</dd></div><div><dt>2</dt><dd>Public networks</dd></div></dl>
@@ -61,7 +61,7 @@ export default function Home() {
       <section className="trust-bar" aria-label="Protocol facts"><span>NON-CUSTODIAL</span><span>REAL TESTNET TRANSACTIONS</span><span>REPLAY PROTECTED</span><span>DOUBLE-ENTRY LEDGER</span><span>PUBLIC EVIDENCE API</span></section>
 
       <section className="workflow-section" id="product">
-        <header className="section-heading"><div><p className="eyebrow">REFERENCE CLIENT / 01</p><h2>One settlement primitive.<br />Three working workflows.</h2></div><p>Invoice, payroll, and reconciliation demonstrate the same reusable primitive: a source-chain payment finalized as verifiable business evidence on Creditcoin — a layer any application can build on.</p></header>
+        <header className="section-heading"><div><p className="eyebrow">RWA RECEIVABLE / 01</p><h2>One receivable.<br />Reusable settlement evidence.</h2></div><p>Credo registers an invoice receivable as an immutable business obligation, verifies its payment through Attestcoin, and turns the finalized Creditcoin event into accounting and financing evidence. Payroll and reconciliation are reference workflows on the same primitive.</p></header>
         <div className="workflow-grid">{workflows.map(([number, title, body]) => <Card key={title}><span>{number}</span><div className="workflow-icon" aria-hidden="true" /><h3>{title}</h3><p>{body}</p><a href="/overview">Open workflow <span aria-hidden="true">↗</span></a></Card>)}</div>
       </section>
 
@@ -88,8 +88,8 @@ export default function Home() {
         <div className="security-list"><div><span>01</span><p><strong>Non-custodial by design</strong>Funds move from the payer wallet directly to intended recipients.</p></div><div><span>02</span><p><strong>Deterministic semantics</strong>Token, receiver, amount, expiry, and replay identity are checked onchain.</p></div><div><span>03</span><p><strong>Events over promises</strong>Only finalized Creditcoin events can authorize settlement and ledger posting.</p></div></div>
       </section>
 
-      <section className="final-cta"><Badge>PUBLIC TESTNET BETA</Badge><h2>Make every payment<br />accountable by default.</h2><p>Run the working product, inspect the evidence, and follow each payment from intent to final receipt.</p><p className="mainnet-note">Built on Creditcoin's live USC verification rail — mainnet-ready infrastructure since June 2026. This public beta runs on public testnets while audit and pilot gates complete.</p><div className="actions"><ButtonLink href="/overview">Launch Credo</ButtonLink><a href="https://chromewebstore.google.com/detail/bajfldoehhjbnhpjhnocegeffihfeglc" target="_blank" rel="noreferrer" className="text-link chrome-cta"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ verticalAlign: "-2px", marginRight: "6px" }}><path d="M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.175 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29L1.931 5.47zm13.442 1.125a5.446 5.446 0 0 1 2.152 6.405h.001l-4.344 7.523c.27.043.548.065.83.065 3.199 0 5.792-2.593 5.792-5.792 0-3.085-2.41-5.609-5.431-5.777v-.006z"/></svg>Add to Chrome <span aria-hidden="true">↗</span></a></div></section>
-      <footer className="footer"><a className="brand" href="#top"><img className="brand-mark brand-mark-img" src="/logo.png" alt="Credo logo" width="36" height="36" /><span>Credo<small>VERIFIABLE SETTLEMENT</small></span></a><p>Proof-backed settlement for business payments.</p><div><span>Ethereum Sepolia</span><span>Creditcoin CC3</span><small>© 2026</small></div></footer>
+      <section className="final-cta"><Badge>PUBLIC TESTNET BETA</Badge><h2>Turn receivable settlement<br />into reusable evidence.</h2><p>Run the working product, inspect the settlement, and follow one obligation from payment to balanced accounting evidence.</p><p className="mainnet-note">Built on Creditcoin's live USC verification rail. This public beta remains on public testnets while audit, managed-key, recovery, legal, and design-partner gates complete.</p><div className="actions"><ButtonLink href="/overview">Launch Credo</ButtonLink><a href="https://chromewebstore.google.com/detail/bajfldoehhjbnhpjhnocegeffihfeglc" target="_blank" rel="noreferrer" className="text-link chrome-cta"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ verticalAlign: "-2px", marginRight: "6px" }}><path d="M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.175 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29L1.931 5.47zm13.442 1.125a5.446 5.446 0 0 1 2.152 6.405h.001l-4.344 7.523c.27.043.548.065.83.065 3.199 0 5.792-2.593 5.792-5.792 0-3.085-2.41-5.609-5.431-5.777v-.006z"/></svg>Add to Chrome <span aria-hidden="true">↗</span></a></div></section>
+      <footer className="footer"><a className="brand" href="#top"><img className="brand-mark brand-mark-img" src="/logo.png" alt="Credo logo" width="36" height="36" /><span>Credo<small>VERIFIABLE SETTLEMENT</small></span></a><p>Proof-backed settlement for business receivables.</p><div><span>Ethereum Sepolia</span><span>Creditcoin CC3</span><small>© 2026</small></div></footer>
     </main>
   );
 }

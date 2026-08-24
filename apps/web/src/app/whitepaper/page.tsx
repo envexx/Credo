@@ -4,7 +4,7 @@ import { ButtonLink } from "@credo/ui";
 export const metadata: Metadata = {
   title: "Why Credo — Whitepaper",
   description:
-    "Why businesses choose Credo: verifiable stablecoin settlement, non-custodial by design, atomic payroll, automatic reconciliation, and accounting-ready evidence — with live testnet proof.",
+    "How Credo turns business receivables into Attestcoin-verified Creditcoin settlement, accounting evidence, and deterministic financing eligibility.",
 };
 
 const ETHERSCAN = "https://sepolia.etherscan.io/tx/";
@@ -69,7 +69,7 @@ export default function WhitepaperPage() {
         <span className="badge">Whitepaper · v0.2.0-beta.1</span>
         <h1>Why businesses choose Credo</h1>
         <p>
-          Stablecoins move money. <strong>Credo proves what the money settled.</strong> Invoice,
+          Stablecoins move money. <strong>Credo proves which business receivable the money settled.</strong> Receivables,
           payroll, reconciliation, and accounting evidence — connected by verifiable cross-chain
           settlement, without ever holding your funds.
         </p>

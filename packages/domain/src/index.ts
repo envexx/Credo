@@ -8,3 +8,5 @@ export { transitionPayRun } from "./payroll.js";
 export type { PayRunStatus } from "./payroll.js";
 export { reconcileTransfer } from "./reconciliation.js";
 export type { ReconciliationResult, SettlementExpectation, Transfer } from "./reconciliation.js";
+export { financingEligibility } from "./financing-eligibility.js";
+export type { FinancingEligibility, FinancingIneligibilityReason } from "./financing-eligibility.js";

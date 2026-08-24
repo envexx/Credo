@@ -1,5 +1,16 @@
 # Credo — Video Demo Shot-list
 
+## Canonical 90-second RWA sequence
+
+1. **Problem (10s):** a stablecoin transfer proves money moved, not which real-world receivable it settled.
+2. **Register (15s):** publish an invoice receivable with exact token, receiver, amount, expiry, and commitment on Creditcoin.
+3. **Pay (10s):** the payer signs USDC from their own wallet on Sepolia; Credo never holds funds.
+4. **Prove and settle (25s):** show Attestcoin proof progress, USC v2 `0x0FD2`, and the finalized `SETTLED` event.
+5. **Reuse (20s):** show the balanced journal and run `pnpm eligibility:check <public-evidence-url>` until it returns `ELIGIBLE_FOR_FINANCING`.
+6. **Reject (10s):** show the canonical underpayment evidence and deterministic `UNDERPAID` rejection.
+
+Payroll, reports, and the browser companion follow only if time remains. They are reference applications, not the primary path.
+
 **Target duration:** ~2:55 (11 balanced segments, 10–20s each, one hero shot)
 **Format:** SHOT / VO / TEXT columns — not prose narration.
 **Language:** English (VO + on-screen TEXT, UI is English).
@@ -21,7 +32,7 @@ Invoice: A → B      Payroll: A → B + C (single BatchPay tx)
 
 | SHOT | VO | TEXT |
 |---|---|---|
-| Cinematic landing hero: slow zoom, quick cuts of the 3 workflows (invoice → payroll → reconciliation). | Sending stablecoins is fast. But running business payments… is still messy. Invoices in one place, approvals in another, payroll done by hand. This is Credo: one verifiable settlement primitive — non-custodial and provable on-chain. | **Credo** — *The proof layer for stablecoin business payments* |
+| Landing hero, then one invoice receivable moving from OPEN to proof progress. | A stablecoin transfer proves money moved. It does not prove which real-world receivable was settled. Credo registers that obligation, proves its payment through Attestcoin, and finalizes reusable evidence on Creditcoin. | **Credo** — *The verifiable settlement layer for business receivables* |
 
 ## Segment 2 — PROBLEM · 15s
 

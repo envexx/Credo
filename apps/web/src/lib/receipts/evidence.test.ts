@@ -9,8 +9,8 @@ const row = {
   token: "0x1c7d4b1916d84229c3253c990fcbf61f1d094624",
   amountAtomic: 5_000_000n,
   sourceChainKey: 11155111n,
-  sourceTxHash: "0xsource",
-  creditcoinTxHash: "0xcredit",
+  sourceTxHash: `0x${"1".repeat(64)}`,
+  creditcoinTxHash: `0x${"2".repeat(64)}`,
   finalizedAt: new Date("2026-08-21T00:00:00Z"),
   organizationId: "private-tenant",
   journalEntry: {
@@ -45,8 +45,9 @@ describe("public evidence", () => {
       ],
     });
     expect(evidence!.verification).toEqual({ mechanism: "attestcoin-usc-v2", nativeVerifier: "0x0FD2" });
-    expect(evidence!.links.sourceExplorer).toContain("0xsource");
-    expect(evidence!.links.creditcoinExplorer).toContain("0xcredit");
+    expect(evidence!.eligibility).toEqual({ decision: "ELIGIBLE_FOR_FINANCING", evidenceToken: token, reasonCodes: [] });
+    expect(evidence!.links.sourceExplorer).toContain(`0x${"1".repeat(64)}`);
+    expect(evidence!.links.creditcoinExplorer).toContain(`0x${"2".repeat(64)}`);
     // No private tenant fields leak into the public payload.
     expect(JSON.stringify(evidence)).not.toContain("private-tenant");
     expect(JSON.stringify(evidence)).not.toContain("organizationId");
@@ -62,6 +63,7 @@ describe("public evidence", () => {
     expect(evidence!.ledger.balanced).toBe(false);
     expect(evidence!.ledger.debitTotalAtomic).toBe("5000000");
     expect(evidence!.ledger.creditTotalAtomic).toBe("0");
+    expect(evidence!.eligibility).toMatchObject({ decision: "INELIGIBLE", reasonCodes: ["LEDGER_NOT_BALANCED"] });
   });
 
   it("returns null when the token has no settlement", async () => {

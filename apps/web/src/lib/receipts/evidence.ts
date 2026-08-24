@@ -1,4 +1,5 @@
 import type { PrismaClient } from "@prisma/client";
+import { financingEligibility, type FinancingEligibility } from "@credo/domain";
 
 export type PublicEvidence = {
   schemaVersion: "1.0";
@@ -27,6 +28,7 @@ export type PublicEvidence = {
     creditcoinExplorer: string;
     receiptPage: string;
   };
+  eligibility: FinancingEligibility;
 };
 
 const PUBLIC_TOKEN_PATTERN =
@@ -76,7 +78,7 @@ export async function findPublicEvidence(
     .reduce((sum, l) => sum + l.amountAtomic, 0n);
   const balanced = lines.length > 0 && debitTotal === creditTotal;
 
-  return {
+  const evidence: Omit<PublicEvidence, "eligibility"> = {
     schemaVersion: "1.0",
     publicToken: row.publicToken,
     obligationKind: row.obligationKind,
@@ -108,4 +110,5 @@ export async function findPublicEvidence(
       receiptPage: `${siteUrl}/receipts/${row.publicToken}`,
     },
   };
+  return { ...evidence, eligibility: financingEligibility(evidence) };
 }

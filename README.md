@@ -4,9 +4,9 @@
 
 # Credo
 
-### The Proof Layer for Stablecoin Business Payments
+### The Verifiable Settlement Layer for Business Receivables
 
-**One verifiable settlement primitive · Invoice · Payroll · Reconciliation · Accounting Evidence**
+**Receivable obligation · Attestcoin proof · Creditcoin settlement · Reusable evidence**
 
 Powered by **verifiable cross-chain settlement** through
 **Attestcoin Protocol × Creditcoin**
@@ -21,8 +21,8 @@ Powered by **verifiable cross-chain settlement** through
 
 <br />
 
-> **Stablecoins already move money globally.
-> Credo makes those payments usable by businesses.**
+> **Register the obligation. Pay on Ethereum. Prove through Attestcoin.
+> Settle and reuse the evidence on Creditcoin.**
 
 </div>
 
@@ -32,7 +32,7 @@ Powered by **verifiable cross-chain settlement** through
 
 Stablecoins solved the **movement of money**.
 
-They did not solve the **operation of payments**.
+They did not prove which **real-world business receivable** a payment settled.
 
 A business can send USDC globally in seconds, but finance teams still need to answer:
 
@@ -63,6 +63,8 @@ It does not prove that a specific **business obligation was correctly settled**.
 ---
 
 # Credo Changes That
+
+Credo manages the settlement lifecycle of an invoice receivable: the business obligation is registered on Creditcoin, paid non-custodially on Ethereum, proven through Attestcoin, and finalized as reusable accounting and financing evidence. Credo does not claim to transfer legal ownership of the receivable or provide underwriting approval.
 
 Credo creates a verifiable connection between:
 
@@ -260,6 +262,17 @@ Canonical evidence is stored in:
 deployments/testnet.json
 evidence/live-testnet.json
 ```
+
+## Reuse the Evidence
+
+Any lender, auditor, accounting system, or agent can consume a public receipt without an account. The included deterministic reference consumer checks settled invoice evidence, Attestcoin USC v2 provenance, transaction hashes, a positive atomic amount, and an independently balanced posted journal:
+
+```bash
+pnpm eligibility:check https://credo.coresolution.digital/api/public/evidence/<publicToken>
+# → { "decision": "ELIGIBLE_FOR_FINANCING", ... }
+```
+
+This is a technical eligibility signal, not legal ownership, credit approval, or underwriting advice.
 
 Deployment and rehearsal scripts reject missing or malformed evidence rather than generating synthetic proof data.
 
@@ -976,7 +989,7 @@ REJECTED
 
 ### Stablecoins move money.
 
-### Credo proves what the money settled.
+### Credo proves which business receivable the money settled.
 
 <br />
 

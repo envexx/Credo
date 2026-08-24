@@ -11,6 +11,7 @@ describe("public evidence API index", () => {
     expect(body.name).toBe("Credo public evidence API");
     expect(body.usage.path).toBe("/api/public/evidence/:publicToken");
     expect(body.fields).toContain("ledger");
+    expect(body.fields).toContain("eligibility");
     expect(JSON.stringify(body)).not.toMatch(/secret|private key|DATABASE_URL/i);
   });
 

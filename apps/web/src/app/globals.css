@@ -70,6 +70,7 @@
 .receipt-facts dt{color:var(--muted);font:600 .62rem var(--mono);letter-spacing:.1em;text-transform:uppercase}
 .receipt-facts dd{margin:0;overflow-wrap:anywhere}
 .receipt-footer{margin-top:1.4rem;padding-top:1.2rem;border-top:1px solid var(--border);display:flex;align-items:center;gap:.8rem;color:var(--muted);font-size:.8rem}
+.eligibility-panel{margin-top:1.5rem;padding:1.6rem;border:1px solid color-mix(in srgb,var(--signal) 38%,var(--border));background:color-mix(in srgb,var(--signal) 5%,var(--surface))}.eligibility-panel h2{margin:.45rem 0;color:var(--signal);overflow-wrap:anywhere}.eligibility-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem 1rem;padding:0;list-style:none;margin:1.2rem 0}.eligibility-checks li{color:var(--text);font-size:.85rem}
 .chip-group{display:inline-flex;align-items:center;gap:.3rem}
 .chip{display:inline-flex;align-items:center;gap:.5rem;padding:.42rem .7rem;border:1px solid var(--border);border-radius:999px;background:#090c0b;color:#a9b3ae;cursor:pointer;transition:border-color .15s,color .15s}
 .chip:hover{border-color:#4b5a55;color:var(--text)}
@@ -78,7 +79,7 @@
 .chip--link{padding:.42rem .65rem;text-decoration:none;color:var(--signal)}
 .chip--link:hover{background:rgba(184,245,106,.1)}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media(max-width:640px){.receipt-facts{grid-template-columns:1fr}}
+@media(max-width:640px){.receipt-facts,.eligibility-checks{grid-template-columns:1fr}}
 
 /* Editorial orbital landing direction */
 .landing .topbar{height:auto;padding-top:1rem;padding-bottom:1rem;grid-template-columns:1.05fr 1.35fr .75fr auto;gap:.35rem;border-bottom:0}

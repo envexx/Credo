@@ -33,6 +33,7 @@ export async function GET() {
         "finalizedAt",
         "verification",
         "ledger",
+        "eligibility",
         "links",
       ],
       docs: "https://credo.coresolution.digital/whitepaper",

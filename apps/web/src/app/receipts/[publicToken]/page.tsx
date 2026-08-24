@@ -2,7 +2,7 @@ import { Badge } from "@credo/ui";
 import { CopyChip } from "../../../components/copy-chip";
 import { notFound } from "next/navigation";
 import { db } from "../../../lib/db";
-import { findPublicReceipt } from "../../../lib/receipts/service";
+import { findPublicEvidence } from "../../../lib/receipts/evidence";
 
 const CHAIN_NAMES: Record<string, string> = { "1": "Ethereum Sepolia" };
 const TOKEN_NAMES: Record<string, string> = {
@@ -23,7 +23,8 @@ function formatTime(iso: string) {
 }
 
 export default async function ReceiptPage({ params }: { params: Promise<{ publicToken: string }> }) {
-  const receipt = await findPublicReceipt(db, (await params).publicToken);
+  const { publicToken } = await params;
+  const receipt = await findPublicEvidence(db, publicToken);
   if (!receipt) notFound();
   return <main className="receipt-page">
     <p className="eyebrow">PUBLIC PROOF</p>
@@ -39,8 +40,18 @@ export default async function ReceiptPage({ params }: { params: Promise<{ public
       <div><dt>Creditcoin transaction</dt><dd><CopyChip hint="Creditcoin CC3 transaction" href={`https://explorer.cc3-testnet.creditcoin.network/tx/${receipt.creditcoinTxHash}`} value={receipt.creditcoinTxHash} /></dd></div>
       <div><dt>Finalized</dt><dd>{formatTime(receipt.finalizedAt.toISOString())} UTC</dd></div>
     </dl>
+    <section className="eligibility-panel" aria-labelledby="eligibility-heading">
+      <p className="eyebrow">INDEPENDENT CAPITAL CHECK</p>
+      <h2 id="eligibility-heading">{receipt.eligibility.decision}</h2>
+      <p className="muted">Deterministic settlement eligibility derived from this public evidence. This is not underwriting, credit approval, or a transfer of legal ownership.</p>
+      <ul className="eligibility-checks">
+        <li>✓ Finalized invoice settlement</li><li>✓ Attestcoin USC v2 provenance</li><li>✓ Valid source and Creditcoin transactions</li><li>✓ Positive settled amount</li><li>✓ Posted balanced journal</li>
+      </ul>
+      {receipt.eligibility.reasonCodes.length > 0 && <p role="status">Review required: {receipt.eligibility.reasonCodes.join(", ")}</p>}
+      <a className="button button--secondary" href={`/api/public/evidence/${publicToken}`}>Open machine-readable evidence</a>
+    </section>
     <footer className="receipt-footer">
-      <CopyChip hint="Verification link" value={`https://credo.coresolution.digital/receipts/${(await params).publicToken}`} />
+      <CopyChip hint="Verification link" value={`https://credo.coresolution.digital/receipts/${publicToken}`} />
     </footer>
   </main>;
 }
