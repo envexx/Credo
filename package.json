@@ -16,7 +16,7 @@
     "eligibility:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/check-financing-eligibility.ts"
   },
   "devDependencies": {
-    "@gluwa/usc-contracts": "0.1.2"
+    "@gluwa/usc-contracts": "0.2.0"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",
