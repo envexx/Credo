@@ -19,7 +19,7 @@
     "@gluwa/usc-contracts": "0.1.2"
   },
   "dependencies": {
-    "@prisma/client": "6.19.3",
+    "@prisma/client": "7.9.1",
     "viem": "^2.55.0"
   }
 }
