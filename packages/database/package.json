@@ -20,7 +20,7 @@
     "@credo/domain": "workspace:*"
   },
   "devDependencies": {
-    "prisma": "6.19.3",
+    "prisma": "7.9.1",
     "typescript": "^5.7.0",
     "vitest": "^3.0.0"
   }
